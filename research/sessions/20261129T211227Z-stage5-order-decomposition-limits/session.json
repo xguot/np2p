@@ -1,0 +1,26 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "d6a6ad40086fc6d675483282425c338c1f344279",
+  "branch": "research/session/20261129T211227Z-stage5-order-decomposition-limits",
+  "budgets": {
+    "max_agent_turns": 8,
+    "max_iterations": 4,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 3600,
+    "provider_budget_usd": null
+  },
+  "created_utc": "2026-11-29T21:12:27+00:00",
+  "id": "20261129T211227Z-stage5-order-decomposition-limits",
+  "iterations_completed": 0,
+  "objective": "Stage 5. Determine whether the order-based exact decomposition family (layered cut-rank programs, deterministic prefix state DAGs, Boolean-ideal traces, and Tseitin/carry extensions) can ever decide all of P or prove P=NP. Prove a state-DAG barrier for arbitrary deterministic prefix summaries, prove a slice lemma and an auxiliary-bit/width tradeoff for existential extensions, and prove that the frontier-width class is strictly contained in P. Record exactly what a polynomial algorithm must avoid. Do not claim P=NP.",
+  "outcome": null,
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "active",
+  "title": "Stage5 Order Decomposition Limits",
+  "updated_utc": "2026-11-29T21:12:27+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T211227Z-stage5-order-decomposition-limits"
+}
