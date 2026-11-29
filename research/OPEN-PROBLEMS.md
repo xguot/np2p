@@ -41,6 +41,13 @@ intermediate bit length, and witness reconstruction step.
   hypotheses.
 - Resolve C8e and C8f as defined in the geometric and combinatorial audits.
   Do not infer bounded transversal, treewidth, or LP exactness from Delta.
+  For C8f, [the C8f note](combinatorial/investigations/c8f-special-odd-cycles-and-tu.md)
+  proves that it is an *equivalence* rather than an implication: TU implies
+  odd-hole-freeness because odd cycles have determinant two, so all content is
+  in "no special odd cycle implies TU". It also pins "special odd cycle" to the
+  odd-hole condition, where witness vertices need not be distinct, and records
+  an exhaustive check through n = 6 that finds no counterexample. C8f remains
+  open at n >= 7.
 - For CG methods, seek an alternative computational representation or
   inference system with polynomial construction and query bit complexity.
   Pudlak rules out polynomial sequential CG proof length on its hard family;
