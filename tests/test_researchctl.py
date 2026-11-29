@@ -136,6 +136,21 @@ class ResearchToolTests(unittest.TestCase):
             self.assertTrue((output / "records.sqlite").is_file())
 
 
+# Exact lines captured from the real runs of session
+# 20261129T060748Z-p-np-overnight, which ended two iterations early because
+# the runner treated these as fatal.
+REAL_TRANSPORT_LINES = (
+    "Retry exhaustion: transport request stopped after 3 retries; "
+    "connection failed before dispatch",
+    "Retry exhaustion: stream-open stopped after 3 retries; "
+    "connection failed before request dispatch",
+    "error: exec turn failed: Provider stream connection dropped while reading "
+    "the response body. Details: Stream read error: error decoding response body",
+    "error: exec turn failed: Connection failed before request dispatch: "
+    "error sending request",
+)
+
+
 class RetryPolicyTests(unittest.TestCase):
     """Transport failures must not consume iterations or end a session."""
 
@@ -184,6 +199,16 @@ class RetryPolicyTests(unittest.TestCase):
         self.assertEqual(
             research.classify_invocation(1, b"error: proof step 3 is invalid"),
             "fatal")
+
+    def test_real_session_failures_are_classified_transient(self):
+        """Every transport line observed in the real session must retry.
+
+        These are the failures that ended two iterations of session
+        20261129T060748Z-p-np-overnight prematurely.
+        """
+        for line in REAL_TRANSPORT_LINES:
+            self.assertEqual(research.classify_invocation(1, line.encode()),
+                             "transient", line)
 
     def test_backoff_is_exponential_and_capped(self):
         self.assertEqual(research.backoff_delay(1, base=2.0, cap=60.0), 2.0)
