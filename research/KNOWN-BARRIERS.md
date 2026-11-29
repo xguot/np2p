@@ -133,6 +133,30 @@ requires reading `a_1`, which is already outside every residue view. See
 See the full proofs and failed-composition audit in
 [the algebraic barrier note](algebraic/investigations/moment-and-residue-barriers.md).
 
+### Convex duality and Boolean-ideal certificates
+
+For positive one-row SUBSET-SUM with `gcd(a)` dividing the target and an
+interior target, Smith normal form confirms an integer affine coset, and the
+cube LP is feasible even on no-instances. The convex hull of that integer
+coset is the full real hyperplane `a^T x = t`, which meets the cube at
+`x = (t/sum(a)) 1`, so no strict linear separator between the coset and the
+cube exists. Verified on 5,595 gcd-one weight vectors and 77,058 interior
+no-instances; smallest counterexample `a = (1,3)`, `t = 2`, with binary sums
+`{0,1,3,4}` and integer solution `(2,0)`. This rules out only the
+SNF-plus-Farkas route; cuts or certificates combining the cube and lattice
+constraints nonlinearly are not excluded. See the
+[coset duality audit](algebraic/investigations/coset-dual-collapse.md).
+
+The canonical inverse Nullstellensatz certificate also has an exponential
+expanded monomial count on the linear-size family
+`2x_1 + 3x_2 + 2x_3 + ... + 2x_n = 1`: its unique multilinear multiplier has
+all `2^n` squarefree coefficients nonzero, since for every nonempty `S` the
+Mobius coefficient is `(-1)^(|S|+1)[1 + integral_0^1 (1 - prod_{i in S}
+(1-u^{a_i}))/u^2 du]` with a strictly positive integrand when all `a_i >= 2`.
+Verified by Mobius inversion up to `n = 6`. This is a lower bound for
+explicit monomial-list certificates of that form, not for arithmetic
+circuits, circuit verification, or stronger proof systems.
+
 A stronger proof system, implicit cut representation, certificate family,
 or oracle is only a research direction until its construction, queries,
 arithmetic, correctness, and worst-case bit costs are proved polynomial.

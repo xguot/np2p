@@ -112,6 +112,25 @@ them only if a specific algorithmic proposal depends on the exact value of
 encodings that read the raw instance, since every proved barrier here is a
 statement about what a restricted *view* loses.
 
+### Affine-coset and certificate routes
+
+For the affine-coset infinity-gap formulation of one-row SUBSET-SUM, the
+direct Smith-normal-form-plus-Farkas separator route is refuted on all
+gcd-compatible interior instances: the integer coset's convex hull is the full
+equation hyperplane, which intersects the cube, so it cannot separate a
+no-instance from its LP relaxation. The canonical inverse Nullstellensatz
+multiplier has `2^n` nonzero monomials on the linear-size family
+`2x_1 + 3x_2 + 2x_3 + ... + 2x_n = 1`, so an explicit monomial-list certificate
+is exponential there.
+
+The remaining question is narrower and still open: can a nonlinear or
+otherwise compact certificate combine the integer lattice with the cube-vertex
+condition at polynomial bit cost, and can such a certificate be constructed
+deterministically and verified efficiently? A circuit route would need both a
+compact construction and an efficient deterministic identity check, and no such
+construction is known. See
+[the coset duality audit](algebraic/investigations/coset-dual-collapse.md).
+
 ## Proof and verification requirements
 
 For every proposed unrestricted method establish: (1) a precise

@@ -39,6 +39,15 @@ root. These are research scripts, not a formal test suite.
   accounting; the universal statement is proved in
   [the adaptive-moduli note](investigations/adaptive-moduli-barrier.md).
 
+- `experiments/verify_coset_dual_collapse.py`: exact integer and `Fraction`
+  arithmetic. Exhaustively checked 5,595 gcd-one positive weight vectors of
+  lengths 2-5 with entries at most 12, covering 77,058 interior no-instances,
+  each with a Bezout integer solution and the exact fractional LP witness
+  `x = (t/sum(a)) 1`; checked the growing family `(1,3,2^k), t=2` for
+  `k = 3..128`; and checked all `2^n` squarefree coefficients of the inverse
+  multiplier for `n = 2..16` on the dense family. The script states its own
+  scope: finite checks corroborate, they do not prove, the theorem.
+
 - `experiments/verify_bip_algebra.py`: 105,840 exhaustive tiny signed BIP
   cases matched brute force for vector and mixed-radix coefficients;
   equality cases also matched the Fermat indicator. An additional 300 random
