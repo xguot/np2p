@@ -10,17 +10,18 @@
     "max_wall_seconds": 3600,
     "provider_budget_usd": null
   },
+  "concluded_utc": "2026-11-29T22:21:57+00:00",
   "created_utc": "2026-11-29T21:51:37+00:00",
   "id": "20261129T215136Z-stage5-non-order-certified-reductions",
   "iterations_completed": 0,
   "objective": "Stage 5 constructive research: design, prove, implement, and verify non-order-based certified reductions compiled directly into IdealProofTrace over F_2 that clear J_k (feasible, weighted, and infeasible Hall relatives), F_k, and H_r in polynomial time, characterize their exact polynomial-time domain and worst-case bit complexity, and establish the next concrete separating family and barrier.",
-  "outcome": null,
+  "outcome": "restricted",
   "provider_budget_attested_utc": null,
   "provider_budget_usd": null,
   "schema_version": 1,
-  "status": "active",
+  "status": "concluded",
   "title": "Stage5 Non Order Certified Reductions",
-  "updated_utc": "2026-11-29T21:51:37+00:00",
+  "updated_utc": "2026-11-29T22:21:57+00:00",
   "wall_seconds_used": 0.0,
   "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T215136Z-stage5-non-order-certified-reductions"
 }

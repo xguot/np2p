@@ -20,3 +20,5 @@
   - Re-ran `verify_stage5_non_order.py`: **PASSED** (`J_3..J_12` weighted + Hall-infeasible cleared, verified `IdealProofTrace` on `J_3_weighted`, `J_3_hall`, `J_4_hall`, `J_5_hall`, non-pow2 bases `B = 5, 7, 9, 11, 101`, base-3 peel traces, `T_1..T_3` barrier checks, `61/61` correct on trusted evaluator fuzzing, 0 wrong verdicts).
   - Re-ran 53-instance reproducible JSON experiment `experiments/stage5-non-order.json` (`config_sha256 = 7cfb8dbfdac01a66c816b3c253cb0fe3f6070c8957e6cf1e679eda4cda6d384b`): `stage5_non_order_certifier` achieved **53/53 correct** (`0` wrong verdicts, `0` errors, `0` counterexamples across 265 total runs).
   - Re-ran top-level suite (`15 OK`), algebraic verifier (`verify_bip_algebra.py` passed), Stage 5 order-limit verifier (`verify_stage5.py` passed), and full combinatorial test suite.
+
+- 2026-11-29T22:21:57+00:00: session concluded with outcome `restricted`
