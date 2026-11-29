@@ -5,6 +5,28 @@ root. These are research scripts, not a formal test suite.
 
 ## Passed checks
 
+- `experiments/verify_moment_and_residue_barriers.py` (independent post-session
+  verifier): exact Thue–Morse moment identities for `k=0..9`; fixed finite
+  modulus and combined equal-bit-length collision witnesses; ideal moment
+  pairs and Newton/polynomial signs for sizes 2–6 plus both alternate
+  size-3/4 witnesses; the translation theorem, turning every ideal pair into
+  equal-length instances with opposite answers on all singleton targets;
+  diagonal and signed cross-composition examples; and no degree-6 collision
+  among 116,280 size-7 multisets in `[0,14]`. These checks validate the listed
+  instances and arithmetic only.
+- Autonomous session verifiers, re-run independently after its fixes:
+  `verify_modular_query_barrier.py`, `verify_pte_moment_barrier.py`,
+  `verify_ideal_pte_barrier.py`, and `verify_optimal_degree_barrier.py` all
+  exited 0. The combinatorial suite ran 202 tests successfully; 4 SciPy
+  adapter tests were skipped because the optional `scipy` dependency was not
+  installed. The repository-level suite ran 6 tests successfully, and
+  `verify_bip_algebra.py` passed.
+- The largest session scan (`n=7`, entries `[0,40]`) was rerun during this
+  audit and reproduced exactly: 62,891,499 distinct degree-6 signatures over
+  7-multisets, matching `C(47,7)`, with no collision. It is a checked negative
+  result for that box only, not a general bound. The n=8 `[0,30]` scan and the
+  n=7 reflected search were also rerun with no collision.
+
 - `experiments/verify_bip_algebra.py`: 105,840 exhaustive tiny signed BIP
   cases matched brute force for vector and mixed-radix coefficients;
   equality cases also matched the Fermat indicator. An additional 300 random

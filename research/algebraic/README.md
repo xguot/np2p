@@ -32,6 +32,15 @@ algorithm. Exact encodings do not establish polynomial-time solvability.
   length. No deterministic, randomized, or conditional polynomial-time
   algorithm for unrestricted BIP is claimed.
 
+- **Proved summary barriers:** fixed finite-modulus residue views and
+  bounded-degree exact symmetric-moment views cannot decide Subset Sum in
+  their stated models. The Thue–Morse family yields a degree-`k` collision
+  with `2^k` items; explicit ideal pairs reach degree `n-1` for `n=2,...,6`,
+  while cited PTE constructions extend the barrier through sizes 2–10 and
+  size 12. Equal-bit-length residue/moment collisions, proof scope, and
+  failed compositions are audited in
+  [the barrier investigation](investigations/moment-and-residue-barriers.md).
+
 The [claim audit](AUDIT.md) separates proofs, conditional claims, experiments,
 and unresolved questions. The [migration manifest](MIGRATION.md) records the
 source archive, file mapping, and preserved Git history. The post-migration
@@ -49,6 +58,10 @@ in the binary input length.
   generating-function, local-search, state-separation, and regression
   scripts. They are research checks, not a trusted evaluator.
 - `investigations/`: new mathematical directions and their exact limits.
+- `investigations/moment-and-residue-barriers.md`: audited Subset Sum
+  indistinguishability proofs and corrections to the autonomous session.
+- `experiments/verify_moment_and_residue_barriers.py`: deterministic exact
+  arithmetic checks for the witnesses and construction identities.
 - `provenance/`: archive ignore rules and a Git bundle containing the
   original two-commit history.
 - `AUDIT.md`, `MIGRATION.md`, and `VERIFICATION.md`: claim classifications,

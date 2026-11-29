@@ -80,7 +80,15 @@ Exact generating-function, bounded-slack, mixed-radix, and lattice-embedding
 identities are established with counterexamples to several proposed
 algorithmic consequences. The algebraic audit distinguishes valid
 identities from exponential dense state spaces, modular aliasing, and
-unproved optimization steps. See [the algebraic claim audit](algebraic/AUDIT.md).
+unproved optimization steps. For Subset Sum, fixed finite-modulus views and
+bounded-degree exact symmetric-moment views have proved indistinguishability
+barriers; ideal moment pairs reach the maximal `n-1` moment budget for item
+counts 2–6 by explicit repository witnesses, and for every item count
+`n <= 10` and `n = 12` by the reported PTE literature plus the proved
+target-separation transform. Sizes 11 and 13 and above remain open. These
+are limits of named encodings, not lower bounds for unrestricted algorithms.
+See the [algebraic claim audit](algebraic/AUDIT.md) and
+[moment/residue barrier proof](algebraic/investigations/moment-and-residue-barriers.md).
 
 ## Experiments
 

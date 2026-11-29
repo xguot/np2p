@@ -91,6 +91,62 @@ that P = NP.
   function. It demonstrates full multilinear degree for that function, not
   a general coefficient-extraction lower bound.
 
+## Autonomous session audit: moment and residue barriers
+
+The independent review is recorded in
+[moment-and-residue-barriers.md](investigations/moment-and-residue-barriers.md).
+The fixed-modulus proof is valid only for a finite global modulus set; the
+earlier session wording about arbitrary index sets/infinite moduli was too
+broad. This is not a cosmetic condition: if the modulus set is infinite, take
+all primes, and agreeing modulo every prime forces equal integers, because a
+nonzero integer has finitely many prime divisors. An infinite fixed-modulus
+view is injective, so the barrier is a statement about finite modulus sets
+only.
+
+Equal-bit-length witnesses now rule out encoding-length leakage in
+that restricted model. The Prouhet pair contains `2^k` items, not
+`2^(k+1)`; the latter is the ambient value interval length. The corrected
+barrier is incomplete at degree `k <= floor(log2 n)` for every item count
+`n`, after zero padding.
+
+The ideal-pair structure, Newton signs, and explicit witnesses for sizes
+2–6 are proved and checked with exact arithmetic. Cited PTE literature reports
+ideal integer solutions for sizes `n <= 10` and `n = 12`, and for no other
+size (Coppersmith–Mossinghoff–Scheinerman–VanderKam, Math. Comp. 93 (2024),
+arXiv:2304.11254); a proved common-translation argument turns any nontrivial
+ideal pair into an equal-bit-length Subset Sum separation witness, extending
+the externally supported barrier through those sizes. Size 11 is open at
+degree 10. The original
+`verify_ideal_pte_barrier.py` failed because its polynomial coefficient
+recurrence/indexing was wrong and its size-4 sign was wrong; the session
+fixed those issues, and an independent consolidated verifier passes. The
+reported size-7 scan through `[0,40]` was rerun in this audit and reproduced
+exactly (62,891,499 signatures, no collision), so it is a checked negative
+result for that box; it remains a finite check, not a general bound.
+
+Every shared witness is classical, not novel. The size-6 pair
+`{0,3,5,11,13,16}/{1,1,8,8,15,15}` is the worked example in Caley
+(arXiv:1011.1262), and a second pair from the same scan,
+`{0,5,6,16,17,22}/{1,2,10,12,20,21}`, is Tarry's 1912 solution. The session's
+"new here" label is withdrawn. The application of ideal pairs as
+indistinguishability witnesses for Subset Sum was not located in the
+literature, but Coppersmith et al. state the equivalent algebraic criterion
+`(x-1)^(m+1) | sum_i (x^(a_i) - x^(b_i))`, so it is plausibly folklore and no
+novelty is claimed.
+
+In the Cartesian-composition note, equality through
+`min(k,l)` is proved, but a universal “never higher” or “cannot produce an
+ideal pair” conclusion is not: the exact next-moment statement is proved for
+unequal-size ideal inputs only. A signed cross-product composition does
+provably add moment orders, but its output size grows as twice the product of
+the input sizes.
+
+The exact-moment vector through degree `n` determines the multiset, but its
+storage is `O(n log n+n^2 B)` bits for `B`-bit coefficients, not generally
+the same order as the `O(nB)`-bit input. This is a representation statement,
+not a polynomial-time Subset Sum algorithm. No session result establishes
+P=NP or an unrestricted BIP algorithm.
+
 ## Claims narrowed in the migrated copy
 
 - The old phrase “CVP is inapproximable within polynomial factors” was too

@@ -32,3 +32,10 @@ worst-case bit bound.
 This status list is an index. The cited proofs, conditions, counterexamples,
 and evaluation receipts in the direction archives determine the claim scope.
 Update this page when candidate families or their status change.
+
+Do not register a Subset Sum candidate whose only instance-derived input is
+a fixed finite set of modular residues or exact symmetric moments through
+degree `k <= floor(log2 n)`: the audited collision witnesses in
+`algebraic/investigations/moment-and-residue-barriers.md` refute these views
+for every item count `n`. This exclusion does not cover input-adaptive
+moduli, target-aware raw-value queries, or other encodings.

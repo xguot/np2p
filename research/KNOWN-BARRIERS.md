@@ -60,6 +60,34 @@ out every algebraic method. Review
 [the geometric audit](geometric/notes/16-log-delta-and-the-unrestricted-objective.md)
 and [the algebraic audit](algebraic/AUDIT.md).
 
+### Fixed residue and symmetric-moment views
+
+For Subset Sum, a procedure whose complete instance view consists only of
+residues modulo a fixed **finite** instance-independent modulus set cannot
+decide every input. A second proved collision applies to exact symmetric
+power sums through degree `k`: a Prouhet–Thue–Morse pair with `2^k` items
+agrees on all these moments and has opposite answers. The pair can be
+translated and scaled so every item and target has the same bit length on
+both instances while retaining the moment collision and collapsing all
+residues in any prescribed finite modulus set. Explicit ideal pairs extend
+the moment barrier to degree `n-1` for item counts `n=2,...,6` in this
+repository. Ideal integer PTE solutions are reported for sizes `n <= 10` and
+`n = 12` and for no other size (Coppersmith et al., Math. Comp. 93 (2024);
+Borwein–Lisoněk–Percival, Math. Comp. 72 (2003) for the size-11 height-2000
+search). A proved translation-to-target argument in the algebraic note
+converts any ideal pair into a Subset Sum barrier of degree `n-1`, so the
+reported sizes `7,...,10,12` follow from existence alone, without importing
+witnesses. Padding the size-12 pair gives a degree-11 barrier for every item
+count `n>=12`. Sizes `n=11` and `n>=13` are open: no ideal solution is known,
+and no nonexistence proof exists.
+
+These are information limits for the specified views. They do not cover
+instance-dependent moduli, raw coefficient access, or unrestricted BIP
+algorithms. The fixed-modulus theorem requires a finite global modulus set;
+it must not be stated for arbitrary infinite sets. See the full proofs and
+failed-composition audit in
+[the algebraic barrier note](algebraic/investigations/moment-and-residue-barriers.md).
+
 A stronger proof system, implicit cut representation, certificate family,
 or oracle is only a research direction until its construction, queries,
 arithmetic, correctness, and worst-case bit costs are proved polynomial.

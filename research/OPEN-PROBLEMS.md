@@ -42,6 +42,25 @@ The current generating-function and lattice identities are valuable, but
 known modular aliasing and exponential state-space failures must be
 addressed.
 
+Fixed finite-modulus fingerprints and degree-`k` exact symmetric-moment
+views are excluded by indistinguishable Subset Sum pairs. The moment view is
+proved incomplete for `k <= floor(log2 n)` at every item count `n`. Ideal PTE
+solutions are known for sizes `n <= 10` and `n = 12`, which gives the maximal
+`n-1` barrier at those sizes; padding the size-12 pair gives a degree-11
+barrier for every `n>=12`. Thus the missing frontier is `n=11, k=10` and, for
+`n>=13`, `max(11,floor(log2 n)) < k < n`. Both are open: no ideal solution is
+known at those sizes and no nonexistence proof exists, and the bounded
+repository searches are not used as evidence. Do not extend the session's
+bounded search through `[0,40]` to an unbounded claim. See the
+[audited barrier note](algebraic/investigations/moment-and-residue-barriers.md).
+
+One tempting direction is refuted, not merely unattempted. Exact extraction
+of `[z^t] product_i (1+z^(a_i))` is exactly the number of subsets summing to
+`t`, so deciding whether it is nonzero is Subset Sum itself: an extraction
+routine with a polynomial worst-case bit bound would already prove `P = NP`.
+Do not adopt that as an easier subproblem. Further progress needs a genuinely
+different encoding, and no candidate is registered.
+
 ## Proof and verification requirements
 
 For every proposed unrestricted method establish: (1) a precise
