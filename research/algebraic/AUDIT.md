@@ -64,6 +64,15 @@ that P = NP.
   is tautological and its rank regression is self-referential; the audit
   replaces both with independent Gaussian elimination and a local exhaustive
   check. No Stage 5 numerical value is wrong.
+- The [Stage 6 note](investigations/stage6-blossom-gate.md) proves that the
+  non-bipartite matching family `M_k` on `K_{2k}` has a compact carry-free
+  encoding, polynomial-time decidability, cut rank at least `2^{floor(k/2)}`
+  at one proved cut (and `2^{Theta(k)}` by measurement on five orders), and a
+  fractional degree LP with an odd-set violation and integrality gap exactly
+  one. The every-order exponential rank for `M_k` is *conjectural*; only the
+  `J_k` every-order bound is proved. The adaptive-branching probe on `J_k` is
+  *empirical*: node counts for four rules at `k <= 8`. Neither result is a
+  `P = NP` or `P != NP` claim.
 - The [Stage 5 note](investigations/stage5-order-decomposition-limits.md)
   improves the exponent constant to `1/12`, proves that every exact
   deterministic prefix summarisation needs `2^{Omega(k)}` states on the same

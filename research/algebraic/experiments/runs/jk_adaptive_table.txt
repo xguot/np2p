@@ -1,0 +1,19 @@
+J_k adaptive branching probe
+node cap per cell: 2000000
+
+ k    variant     static        mrv     degree       hall min states
+--------------------------------------------------------------------
+ 3   feasible         10         10          4         10          5
+ 3 infeasible         16         16         26          1          5
+ 4   feasible         17         17          5         17          6
+ 4 infeasible         70         66        165          1          6
+ 5   feasible         26         26          6         26         19
+ 5 infeasible        355        330       1090          1         19
+ 6   feasible         37         37          7         37         20
+ 6 infeasible       2116       2031       7725          1         20
+ 7   feasible         50         50          8         50         69
+ 7 infeasible      14674      15147      64549          1         69
+ 8   feasible         65         65          9         65         70
+ 8 infeasible     116446     129445     562561          1         70
+
+factorial(k) for reference: 3!=6, 4!=24, 5!=120, 6!=720, 7!=5040, 8!=40320

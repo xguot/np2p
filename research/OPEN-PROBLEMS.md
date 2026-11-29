@@ -65,6 +65,23 @@ these barriers.
   ([`jk_filter.py`](algebraic/experiments/jk_filter.py)) to reject
   order-based candidates early. Passing the gate is necessary, not
   sufficient: the family is easy by assignment.
+
+- Use the `M_k` gate
+  ([`mk_filter.py`](algebraic/experiments/mk_filter.py)) together with `J_k`.
+  `M_k` is non-bipartite, so its degree LP is fractional and odd-set cuts are
+  required; a candidate that clears `J_k` through total unimodularity fails
+  `M_k`.
+- Prove an every-order exponential cut rank for `M_k`, matching the `J_k`
+  result. The proved bound is one cut and one order; the measurements cover
+  five orders at `k <= 8`. The observed exponent constant ranges from about
+  `1.35` (row-major) to `2` (random), against a proved `1/2`.
+- Explain the gap between the proved `2^{floor(k/2)}` block bound and the exact
+  ranks `10, 38, 126, 452, 1716, 6470, 24310, 92252` at the splitclique
+  boundary cut.
+- Decide whether some adaptive strategy with polynomial per-node work decides
+  `J_k^-` in polynomial nodes. Four rules were measured and none helps;
+  matching-aware propagation succeeds at the root, which suggests the escape
+  is structural rather than order-theoretic.
 - Characterise which polynomial-size Tseitin extensions have a projection
   decidable in polynomial time by structure rather than search. Theorem 5.1
   leaves polynomial extensions open; the projection is NP-hard in general.
