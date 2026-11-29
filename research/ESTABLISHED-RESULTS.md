@@ -215,6 +215,21 @@ decide all of `P`, and no amount of work inside order decomposition can yield
 the target algorithm. Detail in
 [the Stage 5 note](algebraic/investigations/stage5-order-decomposition-limits.md).
 
+**Proved sharpened rank.** The balanced-cut rank of `T_{J_k}` is
+`2^{Theta(k)}`. Every order and every cut satisfy
+`rank <= C(2k,k) <= 4^k`: a live prefix has every base-`B` row and column
+digit in `{0,1}`, and distinct live prefixes have distinct digit vectors. The
+row-major order attains `C(k,k/2)` for even `k` and
+`C(k+1,(k+1)/2)-1` for odd `k`, i.e. `2^{k-o(k)}`. Exact values for
+`k = 3..11` are `5, 6, 19, 20, 69, 70, 251, 252, 923` in row-major order
+and `5, 14, 42, 132, 429, 1430, 4862, 16796, 58786` in diagonal order; the
+latter are the Catalan numbers on the measured range. The Stage 5 growth-rate question is resolved in favour of
+`2^{Theta(k)}`, not `2^{Theta(k log k)}`. An adversarial audit confirms the
+four Stage 5 theorems, corrects two presentation defects, and packages the
+family as the `J_k` gate. See
+[the audit](algebraic/investigations/stage5-adversarial-audit.md) and
+[`jk_filter.py`](algebraic/experiments/jk_filter.py).
+
 **Proved Stage-5 non-order-based certified reductions (clears `J_k` into `IdealProofTrace`).**
 Global carry-free radix / mixed-base unpacking (power-of-2 bit-block scan in
 `O(n L)` plus arbitrary integer radix peeling via pairwise/suffix gcds with

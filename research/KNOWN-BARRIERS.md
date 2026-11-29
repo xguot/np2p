@@ -111,6 +111,19 @@ mechanism (including pure state-DAG CCED without global non-order reductions)
 is a strict subset of `P`. See
 [the Stage 5 order-decomposition note](algebraic/investigations/stage5-order-decomposition-limits.md).
 
+**Proved exact growth and audit.** The balanced-cut rank is `2^{Theta(k)}`.
+The universal upper bound is `C(2k,k) <= 4^k`, because a live prefix has
+every digit in `{0,1}`. The row-major order attains `C(k,k/2)` for even `k`
+and `C(k+1,(k+1)/2)-1` for odd `k`; diagonal orders attain the Catalan
+numbers on the measured range `k = 3..11`. An adversarial audit found no
+broken Stage 5 theorem. It corrected the distinctness justification in Lemma
+2.2, corrected Remark 4.2 (a trailing-auxiliary slice is not constant), and
+confirmed the Stage 5 ranks `5, 6, 19, 20` by independent Gaussian
+elimination. The barrier concerns exact prefix representations, not the
+existence of polynomial-size circuits: the canonical circuit for `T_{J_k}`
+is polynomial in `L`, while its prefix normalisation is exponential. See
+[the audit](algebraic/investigations/stage5-adversarial-audit.md).
+
 **Proved, measurement caveat.** The proved lower bound `2^{floor(k/12)}` is
 valid but loose at small `k`. Exact balanced-cut ranks are `5, 6, 19, 20` at
 `k = 3,4,5,6`; exact enumeration beyond `k = 6` exceeds available memory, so

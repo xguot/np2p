@@ -75,7 +75,7 @@ order-based prefix-summarizing mechanism can decide all of `P`. Do not reopen
 order-based dynamic programming, layered cut-rank compilation, or
 bounded-auxiliary carry extensions as a route to the unrestricted objective.
 
-**Active Stage 5 constructive frontier (non-order-based certified reductions):**
+**Active Stage 5/6 constructive frontier (non-order-based certified reductions):**
 Because `IdealProofTrace` already p-simulates Extended Frege, the proof system
 itself is not the bottleneck. The concrete next research questions are:
 
@@ -85,20 +85,27 @@ itself is not the bottleneck. The concrete next research questions are:
   carry-free radix unpacking + Birkhoff/Hungarian/Hall compilation into
   verified `IdealProofTrace` (`stage5_non_order_certifier`). The next concrete
   constructive target inside `P` is the non-bipartite Tutte-barrier matching
-  family `T_r` (requiring certified rank-1 Edmonds odd-set / blossom cut
-  compilation into `IdealProofTrace`); beyond `P`, the frontier is
-  carry-entangled Subset Sum (where `sum(w_i mod M) >= M` for all `M >= 2`)
-  and non-affine high-treewidth 3-SAT. See
+  family `T_r` and its carry-free `K_{2k}` matching gate `M_k` (requiring
+  certified rank-1 Edmonds odd-set / blossom cut compilation into
+  `IdealProofTrace`); beyond `P`, the frontier is carry-entangled Subset Sum
+  (where `sum(w_i mod M) >= M` for all `M >= 2`) and non-affine high-treewidth
+  3-SAT. See
   [Stage 5 non-order certified reductions](algebraic/investigations/stage5-non-order-certified-reductions.md).
+- **Benchmark gates (`jk_filter.py`):* Use the `J_k` gate
+  ([`jk_filter.py`](algebraic/experiments/jk_filter.py)) to reject
+  order-based candidates early. Passing `J_k` is necessary, not sufficient.
 - **Automating `IdealProofTrace` from implicit circuits:** Determine which
   polynomial-size Tseitin / bit-sliced transfer representations admit
   polynomial-time certified refutation compilation without hitting the
   Extended Frege automatability barrier (Krajíček–Pudlák 1998). A total
   unrestricted deterministic polynomial-time compiler is equivalent to `P = NP`.
-- **Secondary structural questions (non-algorithmic):** Determining the sharp
-  cut rank of `T_{J_k}` between `2^{Omega(k)}` and `2^{O(k log k)}` (exact
-  balanced-cut values `5, 6, 19, 20` at `k = 3,4,5,6`) and finding lower-bound
-  techniques for non-order-based exact algorithms.
+- **Secondary structural questions (non-algorithmic):** The balanced-cut rank
+  of `T_{J_k}` is sharpened to `2^{Theta(k)}` (`rank <= C(2k,k) <= 4^k`;
+  row-major `C(k,k/2)` for even `k`, diagonal Catalan numbers; exact values for
+  `k = 3..11` in [the audit](algebraic/investigations/stage5-adversarial-audit.md)).
+  What remains is proving whether row-major attains the exact every-order
+  minimum, and finding lower-bound techniques for non-order-based exact
+  algorithms.
 
 The arithmetic-progression, mixed-radix, complete-block, and overlap methods
 remain useful exact subroutines on their named classes; the archived overlap

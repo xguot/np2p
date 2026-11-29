@@ -1,5 +1,16 @@
 # Order decomposition cannot capture P
 
+**Audit (2026-11-29).** An adversarial audit is recorded in
+[stage5-adversarial-audit.md](stage5-adversarial-audit.md). It confirms
+Corollary 2.3, Theorem 3.2, Theorem 5.1, and Theorem 6.2. It corrects the
+distinctness justification in Lemma 2.2 and Remark 4.2 (a trailing-auxiliary
+slice is not constant). It proves that the balanced-cut rank is
+`2^{Theta(k)}`, with exact row-major value `C(k, floor(k/2))` for even `k`
+and universal upper bound `C(2k,k) <= 4^k`, and it extends the exact
+measurements to `k = 11`. The Stage 5 verifier's width check is tautological
+and its rank regression is self-referential; the audit supplies independent
+checks.
+
 **Status.** This note closes the research direction that Stage 4 synthesized.
 It proves three statements and draws one conclusion.
 
