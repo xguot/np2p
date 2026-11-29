@@ -338,6 +338,28 @@ and no other size. See
 [Borwein–Lisoněk–Percival](https://www.ams.org/journals/mcom/2003-72-244/S0025-5718-03-01508-7/),
 and [Caley, arXiv:1011.1262](https://arxiv.org/abs/1011.1262).
 
+## A raw aggregate does not rescue the combined view
+
+The combined barrier covers residues plus low-degree moments. A natural
+objection is that a candidate may also read some exact aggregate of the raw
+coefficients, such as the weight span `sum(max(0,a_i))`, which is not a
+symmetric polynomial and is not determined by residues. The span does defeat
+the modular-only pair `(1,0,...)` versus `(1+L,0,...)`; the two spans are
+`1` and `1+L`.
+
+It does not defeat the combined pair. Take the scaled Prouhet–Thue–Morse
+construction with modulus lcm `L`. For every `k >= 1` the two sides agree on
+`s_1`, because `s_1` is one of the moments the construction matches. When all
+entries are nonnegative, the weight span is exactly `(0, s_1)`, so the spans
+are equal as well. Checked exactly for `k = 0,...,5` with moduli `{2,3,5,7}`:
+spans agree at every `k >= 1` and differ only at `k = 0`, that is, at item
+count `n = 1`, where the instance is trivially decidable.
+
+So residues plus moments plus the weight span is still incomplete for every
+`n >= 2`. The same argument covers any statistic that is a function of
+`s_0,...,s_k` alone; what it does not cover is an aggregate that is genuinely
+independent of the moments, and no such aggregate is known to help.
+
 ## Threshold summary and what not to try next
 
 Write `K*(n)` for the least degree budget at which the moment-only view is

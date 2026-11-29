@@ -11,9 +11,10 @@ root. These are research scripts, not a formal test suite.
   pairs and Newton/polynomial signs for sizes 2–6 plus both alternate
   size-3/4 witnesses; the translation theorem, turning every ideal pair into
   equal-length instances with opposite answers on all singleton targets;
-  diagonal and signed cross-composition examples; and no degree-6 collision
-  among 116,280 size-7 multisets in `[0,14]`. These checks validate the listed
-  instances and arithmetic only.
+  diagonal and signed cross-composition examples; the weight-span check, which
+  confirms a raw span separates the modular pair but not residues plus moments;
+  and no degree-6 collision among 116,280 size-7 multisets in `[0,14]`. These
+  checks validate the listed instances and arithmetic only.
 - Autonomous session verifiers, re-run independently after its fixes:
   `verify_modular_query_barrier.py`, `verify_pte_moment_barrier.py`,
   `verify_ideal_pte_barrier.py`, and `verify_optimal_degree_barrier.py` all

@@ -39,3 +39,28 @@ degree `k <= floor(log2 n)`: the audited collision witnesses in
 `algebraic/investigations/moment-and-residue-barriers.md` refute these views
 for every item count `n`. This exclusion does not cover input-adaptive
 moduli, target-aware raw-value queries, or other encodings.
+
+That exclusion has a narrower reach than it first appears, and the boundary is
+worth recording precisely. `residue_no_certifier` and `joint_residue_certifier`
+use fixed primes (2..47 and 2..13), but both also compute a weight span from
+the raw coefficients, `lo = sum(min(0,a_i))` and `hi = sum(max(0,a_i))`.
+That aggregate is not a function of the residues and is not a symmetric
+polynomial, so it lies outside both restricted views. The barriers therefore
+do **not** prove those two candidates incomplete. What the barriers prove is
+narrower and exact: a procedure whose input is *only* residues modulo a fixed
+finite set, together with `n` and `t`, cannot decide, and the same holds if
+bounded-degree symmetric moments are added up to degree `floor(log2 n)`.
+
+A single raw aggregate escapes the *modular-only* collision — for
+`(1,0,...)` versus `(1+L,0,...)` the spans are `(0,1)` and `(0,1+L)` — which
+is why these barriers are statements about views, not about algorithms. It
+does not escape the combined one: the scaled Prouhet–Thue–Morse pair in the
+algebraic note has equal `s_1` on both sides for every `k >= 1`, and when all
+entries are nonnegative the weight span is exactly `(0, s_1)`. Checked
+numerically for `k=0..5` with moduli `{2,3,5,7}`: spans agree at every
+`k >= 1`. So residues plus moments plus the weight span is still defeated for
+every item count `n >= 2`. Only the degenerate `n=1, k=0` pair is separated
+by the span, and that case is trivially decidable anyway.
+
+Do not reason from these barriers as if they bounded what a raw-input
+algorithm can do, in either direction.

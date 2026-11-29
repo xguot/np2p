@@ -257,12 +257,39 @@ def check_small_box():
     print("finite search: no degree-6 collision among 116,280 7-multisets in [0,14]")
 
 
+def weight_span(values):
+    """Return (sum of negative entries, sum of positive entries)."""
+    return (sum(min(0, x) for x in values), sum(max(0, x) for x in values))
+
+
+def check_span_escape():
+    """A weight span defeats residues alone but not residues plus moments."""
+    moduli = (2, 3, 5, 7)
+    ell = lcm(*moduli)
+    x = 1 << ell.bit_length()
+    self_span = weight_span((x,))
+    other_span = weight_span((x + ell,))
+    assert self_span != other_span, "span must separate the modular-only pair"
+
+    for k in range(1, 6):
+        a0, b0 = thue_morse_pair(k)
+        a, b, _ = equal_length_transform(a0, b0, k, moduli)
+        assert moments(a, k) == moments(b, k), (k, "moments")
+        assert weight_span(a) == weight_span(b), (k, "span must agree")
+    # The degenerate n=1 case is the only one the span separates.
+    a0, b0 = thue_morse_pair(0)
+    a, b, _ = equal_length_transform(a0, b0, 0, moduli)
+    assert weight_span(a) != weight_span(b)
+    print("span escape: separates residues alone, not residues plus moments")
+
+
 def main():
     check_thue_morse()
     check_residue_pairs()
     check_combined_ptm_pairs()
     check_ideal_pairs()
     check_translation_theorem()
+    check_span_escape()
     check_compositions()
     check_small_box()
     print("all moment/residue barrier checks passed")
