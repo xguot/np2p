@@ -257,3 +257,32 @@ A stronger proof system, implicit cut representation, certificate family,
 or oracle is only a research direction until its construction, queries,
 arithmetic, correctness, and worst-case bit costs are proved polynomial.
 No restricted proof-system progress establishes P = NP.
+
+### Stage-4 order-independent state-DAG barrier and proof-search boundary
+
+Two sharper barriers are proved in
+[Stage 4 constructive synthesis](algebraic/investigations/stage4-constructive-synthesis.md):
+
+- **Order-independent partial-sum / overlap state barrier (proved unconditionally):**
+  Unlike the ascending-order ternary example `a_i = 3^i` (which collapses to
+  `O(n)` states in descending order), the shifted-ternary family `F_k`
+  (`a_i = (3^{2k+1}+1) + 3^{i-1}` for `i=1..2k`, `t = k(3^{2k+1}+1) + 2*3^k`,
+  `L = Theta(k^2)`) is infeasible, LP-feasible, and satisfies
+  `gcd_{i in V} a_i = 1` for every subset `V` of size at least `k`. Under
+  **every** variable permutation `pi in S_{2k}` and every block partition with
+  block size `<= floor(k/2)`, every exact partial-sum or overlap state DAG —
+  even with exact LP/Farkas window pruning and exact Mod-`q`/SNF pruning —
+  retains at least `2^{ceil(k/2)} - 2 = 2^{Omega(sqrt(L))}` live states.
+  While 1-step Certified Split-and-Reduce collapses `F_k` to `O(k)` states,
+  the toroidal grid 3-XOR 3-SAT family `H_r` (`n=3r^2`, `m=8r^2`) has
+  `2^{Omega(r)}` exact partial-sum states under every ordering, treewidth
+  `Omega(r)`, LP feasibility at `1/2`, and zero equality rows (SNF blind).
+- **Explicit vs. implicit state compression dichotomy (proved; automatability conditional):**
+  Because `IdealProofTrace` over `F_2` p-simulates Extended Frege and verifies
+  deterministically in linear time, universal polynomial-size proof existence
+  is equivalent to `NP = coNP` and deterministic polynomial-time compilation
+  from implicit circuits (such as the `O(K n^3)` bit-sliced carry-transfer
+  circuit) is equivalent to `P = NP`. Under the external cryptographic
+  non-automatability theorem for Extended Frege (Krajíček–Pudlák 1998), even
+  finding short `IdealProofTrace` proofs whenever they exist cannot be done in
+  deterministic polynomial time unless factoring/RSA is in `P`.

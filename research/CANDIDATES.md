@@ -29,6 +29,16 @@ worst-case bit bound.
   those procedures. Its Boolean-ideal traces are candidate-side and do not
   change the trusted evaluator. The independent implementation audit is in
   [`boolean-ideal-baseline.md`](algebraic/investigations/boolean-ideal-baseline.md).
+- `stage4_cced_certifier` extends `boolean_ideal_certifier` with the Stage 4
+  Certified Compositional Elimination-DAG (CCED) compiler (XOR-merged shared
+  state wires, monotonic `SAT`-clamping, opposing-row overlap window pruning,
+  completeness-radius ordering, power-of-2 carry pruning), Certified
+  Split-and-Reduce for affine-shifted equalities, and local `<=4`-variable
+  symbolic `F_2` extraction + Gaussian elimination compiled into verified
+  `IdealProofTrace` certificates. Strictly one-sided exact when answering
+  `optimal` or `infeasible`, returning `unknown` outside declared state and
+  treewidth budgets (`MAX_CCED_STATES=4096`, `MAX_TW=7`). See
+  [`stage4-constructive-synthesis.md`](algebraic/investigations/stage4-constructive-synthesis.md).
 - `cg_closure_solver`, `gomory_cut_solver`, `triangle_lp_certifier`, and
   `triangle_transversal_solver` are bounded or restricted methods whose
   hypotheses and failure modes are recorded in the combinatorial and

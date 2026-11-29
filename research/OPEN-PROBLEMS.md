@@ -72,10 +72,30 @@ constructed from the raw binary input and checked without cube enumeration or
 generic PIT. Prove soundness, completeness, trace-size bounds, constructor
 time, and every intermediate bit bound separately. Test malformed traces and
 the singleton-solution, sparse ternary, and dense families. Extend to multiple
-rows only after accounting for the dimension of the joint carry state. A proof
-of a total unrestricted constructor would meet the primary objective; a
-restricted class result must keep its class and all parameter dependence
-explicit. See the [consolidated Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md).
+rows only after accounting for the dimension of the joint carry state. Any complete deterministic polynomial-time version would solve unrestricted
+BIP and therefore the project's P-versus-NP objective. Until such a proof is
+complete, all class restrictions and unknown outcomes remain explicit. See the
+[consolidated Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md)
+and the [Stage 4 synthesis monograph](algebraic/investigations/stage4-constructive-synthesis.md).
+
+### Stage-4 synthesis frontier (explicit vs. implicit compilation)
+
+Stage 4 unified symbolic elimination, compositional state DAGs, and
+deterministic `IdealProofTrace` over `F_2` into CCED + Split-and-Reduce + local
+GF(2) symbolic extraction (`stage4_cced_certifier`), and proved that
+`IdealProofTrace` p-simulates Extended Frege. The remaining unrestricted
+obstacles are now isolated sharply:
+
+- **Beyond fixed explicit abstractions:** Can a deterministic polynomial-time
+  compiler choose adaptive certified state abstractions (generalizing
+  Split-and-Reduce and local GF(2) extraction) that avoid exponential state
+  width on high-treewidth non-affine 3-SAT / dense Subset Sum instances?
+- **Automating `IdealProofTrace` from implicit transfer circuits:** Can
+  deterministic local proof traces be compiled directly from polynomial-size
+  bit-sliced carry-transfer circuits without enumerating partial-sum states or
+  triggering the Extended Frege automatability barrier (Krajíček–Pudlák 1998)?
+  Resolving this positively in deterministic polynomial time is equivalent to
+  `P = NP`.
 
 The arithmetic-progression, mixed-radix, complete-block, and overlap methods
 remain useful exact subroutines on their named classes. In the overlap method,
