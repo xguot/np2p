@@ -1,0 +1,26 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "a32dbe6f526516788cb679e27486002c63bd799b",
+  "branch": "research/session/20261129T133305Z-dual-certificate-frontier",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_wall_seconds": 7200,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T13:59:14+00:00",
+  "created_utc": "2026-11-29T13:33:05+00:00",
+  "id": "20261129T133305Z-dual-certificate-frontier",
+  "iterations_completed": 0,
+  "objective": "Test whether short exact dual or algebraic certificates for unrestricted binary integer programming can yield a deterministic polynomial-bit algorithm; formulate a new certificate construction, prove its scope and complexity, and adversarially refute or retain it.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Dual Certificate Frontier",
+  "updated_utc": "2026-11-29T13:59:14+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/private/tmp/np2p-worktrees/20261129T133305Z-dual-certificate-frontier"
+}

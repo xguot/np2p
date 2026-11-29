@@ -1,0 +1,3 @@
+# Research objective
+
+Review and independently verify the compact arithmetic-circuit certificate results, then continue constructively. Prove or refute the claim that randomised polynomial-time verification of a circuit certificate is available for the Boolean-cube identity. Build alternative circuit constructions that decide BIP feasibility on classes without count grids or reachable-set expansion: exact verification by symmetry-orbit reduction, and an exact mixed-radix capacity solver whose class provably has exponential reachable-set description length. Separate representation size from decision power with proved families. Prove correctness and bit complexity, register exact candidates, keep the trusted evaluator intact, and commit.

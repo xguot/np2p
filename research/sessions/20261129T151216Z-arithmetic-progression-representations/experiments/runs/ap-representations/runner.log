@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "name": "ap-representations",
+  "started_utc": "2026-11-29T15:22:46+00:00",
+  "repo_commit": "e09db42b5645c25ffa9990515abb5d925338bb40",
+  "config_sha256": "011aab957c36aa6ee595c1c104184e1555754008b3c310d058cc6b4c061e4773",
+  "cases": [
+    {
+      "family": "subset_sum_equality",
+      "params": {
+        "n": 14,
+        "seed": 51,
+        "trials": 14
+      },
+      "instance_names": [
+        "sseq-14-51-0",
+        "sseq-14-51-1",
+        "sseq-14-51-2",
+        "sseq-14-51-3",
+        "sseq-14-51-4",
+        "sseq-14-51-5",
+        "sseq-14-51-6",
+        "sseq-14-51-7",
+        "sseq-14-51-8",
+        "sseq-14-51-9",
+        "sseq-14-51-10",
+        "sseq-14-51-11",
+        "sseq-14-51-12",
+        "sseq-14-51-13"
+      ]
+    },
+    {
+      "family": "subset_sum_equality",
+      "params": {
+        "n": 18,
+        "seed": 52,
+        "trials": 10
+      },
+      "instance_names": [
+        "sseq-18-52-0",
+        "sseq-18-52-1",
+        "sseq-18-52-2",
+        "sseq-18-52-3",
+        "sseq-18-52-4",
+        "sseq-18-52-5",
+        "sseq-18-52-6",
+        "sseq-18-52-7",
+        "sseq-18-52-8",
+        "sseq-18-52-9"
+      ]
+    },
+    {
+      "family": "knapsack",
+      "params": {
+        "n": 15,
+        "seed": 53,
+        "trials": 12
+      },
+      "instance_names": [
+        "knapsack-15-53-0",
+        "knapsack-15-53-1",
+        "knapsack-15-53-2",
+        "knapsack-15-53-3",
+        "knapsack-15-53-4",
+        "knapsack-15-53-5",
+        "knapsack-15-53-6",
+        "knapsack-15-53-7",
+        "knapsack-15-53-8",
+        "knapsack-15-53-9",
+        "knapsack-15-53-10",
+        "knapsack-15-53-11"
+      ]
+    },
+    {
+      "family": "superincreasing",
+      "params": {
+        "n": 14,
+        "seed": 54,
+        "trials": 8
+      },
+      "instance_names": [
+        "superinc-14-54-0",
+        "superinc-14-54-1",
+        "superinc-14-54-2",
+        "superinc-14-54-3",
+        "superinc-14-54-4",
+        "superinc-14-54-5",
+        "superinc-14-54-6",
+        "superinc-14-54-7"
+      ]
+    },
+    {
+      "family": "modular_twin",
+      "params": {
+        "M": 30,
+        "trials": 5
+      },
+      "instance_names": [
+        "modtwin-sol-30-0",
+        "modtwin-unsol-30-0",
+        "modtwin-sol-30-1",
+        "modtwin-unsol-30-1",
+        "modtwin-sol-30-2",
+        "modtwin-unsol-30-2",
+        "modtwin-sol-30-3",
+        "modtwin-unsol-30-3",
+        "modtwin-sol-30-4",
+        "modtwin-unsol-30-4"
+      ]
+    },
+    {
+      "family": "gap",
+      "params": {},
+      "instance_names": [
+        "simple-gap"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "candidate": "ap_summary_solver",
+      "verdicts": {
+        "correct": 55
+      },
+      "instances": 55
+    },
+    {
+      "candidate": "brute_force",
+      "verdicts": {
+        "correct": 55
+      },
+      "instances": 55
+    }
+  ],
+  "records": {
+    "instances": 55,
+    "experiments": 1,
+    "runs": 110,
+    "counterexamples": 0,
+    "conjectures": 0,
+    "approaches": 0
+  },
+  "interpretation": "Finite evaluation detects errors; it does not prove universal correctness or polynomial complexity."
+}

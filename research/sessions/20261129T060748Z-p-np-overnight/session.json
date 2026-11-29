@@ -1,0 +1,26 @@
+{
+  "base_branch": "main",
+  "base_commit": "a32dbe6f526516788cb679e27486002c63bd799b",
+  "branch": "research/session/20261129T060748Z-p-np-overnight",
+  "budgets": {
+    "max_agent_turns": 12,
+    "max_iterations": 100,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_wall_seconds": 86400,
+    "provider_budget_usd": "44.00"
+  },
+  "concluded_utc": "2026-11-29T12:57:49+00:00",
+  "created_utc": "2026-11-29T06:07:48+00:00",
+  "id": "20261129T060748Z-p-np-overnight",
+  "iterations_completed": 5,
+  "objective": "Investigate genuinely new approaches toward an exact deterministic polynomial-bit algorithm for unrestricted binary integer programming. Seek universal proofs or decisive counterexamples; do not claim P=NP without a complete proof and worst-case bit-complexity bound.",
+  "outcome": "unresolved",
+  "provider_budget_attested_utc": "2026-11-29T06:13:21+00:00",
+  "provider_budget_usd": "44.00",
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "P Np Overnight",
+  "updated_utc": "2026-11-29T12:57:49+00:00",
+  "wall_seconds_used": 2028.788,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T060748Z-p-np-overnight"
+}

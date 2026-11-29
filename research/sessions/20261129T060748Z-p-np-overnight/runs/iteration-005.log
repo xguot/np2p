@@ -1,0 +1,67 @@
+tool: list_dir (path: research)
+tool: list_dir (path: research/sessions/20261129T060748Z-p-np-overnight)
+tool list_dir completed: <12 items>
+tool list_dir completed: <14 items>
+tool: read (path: research/ESTABLISHED-RESULTS.md)
+tool: read (path: research/KNOWN-BARRIERS.md)
+tool: read (path: research/OPEN-PROBLEMS.md)
+tool read completed: [lines 1-92 of 92 | 5190 bytes | truncated=false]
+1: # Established results
+2: 
+3: This index gives the status and scope of results across the three research
+4: directions. Detailed proofs and exact citations remain in the linked notes.
+5: 
+6: ## Unrestricted binary integer programming
+7: 
+8: **Pr...
+tool read completed: [lines 1-66 of 66 | 3592 bytes | truncated=false]
+1: # Known barriers and scope limits
+2: 
+3: ## The unrestricted target
+4: 
+5: The project seeks an exact deterministic polynomial-time algorithm for all
+6: binary integer programs, equivalently a proof of P = NP. A uniform
+7: polynomial dependence...
+tool read completed: [lines 1-51 of 51 | 2535 bytes | truncated=false]
+1: # Open problems and roadmap
+2: 
+3: The primary objective is an exact deterministic polynomial-time algorithm
+4: for unrestricted binary integer programming, equivalently proving P = NP.
+5: Every restricted result is a tool only if its hypothese...
+tool: list_dir (path: research/sessions/20261129T060748Z-p-np-overnight/notes)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/report.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/checkpoint.md)
+tool list_dir completed: <3 items>
+tool read completed: [lines 1-118 of 118 | 6040 bytes | truncated=false]
+1: # Final report
+2: 
+3: ## Question and claim
+4: 
+5: Can a compressed exact representation of a Subset Sum instance decide it?
+6: This session studied two candidate families named in OPEN-PROBLEMS.md:
+7: (A) fixed-modulus residue fingerprints; ...
+tool read completed: [lines 1-5 of 5 | 170 bytes | truncated=false]
+1: # Resume checkpoint
+2: 
+3: Last completed invocation: 4.
+4: 
+5: Read the latest progress entry and report before continuing. No result is accepted as proved without a written proof.
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/notes/ideal-pte-barrier.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/progress.md)
+tool read completed: [lines 1-169 of 169 | 8927 bytes | truncated=false]
+1: # Barrier: even n-1 exact moments cannot decide Subset Sum (ideal PTE pairs)
+2: 
+3: Session 20261129T060748Z-p-np-overnight, iteration 4. Every claim is labeled
+4: at first use. This note closes the gap left in `pte-moment-barrier.md`
+5: (ite...
+tool read completed: [lines 1-39 of 39 | 2711 bytes | truncated=false]
+1: # Session log
+2: 
+3: - 2026-11-29T06:07:48+00:00: session created from `a32dbe6f526516788cb679e27486002c63bd799b` on `main`.
+4: - Next: read the shared result, barrier, and open-problem registers; record the initial hypothesis and falsification...
+I've read the shared registers and the session notes. Iterations 2–4 built a barrier hierarchy (residues → moments → ideal PTE pairs at budget n−1 for n ≤ 5). The named gaps: ideal pairs for all n, adaptive moduli, and richer (non-symmetric) statistics. Before writing, let me check what execution tooling is available this iteration.tool: tool_search (query: run command shell execute python)
+
+tool tool_search completed: <4 keys>
+error: Provider stream connection dropped while reading the response body. Some output had already streamed, so Codewhale is surfacing the warning instead of replaying the request and risking duplicated output. Details: Stream read error: error decoding response body
+session: 666c50f1
+error: exec turn failed: Provider stream connection dropped while reading the response body. Some output had already streamed, so Codewhale is surfacing the warning instead of replaying the request and risking duplicated output. Details: Stream read error: error decoding response body

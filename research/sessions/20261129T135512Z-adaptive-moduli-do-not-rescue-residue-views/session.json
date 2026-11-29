@@ -1,0 +1,27 @@
+{
+  "base_branch": "main",
+  "base_commit": "7fd1f9f8c89d33bd050aa1be31056d7b92b9a61a",
+  "branch": "research/session/20261129T135512Z-adaptive-moduli-do-not-rescue-residue-views",
+  "budgets": {
+    "max_agent_turns": 6,
+    "max_iterations": 3,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 5400,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T13:56:14+00:00",
+  "created_utc": "2026-11-29T13:55:12+00:00",
+  "id": "20261129T135512Z-adaptive-moduli-do-not-rescue-residue-views",
+  "iterations_completed": 0,
+  "objective": "Prove or refute: allowing a residue-only decision procedure to choose its moduli ADAPTIVELY, as a function of the residue answers it has already seen, does not help. Establish the exact adversary construction, verify that the adversary instance has bit length polynomial in the sum of the moduli bit lengths, and delimit precisely which forms of instance-dependence remain outside the proved barrier (in particular raw-value-dependent moduli such as p = a_1 + 3). State the consequences for the fixed-modulus barrier recorded in the 20261129T060748Z session and update that barrier's scope statement.",
+  "outcome": "proved",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Adaptive Moduli Do Not Rescue Residue Views",
+  "updated_utc": "2026-11-29T13:56:14+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/audit-main/.worktrees/20261129T135512Z-adaptive-moduli-do-not-rescue-residue-views"
+}

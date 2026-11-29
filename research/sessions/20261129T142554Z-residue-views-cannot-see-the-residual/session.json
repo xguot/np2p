@@ -1,0 +1,27 @@
+{
+  "base_branch": "main",
+  "base_commit": "8443c04392c5fea653782f342e68b3de060e5302",
+  "branch": "research/session/20261129T142554Z-residue-views-cannot-see-the-residual",
+  "budgets": {
+    "max_agent_turns": 4,
+    "max_iterations": 2,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 3600,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T14:26:48+00:00",
+  "created_utc": "2026-11-29T14:25:54+00:00",
+  "id": "20261129T142554Z-residue-views-cannot-see-the-residual",
+  "iterations_completed": 0,
+  "objective": "Determine whether ANY residue-based mechanism, with any modulus or any adaptively chosen family of moduli, can decide the residual family of SUBSET-SUM (gcd 1, minimum element at least 2) left open by the completeness-radius reduction. Prove or refute: for every modulus q and every pair of moduli, there is an answer-preserving polynomial-time map making the image have exactly one element not divisible by q, so residue views see only a trivial instance structure. Also determine whether the reflection symmetry t -> sum(a)-t yields any additional tractable region beyond the radius reduction. Commit precise scope and verify with exact arithmetic.",
+  "outcome": "proved",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Residue Views Cannot See The Residual",
+  "updated_utc": "2026-11-29T14:26:48+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/audit-main/.worktrees/20261129T142554Z-residue-views-cannot-see-the-residual"
+}

@@ -24,6 +24,11 @@ worst-case bit bound.
   polynomial-time one-sided certificates, but incomplete.
 - `dft_knapsack_solver` is exact on accepted instances and pseudo-polynomial.
 - `superincreasing_greedy` is exact on a restricted structured class.
+- `boolean_ideal_certifier` is exact on its guarded LP/Farkas, bounded-treewidth,
+  explicit modular-equality, and carry-filter cases; it returns `unknown` outside
+  those procedures. Its Boolean-ideal traces are candidate-side and do not
+  change the trusted evaluator. The independent implementation audit is in
+  [`boolean-ideal-baseline.md`](algebraic/investigations/boolean-ideal-baseline.md).
 - `cg_closure_solver`, `gomory_cut_solver`, `triangle_lp_certifier`, and
   `triangle_transversal_solver` are bounded or restricted methods whose
   hypotheses and failure modes are recorded in the combinatorial and

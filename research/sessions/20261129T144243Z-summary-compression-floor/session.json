@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "d6a6ad40086fc6d675483282425c338c1f344279",
+  "branch": "research/session/20261129T144243Z-summary-compression-floor",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 3600,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T14:53:04+00:00",
+  "created_utc": "2026-11-29T14:42:43+00:00",
+  "id": "20261129T144243Z-summary-compression-floor",
+  "iterations_completed": 0,
+  "objective": "Decide whether an exact deterministic BIP solver can compress its state below the target magnitude: test the residue-class dominance dynamic program (max achievable sum per residue class) as a candidate subset-sum algorithm, falsify or prove it, and characterize the state lower bound for one-pass summary algorithms. Then build, prove, and validate through the trusted evaluator a new exact candidate solver that operates directly on raw coefficients, with explicit worst-case bit complexity and an honest statement of which instances it does not resolve.",
+  "outcome": "refuted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Summary Compression Floor",
+  "updated_utc": "2026-11-29T14:53:04+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T144243Z-summary-compression-floor"
+}

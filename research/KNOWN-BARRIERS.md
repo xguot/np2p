@@ -197,6 +197,35 @@ reached by sharpening the window argument. The same map is a cheap test: any
 proposed boundary class that it destroys cannot be a general boundary. See
 [completeness radius](algebraic/investigations/completeness-radius.md).
 
+### Boolean-ideal normalization and proof traces
+
+For a BIP feasibility predicate `T`, Boolean-ideal membership over `F_2` is
+equivalent to vanishing on the cube. General exact normalizers currently have
+exponential output bounds: `O(6^n poly(s,n))` by repeated one-variable
+division and `O((s+1)2^n poly(n))` by simultaneous interpolation for an
+`s`-gate circuit. These are upper bounds for explicit constructions, not lower
+bounds against all circuits.
+
+`CUBE-ZERO` is coNP-complete. A compact predicate circuit, a compact circuit
+for a quotient class, or definitional gate variables do not remove that zero
+test. Uniform deterministic polynomial-time construction of multilinear
+normal forms would have strong randomized or counting consequences under the
+stated bit-length hypotheses; bare per-instance circuit-size existence is not
+used as a complexity collapse. A division-gate inverse such as `1/(a^T x-t)`
+is not a division-free polynomial-ideal certificate because nonvanishing on
+the cube is the original decision problem.
+
+The `5c29e11` local trace compilers are exact for named Farkas,
+bounded-treewidth, guarded modular-equality, and one-sided carry cases. They
+do not give an unrestricted polynomial-size refutation system or compiler.
+The coefficient-bit transfer circuit is a polynomial-size representation of
+single-row Subset Sum, but zero-testing that representation is coNP-complete.
+The prime-denominator lower bound applies only to division-free `Q`-circuits
+with charged rational-constant bit lengths on its stated family. The alleged
+base-8 transfer of Polynomial Calculus degree lower bounds is not included
+without an explicit proof-system reduction. See the
+[consolidated Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md).
+
 ### Every modulus is blind to the residual's hardness
 
 For any modulus `q >= 2` and any prime `p` coprime to `q`, the map

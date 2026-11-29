@@ -1,0 +1,3 @@
+# Research objective
+
+Prove or refute: allowing a residue-only decision procedure to choose its moduli ADAPTIVELY, as a function of the residue answers it has already seen, does not help. Establish the exact adversary construction, verify that the adversary instance has bit length polynomial in the sum of the moduli bit lengths, and delimit precisely which forms of instance-dependence remain outside the proved barrier (in particular raw-value-dependent moduli such as p = a_1 + 3). State the consequences for the fixed-modulus barrier recorded in the 20261129T060748Z session and update that barrier's scope statement.

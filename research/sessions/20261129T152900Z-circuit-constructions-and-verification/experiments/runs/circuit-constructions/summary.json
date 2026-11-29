@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "family": "subset_sum_equality",
+      "instance_names": [
+        "sseq-12-81-0",
+        "sseq-12-81-1",
+        "sseq-12-81-2",
+        "sseq-12-81-3",
+        "sseq-12-81-4",
+        "sseq-12-81-5",
+        "sseq-12-81-6",
+        "sseq-12-81-7",
+        "sseq-12-81-8",
+        "sseq-12-81-9",
+        "sseq-12-81-10",
+        "sseq-12-81-11"
+      ],
+      "params": {
+        "n": 12,
+        "seed": 81,
+        "trials": 12
+      }
+    },
+    {
+      "family": "knapsack",
+      "instance_names": [
+        "knapsack-11-82-0",
+        "knapsack-11-82-1",
+        "knapsack-11-82-2",
+        "knapsack-11-82-3",
+        "knapsack-11-82-4",
+        "knapsack-11-82-5",
+        "knapsack-11-82-6",
+        "knapsack-11-82-7",
+        "knapsack-11-82-8",
+        "knapsack-11-82-9"
+      ],
+      "params": {
+        "n": 11,
+        "seed": 82,
+        "trials": 10
+      }
+    },
+    {
+      "family": "superincreasing",
+      "instance_names": [
+        "superinc-11-83-0",
+        "superinc-11-83-1",
+        "superinc-11-83-2",
+        "superinc-11-83-3",
+        "superinc-11-83-4",
+        "superinc-11-83-5",
+        "superinc-11-83-6",
+        "superinc-11-83-7"
+      ],
+      "params": {
+        "n": 11,
+        "seed": 83,
+        "trials": 8
+      }
+    },
+    {
+      "family": "modular_twin",
+      "instance_names": [
+        "modtwin-sol-20-0",
+        "modtwin-unsol-20-0",
+        "modtwin-sol-20-1",
+        "modtwin-unsol-20-1",
+        "modtwin-sol-20-2",
+        "modtwin-unsol-20-2",
+        "modtwin-sol-20-3",
+        "modtwin-unsol-20-3",
+        "modtwin-sol-20-4",
+        "modtwin-unsol-20-4"
+      ],
+      "params": {
+        "M": 20,
+        "trials": 5
+      }
+    },
+    {
+      "family": "gap",
+      "instance_names": [
+        "simple-gap"
+      ],
+      "params": {}
+    }
+  ],
+  "config_sha256": "2c017f044ca07fbcc753166b60cc7791aa2effe51a993518b5144ccecf84b256",
+  "interpretation": "Finite evaluation detects errors; it does not prove universal correctness or polynomial complexity.",
+  "name": "circuit-constructions",
+  "records": {
+    "approaches": 0,
+    "conjectures": 0,
+    "counterexamples": 0,
+    "experiments": 1,
+    "instances": 41,
+    "runs": 82
+  },
+  "repo_commit": "96dcc142d951825026c88b4f02670c6605655b88",
+  "results": [
+    {
+      "candidate": "radix_capacity_solver",
+      "instances": 41,
+      "verdicts": {
+        "correct": 6,
+        "unresolved": 35
+      }
+    },
+    {
+      "candidate": "brute_force",
+      "instances": 41,
+      "verdicts": {
+        "correct": 41
+      }
+    }
+  ],
+  "schema_version": 1,
+  "started_utc": "2026-11-29T15:50:12+00:00",
+  "status": "complete"
+}

@@ -167,6 +167,26 @@ P=NP or an unrestricted BIP algorithm.
 - The “three-frontier phase transition” is a hypothesis/measurement, not a
   theorem that an exponential hard core has been identified.
 
+## Boolean-ideal and circuit certificates
+
+The current cross-session review is in
+[boolean-ideal-baseline.md](investigations/boolean-ideal-baseline.md). The
+Boolean quotient characterization, exact one-variable and simultaneous
+normalizers, and gate-variable simulation are proved, with exponential general
+construction bounds. `CUBE-ZERO` is coNP-complete. Candidate-side local traces
+are exact for named Farkas, bounded-treewidth, guarded modular-equality, and
+one-sided carry cases; they do not provide unrestricted completeness.
+
+The review corrects three overstatements from session reports: mere
+per-instance polynomial-size normalizers do not imply the stated uniform
+complexity collapses; a division-gate rational inverse is not a division-free
+ideal certificate; and base-8 carry vanishing does not transfer a Polynomial
+Calculus degree lower bound without an explicit reduction. The `5c29e11`
+trace verifier's missing-premise arity hole was fixed and regression-tested.
+The separate overlap recursion is exact under its partition assumptions, but
+its archived certificate verifier and witness budget have defects, so that
+implementation is not promoted.
+
 ## Primary references retained or checked
 
 - [Coster et al., Improved Low-Density Subset Sum Algorithms](https://www-users.cse.umn.edu/~odlyzko/doc/arch/better.low.density.pdf).

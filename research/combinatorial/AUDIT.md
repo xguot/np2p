@@ -187,3 +187,23 @@ suite runs 202 tests, all passing; receipts are in
 VERIFICATION.md. The bundle in provenance/ preserves the full
 pre-correction history, including the retracted statements, so no
 negative result is lost.
+
+## Boolean-ideal candidate and block overlap
+
+The registered `boolean_ideal_certifier` is an exact restricted candidate, not
+an unrestricted solver. It uses candidate-side Boolean-ideal traces for exact
+Farkas, bounded-treewidth, guarded modular-equality, and low-support carry
+cases; it returns `unknown` outside those procedures. Its independent
+mathematical and implementation review is in the
+[consolidated Boolean-ideal audit](../algebraic/investigations/boolean-ideal-baseline.md).
+The trace checker now rejects malformed local-lemma premise lists. The
+candidate does not alter or get trusted by the evaluator, verifier, or
+reference solver.
+
+The overlap recurrence for a supplied partition into coefficient blocks is
+mathematically exact by the Minkowski-sum identity. A small-window bound gives
+constant branching when each lower-block coverage is below the next block's
+minimum positive reachable-sum gap. The archived `overlap.py` certificate
+checker can accept a noninitial local rejection leaf and its witness routine
+does not enforce its budget, so that implementation remains unregistered
+until repaired and retested.

@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "d6a6ad40086fc6d675483282425c338c1f344279",
+  "branch": "research/session/20261129T175453Z-overlap-carries-without-divisibility",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 3600,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T18:14:03+00:00",
+  "created_utc": "2026-11-29T17:54:53+00:00",
+  "id": "20261129T175453Z-overlap-carries-without-divisibility",
+  "iterations_completed": 0,
+  "objective": "Extend the carry-chain factorisation beyond divisibility-chain coefficients. Prove an exact top-down overlap recursion over value-separated blocks that needs no divisibility, bound its branching by the overlap measure omega_j = |R_j cap [r-M_{j-1}, r]|, and prove the sufficient condition M_{j-1} < delta_j (minimum positive gap in the block reachable set) forces branching at most two so the decision and certificate are O(K). Show strict inclusion on explicit families with no divisibility chain, prove shared-subcircuit reuse across carry states, and register an exact candidate with trusted-evaluator evidence.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Overlap Carries Without Divisibility",
+  "updated_utc": "2026-11-29T18:14:03+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T175453Z-overlap-carries-without-divisibility"
+}

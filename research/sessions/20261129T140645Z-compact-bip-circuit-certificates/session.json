@@ -1,0 +1,27 @@
+{
+  "base_branch": "main",
+  "base_commit": "08d6344e4923edc1bb925ad62140972c422d4e77",
+  "branch": "research/session/20261129T140645Z-compact-bip-circuit-certificates",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 7200,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T14:16:10+00:00",
+  "created_utc": "2026-11-29T14:06:45+00:00",
+  "id": "20261129T140645Z-compact-bip-circuit-certificates",
+  "iterations_completed": 0,
+  "objective": "Determine which exact BIP feasibility certificates admit compact arithmetic-circuit representations, whether such representations can be constructed and deterministically verified in polynomial worst-case bit time, and whether any candidate yields a decision algorithm. Prove or falsify each step with adversarial examples; do not equate circuit existence with efficient construction, verification, or decision.",
+  "outcome": "proved",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Compact Bip Circuit Certificates",
+  "updated_utc": "2026-11-29T14:16:10+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/private/tmp/np2p-worktrees/20261129T140645Z-compact-bip-circuit-certificates"
+}

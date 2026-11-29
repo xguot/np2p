@@ -1,0 +1,3 @@
+# Research objective
+
+Determine whether ANY residue-based mechanism, with any modulus or any adaptively chosen family of moduli, can decide the residual family of SUBSET-SUM (gcd 1, minimum element at least 2) left open by the completeness-radius reduction. Prove or refute: for every modulus q and every pair of moduli, there is an answer-preserving polynomial-time map making the image have exactly one element not divisible by q, so residue views see only a trivial instance structure. Also determine whether the reflection symmetry t -> sum(a)-t yields any additional tractable region beyond the radius reduction. Commit precise scope and verify with exact arithmetic.

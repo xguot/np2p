@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "d6a6ad40086fc6d675483282425c338c1f344279",
+  "branch": "research/session/20261129T160902Z-compositional-block-certificates",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 7200,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T17:52:05+00:00",
+  "created_utc": "2026-11-29T16:09:02+00:00",
+  "id": "20261129T160902Z-compositional-block-certificates",
+  "iterations_completed": 0,
+  "objective": "Build compositional Boolean-ideal certificates over hierarchical block decompositions. Prove the block Boolean quotient is a tensor product so certificates compose multiplicatively with additive size, and give an exact certificate checker that needs no rational inversion, no orbit enumeration, and no multilinear expansion. Extend beyond strictly separated blocks with an exact bounded-carry decision that covers overlapping blocks, and prove the carry bound kappa_j = floor(S_j/w_{j+1}) is exactly the per-level candidate count so kappa = 0 recovers separation. Extend beyond fixed column types with an enumerated terminal oracle for arbitrary small blocks and a recursive composite decomposition, proving strict inclusion on explicit families. State every limit honestly.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Compositional Block Certificates",
+  "updated_utc": "2026-11-29T17:52:05+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T160902Z-compositional-block-certificates"
+}

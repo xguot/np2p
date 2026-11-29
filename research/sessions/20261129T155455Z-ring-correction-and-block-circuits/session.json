@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "d6a6ad40086fc6d675483282425c338c1f344279",
+  "branch": "research/session/20261129T155455Z-ring-correction-and-block-circuits",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 7200,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T16:04:07+00:00",
+  "created_utc": "2026-11-29T15:54:55+00:00",
+  "id": "20261129T155455Z-ring-correction-and-block-circuits",
+  "iterations_completed": 0,
+  "objective": "Correct the coefficient-ring assumption: restate the unit criterion over a field and prove the integral statement is strictly stronger, with an explicit counterexample. Distinguish Boolean-cube identity testing from formal polynomial identity testing: prove coNP-completeness for general circuits, prove the two coincide on multilinear-form circuits, and locate the hardness in the reduction modulo x_i^2 - x_i. Refine the orbit complexity bound with the exact AM-GM maximum, the exact gate count, and the coefficient barrier. Then continue constructively: prove that a compact O(n)-gate circuit exists for every instance so circuit size is never the obstruction, and build a hierarchical block decomposition that decides instances with many distinct values by a digit walk, without orbit enumeration.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Ring Correction And Block Circuits",
+  "updated_utc": "2026-11-29T16:04:07+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T155455Z-ring-correction-and-block-circuits"
+}

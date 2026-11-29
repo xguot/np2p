@@ -89,6 +89,19 @@ python3 -B research/algebraic/experiments/verify_bip_algebra.py
 
 - Preserve existing substantive research, provenance, counterexamples,
   retractions, and failed approaches.
+- When consolidating concurrent research, use a dedicated baseline worktree
+  from `main` when requested. Audit branch tips and reports independently;
+  do not merge branches wholesale. Preserve source session artifacts and branch
+  provenance, summarize disagreements in one authoritative audit, and leave
+  original research refs intact unless deletion is explicitly requested.
+- Attribute contributions by recorded session and commit. If a session
+  manifest does not record its provider or model, do not infer that identity
+  from commit authorship.
+- Treat Boolean-ideal membership as a certificate characterization only:
+  compact predicate or quotient circuits do not provide a zero test, and
+  restricted trace compilers must state their class, construction bound, and
+  verifier boundary. Keep division-gate rational inverses separate from
+  division-free polynomial certificates.
 - Add citations and state exact theorem hypotheses.
 - Prefer standard-library Python and small composable functions.
 - Never auto-merge a session branch or call an empirical result a proof.

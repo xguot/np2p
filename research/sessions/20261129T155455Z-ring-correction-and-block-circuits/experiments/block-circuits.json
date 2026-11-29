@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "name": "block-circuits",
+  "description": "Evaluate the block digit solver and the exact brute-force baseline against the reference. The block solver is a class solver, so it declines unstructured instances with unknown; the record documents that behaviour and the instances it decides.",
+  "candidates": ["block_digit_solver", "brute_force"],
+  "cases": [
+    {"family": "subset_sum_equality", "params": {"n": 12, "seed": 111, "trials": 12}},
+    {"family": "knapsack", "params": {"n": 11, "seed": 112, "trials": 10}},
+    {"family": "superincreasing", "params": {"n": 12, "seed": 113, "trials": 8}},
+    {"family": "modular_twin", "params": {"M": 20, "trials": 5}},
+    {"family": "gap", "params": {}}
+  ],
+  "limits": {
+    "max_variables": 20,
+    "max_input_bits": 8192,
+    "max_instances": 60,
+    "wall_seconds": 300,
+    "max_output_bytes": 1048576
+  }
+}

@@ -55,6 +55,35 @@ The current generating-function and lattice identities are valuable, but
 known modular aliasing and exponential state-space failures must be
 addressed.
 
+### Boolean-ideal proof construction from coefficient bits
+
+The Boolean quotient and local trace rules are exact, but known general
+normalizers are exponential and `CUBE-ZERO` is coNP-complete. The strongest
+constructive direction currently available is to combine a polynomial-size
+bit-sliced circuit for one-row binary Subset Sum with deterministic local
+proof traces. The transfer circuit must keep each item's Boolean variable
+shared across every coefficient bit; a support-only carry walk is refuted by
+`3x=1`. The `boolean_ideal_certifier` handles only guarded Farkas,
+bounded-treewidth, explicit modular-equality, and low-support carry cases.
+
+The next falsifiable question is whether infeasible one-row transfer circuits
+admit a deterministic polynomial-size refutation trace that can be
+constructed from the raw binary input and checked without cube enumeration or
+generic PIT. Prove soundness, completeness, trace-size bounds, constructor
+time, and every intermediate bit bound separately. Test malformed traces and
+the singleton-solution, sparse ternary, and dense families. Extend to multiple
+rows only after accounting for the dimension of the joint carry state. A proof
+of a total unrestricted constructor would meet the primary objective; a
+restricted class result must keep its class and all parameter dependence
+explicit. See the [consolidated Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md).
+
+The arithmetic-progression, mixed-radix, complete-block, and overlap methods
+remain useful exact subroutines on their named classes. In the overlap method,
+constant branching follows when lower-block coverage is smaller than the next
+block's minimum positive gap. The existing archived overlap checker needs
+repair before candidate registration; finite exhaustive runs are not a
+substitute for an exact certificate verifier.
+
 Fixed finite-modulus fingerprints and degree-`k` exact symmetric-moment
 views are excluded by indistinguishable Subset Sum pairs. The moment view is
 proved incomplete for `k <= floor(log2 n)` at every item count `n`. Ideal PTE

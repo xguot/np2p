@@ -31,3 +31,8 @@ evidence, not theorem records.
 The [source removal audit](SOURCE-REMOVAL-AUDIT.md) records the current
 availability of the imported source paths, preserved history bundles, and
 the linked-worktree condition for the former `intprog`/`intprog-codex` pair.
+
+The [2026-11-29 unified-baseline audit](integrations/20261129-unified-baseline.md)
+records the branch-by-branch consolidation, while the
+[Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md)
+contains the current mathematical scope and implementation review.

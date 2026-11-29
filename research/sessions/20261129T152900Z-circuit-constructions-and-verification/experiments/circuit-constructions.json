@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "name": "circuit-constructions",
+  "description": "Evaluate the mixed-radix capacity solver and the exact brute-force baseline against the reference. The capacity solver is a class solver, so it declines most standard instances with unknown; the record documents that behaviour and the instances it decides.",
+  "candidates": ["radix_capacity_solver", "brute_force"],
+  "cases": [
+    {"family": "subset_sum_equality", "params": {"n": 12, "seed": 81, "trials": 12}},
+    {"family": "knapsack", "params": {"n": 11, "seed": 82, "trials": 10}},
+    {"family": "superincreasing", "params": {"n": 11, "seed": 83, "trials": 8}},
+    {"family": "modular_twin", "params": {"M": 20, "trials": 5}},
+    {"family": "gap", "params": {}}
+  ],
+  "limits": {
+    "max_variables": 20,
+    "max_input_bits": 8192,
+    "max_instances": 60,
+    "wall_seconds": 300,
+    "max_output_bytes": 1048576
+  }
+}

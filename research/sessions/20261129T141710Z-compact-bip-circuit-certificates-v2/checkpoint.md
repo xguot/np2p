@@ -1,0 +1,3 @@
+# Resume checkpoint
+
+Proved a constructive fixed-column-type BIP feasibility algorithm with exact circuit identities for an input-derived violation polynomial and a replayable input link. The bound is polynomial only for fixed q. The symmetric dense-inverse family has a full O(n^3)-gate identity; the Fermat h-only approach is refuted as a standalone certificate. Exact checks and required regression suites passed; all seven other session branches were reviewed. Unrestricted certificate size, deterministic verification, and construction remain open. Finish the session as restricted; do not merge.

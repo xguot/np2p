@@ -1,0 +1,141 @@
+{
+  "cases": [
+    {
+      "family": "subset_sum_equality",
+      "instance_names": [
+        "sseq-12-21-0",
+        "sseq-12-21-1",
+        "sseq-12-21-2",
+        "sseq-12-21-3",
+        "sseq-12-21-4",
+        "sseq-12-21-5",
+        "sseq-12-21-6",
+        "sseq-12-21-7",
+        "sseq-12-21-8",
+        "sseq-12-21-9",
+        "sseq-12-21-10",
+        "sseq-12-21-11"
+      ],
+      "params": {
+        "n": 12,
+        "seed": 21,
+        "trials": 12
+      }
+    },
+    {
+      "family": "subset_sum_equality",
+      "instance_names": [
+        "sseq-16-22-0",
+        "sseq-16-22-1",
+        "sseq-16-22-2",
+        "sseq-16-22-3",
+        "sseq-16-22-4",
+        "sseq-16-22-5",
+        "sseq-16-22-6",
+        "sseq-16-22-7"
+      ],
+      "params": {
+        "n": 16,
+        "seed": 22,
+        "trials": 8
+      }
+    },
+    {
+      "family": "knapsack",
+      "instance_names": [
+        "knapsack-14-23-0",
+        "knapsack-14-23-1",
+        "knapsack-14-23-2",
+        "knapsack-14-23-3",
+        "knapsack-14-23-4",
+        "knapsack-14-23-5",
+        "knapsack-14-23-6",
+        "knapsack-14-23-7",
+        "knapsack-14-23-8",
+        "knapsack-14-23-9"
+      ],
+      "params": {
+        "n": 14,
+        "seed": 23,
+        "trials": 10
+      }
+    },
+    {
+      "family": "superincreasing",
+      "instance_names": [
+        "superinc-12-24-0",
+        "superinc-12-24-1",
+        "superinc-12-24-2",
+        "superinc-12-24-3",
+        "superinc-12-24-4",
+        "superinc-12-24-5",
+        "superinc-12-24-6",
+        "superinc-12-24-7"
+      ],
+      "params": {
+        "n": 12,
+        "seed": 24,
+        "trials": 8
+      }
+    },
+    {
+      "family": "modular_twin",
+      "instance_names": [
+        "modtwin-sol-24-0",
+        "modtwin-unsol-24-0",
+        "modtwin-sol-24-1",
+        "modtwin-unsol-24-1",
+        "modtwin-sol-24-2",
+        "modtwin-unsol-24-2",
+        "modtwin-sol-24-3",
+        "modtwin-unsol-24-3",
+        "modtwin-sol-24-4",
+        "modtwin-unsol-24-4",
+        "modtwin-sol-24-5",
+        "modtwin-unsol-24-5"
+      ],
+      "params": {
+        "M": 24,
+        "trials": 6
+      }
+    },
+    {
+      "family": "gap",
+      "instance_names": [
+        "simple-gap"
+      ],
+      "params": {}
+    }
+  ],
+  "config_sha256": "d072629375bc3eb8fa07c698b9e06648b505058da204abd5a7607471ab38a2da",
+  "interpretation": "Finite evaluation detects errors; it does not prove universal correctness or polynomial complexity.",
+  "name": "summary-floor",
+  "records": {
+    "approaches": 0,
+    "conjectures": 0,
+    "counterexamples": 0,
+    "experiments": 1,
+    "instances": 51,
+    "runs": 102
+  },
+  "repo_commit": "259979f03def86d2c4561810a7246e12fca25278",
+  "results": [
+    {
+      "candidate": "run_interval_solver",
+      "instances": 51,
+      "verdicts": {
+        "correct": 51
+      }
+    },
+    {
+      "candidate": "brute_force",
+      "instances": 51,
+      "verdicts": {
+        "correct": 51
+      }
+    }
+  ],
+  "schema_version": 1,
+  "started_utc": "2026-11-29T14:48:58+00:00",
+  "status": "complete"
+}

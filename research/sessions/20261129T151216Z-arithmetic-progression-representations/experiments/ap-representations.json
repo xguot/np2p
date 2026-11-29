@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "ap-representations",
+  "description": "Evaluate the arithmetic-progression summary solver and the exact brute-force baseline against the reference on parallel-row families, including equality subset sum, knapsack, superincreasing weights, and modular twins.",
+  "candidates": ["ap_summary_solver", "brute_force"],
+  "cases": [
+    {"family": "subset_sum_equality", "params": {"n": 14, "seed": 51, "trials": 14}},
+    {"family": "subset_sum_equality", "params": {"n": 18, "seed": 52, "trials": 10}},
+    {"family": "knapsack", "params": {"n": 15, "seed": 53, "trials": 12}},
+    {"family": "superincreasing", "params": {"n": 14, "seed": 54, "trials": 8}},
+    {"family": "modular_twin", "params": {"M": 30, "trials": 5}},
+    {"family": "gap", "params": {}}
+  ],
+  "limits": {
+    "max_variables": 20,
+    "max_input_bits": 8192,
+    "max_instances": 70,
+    "wall_seconds": 300,
+    "max_output_bytes": 1048576
+  }
+}

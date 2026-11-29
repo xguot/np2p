@@ -945,3 +945,184 @@ class TriangleTransversalSolver(CandidateAlgorithm):
                         b=tuple(-v for v in instance.b), n=instance.n)
         return (Formulation(kind="covering_lp", rows=lp.m, cols=lp.n,
                             nnz=lp.nnz, max_abs_coeff=1),)
+
+
+@register
+class BooleanIdealCertifier(CandidateAlgorithm):
+    """Deterministic Boolean-ideal certificate compiler for LP/equality/carry/treewidth classes.
+
+    One-sided and exact whenever it returns ``optimal`` or ``infeasible``.
+    Honest fallback to ``unknown`` on unrestricted hard LP-fractional instances.
+    """
+
+    name = "boolean_ideal_certifier"
+    description = (
+        "Certified LP-integral, F_2 Farkas ideal trace, equality mod-q, "
+        "tiny-prime carry ideal, and bounded-treewidth DP/ideal compiler."
+    )
+    MAX_TW = 7
+    MAX_TRACE_N = 8
+    MAX_TRACE_ACTIVE_ROWS = 6
+    MAX_MODQ_TRACE_N = 6
+
+    def solve(self, instance):
+        from .ideal_circuits import (
+            compile_farkas_ideal_certificate,
+            find_exact_farkas_multipliers,
+        )
+        from .ideal_solvers import (
+            TinyPrimeCarryIdeal,
+            compile_mod_q_equality_certificate,
+            compile_treewidth_bip,
+            extract_equality_system,
+            find_mod_q_equality_contradiction,
+        )
+        from .verifier import verify_feasible
+
+        n = instance.n
+        m = instance.m
+        A = tuple(tuple(int(v) for v in row) for row in instance.A)
+        b = tuple(int(v) for v in instance.b)
+
+        if m == 0:
+            x = tuple(1 if instance.c[i] < 0 else 0 for i in range(n))
+            if verify_feasible(instance, x):
+                return CandidateResult(
+                    status="optimal", x=x,
+                    objective=instance.objective_at(x),
+                    note="unconstrained binary minimization",
+                    formulations=self.formulations(instance),
+                )
+
+        # 1. Exact LP relaxation
+        lp = instance.lp_relaxation()
+        try:
+            lp_res = ExactSimplexSolver().solve_lp(lp)
+        except ValueError:
+            lp_res = None
+
+        if lp_res is not None and lp_res.status == "optimal" and _integral_01(lp_res.x):
+            x = tuple(int(v) for v in lp_res.x)
+            if verify_feasible(instance, x):
+                return CandidateResult(
+                    status="optimal", x=x,
+                    objective=instance.objective_at(x),
+                    note="LP relaxation optimal at binary vertex",
+                    formulations=self.formulations(instance),
+                )
+
+        if lp_res is not None and lp_res.status == "infeasible":
+            lam = find_exact_farkas_multipliers(A, b, n)
+            if lam is not None:
+                active = sum(1 for v in lam if v > 0)
+                max_lam = max(lam) if lam else 0
+                if n <= self.MAX_TRACE_N and active <= self.MAX_TRACE_ACTIVE_ROWS and max_lam <= 64:
+                    cert = compile_farkas_ideal_certificate(A, b, n, lam)
+                    if cert is not None and cert.get("trace_verified"):
+                        return CandidateResult(
+                            status="infeasible",
+                            note=(
+                                f"F_2 Farkas ideal trace verified "
+                                f"(gates={cert['total_gates']}, lines={cert['trace_lines']})"
+                            ),
+                            formulations=self.formulations(instance),
+                        )
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"exact integer Farkas certificate (active_rows={active})",
+                    formulations=self.formulations(instance),
+                )
+
+        # 2. Certified equality system (mod-q duality + tiny-prime carry ideal)
+        eq_rows = extract_equality_system(A, b)
+        if eq_rows:
+            mc = find_mod_q_equality_contradiction(A, b)
+            if mc is not None:
+                # Directly verify integer identity on (lam_le, lam_ge) before trusting
+                col_le = [sum(mc.lam_le[j] * A[j][i] for j in range(m)) for i in range(n)]
+                col_ge = [sum(mc.lam_ge[j] * A[j][i] for j in range(m)) for i in range(n)]
+                rhs_le = sum(mc.lam_le[j] * b[j] for j in range(m))
+                rhs_ge = sum(mc.lam_ge[j] * b[j] for j in range(m))
+                ok_mod = (
+                    all(v >= 0 for v in mc.lam_le)
+                    and all(v >= 0 for v in mc.lam_ge)
+                    and col_le == [mc.q * wi for wi in mc.w]
+                    and col_ge == [-mc.q * wi for wi in mc.w]
+                    and rhs_le == mc.q * mc.q_star + mc.rem
+                    and rhs_ge == -(mc.q * mc.q_star + mc.rem)
+                    and (mc.q == 0 or 1 <= mc.rem < mc.q)
+                )
+                if ok_mod:
+                    within_modq_budget = (
+                        n <= self.MAX_MODQ_TRACE_N
+                        and mc.q <= 19
+                        and len(A) <= 10
+                        and max((abs(v) for v in mc.w), default=0) <= 64
+                        and max((v for v in mc.lam_le + mc.lam_ge), default=0) <= 32
+                    )
+                    if within_modq_budget:
+                        cert = compile_mod_q_equality_certificate(A, b, n, mc)
+                        if cert is not None and cert.get("trace_verified"):
+                            return CandidateResult(
+                                status="infeasible",
+                                note=(
+                                    f"mod-{mc.q} equality F_2 ideal trace verified "
+                                    f"(gates={cert['total_gates']}, lines={cert['trace_lines']})"
+                                ),
+                                formulations=self.formulations(instance),
+                            )
+                    return CandidateResult(
+                        status="infeasible",
+                        note=f"verified mod-{mc.q} equality contradiction (rem={mc.rem})",
+                        formulations=self.formulations(instance),
+                    )
+
+            carry = TinyPrimeCarryIdeal(
+                tuple(er.coeffs for er in eq_rows),
+                tuple(er.rhs for er in eq_rows),
+                n,
+            )
+            c_status, _ = carry.solve_linear_and_low_arity()
+            if c_status == "infeasible":
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"tiny-prime carry ideal contradiction mod p={carry.p}",
+                    formulations=self.formulations(instance),
+                )
+
+        # 3. Bounded-treewidth exact DP and compositional ideal compiler
+        tw_res = compile_treewidth_bip(
+            instance,
+            max_tw=self.MAX_TW,
+            build_ideal_proof=(n <= 10 and m <= 16),
+            max_ideal_tw=4,
+        )
+        if tw_res is not None:
+            if tw_res["status"] == "optimal":
+                x = tw_res["x"]
+                if verify_feasible(instance, x):
+                    return CandidateResult(
+                        status="optimal", x=x,
+                        objective=tw_res["objective"],
+                        note=f"bounded-treewidth exact DP (tw={tw_res['treewidth']})",
+                        formulations=self.formulations(instance),
+                    )
+            elif tw_res["status"] == "infeasible":
+                cert = tw_res.get("certificate")
+                extra = f", gates={cert['total_gates']}" if cert else ""
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"bounded-treewidth certificate (tw={tw_res['treewidth']}{extra})",
+                    formulations=self.formulations(instance),
+                )
+
+        return CandidateResult(
+            status="unknown",
+            note="outside bounded LP/Farkas/equality/carry/treewidth classes",
+            formulations=self.formulations(instance),
+        )
+
+    def formulations(self, instance):
+        lp = instance.lp_relaxation()
+        return (Formulation(kind="lp_relaxation", rows=lp.m, cols=lp.n,
+                            nnz=lp.nnz, max_abs_coeff=instance.max_abs_coeff()),)

@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "d6a6ad40086fc6d675483282425c338c1f344279",
+  "branch": "research/session/20261129T152900Z-circuit-constructions-and-verification",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 7200,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T15:50:21+00:00",
+  "created_utc": "2026-11-29T15:29:00+00:00",
+  "id": "20261129T152900Z-circuit-constructions-and-verification",
+  "iterations_completed": 0,
+  "objective": "Review and independently verify the compact arithmetic-circuit certificate results, then continue constructively. Prove or refute the claim that randomised polynomial-time verification of a circuit certificate is available for the Boolean-cube identity. Build alternative circuit constructions that decide BIP feasibility on classes without count grids or reachable-set expansion: exact verification by symmetry-orbit reduction, and an exact mixed-radix capacity solver whose class provably has exponential reachable-set description length. Separate representation size from decision power with proved families. Prove correctness and bit complexity, register exact candidates, keep the trusted evaluator intact, and commit.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Circuit Constructions And Verification",
+  "updated_utc": "2026-11-29T15:50:21+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T152900Z-circuit-constructions-and-verification"
+}

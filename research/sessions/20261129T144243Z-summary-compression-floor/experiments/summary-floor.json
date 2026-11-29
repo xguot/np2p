@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "summary-floor",
+  "description": "Evaluate the run-merged interval solver and the brute-force baseline against the exact reference on parallel-row families: equality subset sum, knapsack, superincreasing, modular twins, and the one-row gap instance.",
+  "candidates": ["run_interval_solver", "brute_force"],
+  "cases": [
+    {"family": "subset_sum_equality", "params": {"n": 12, "seed": 21, "trials": 12}},
+    {"family": "subset_sum_equality", "params": {"n": 16, "seed": 22, "trials": 8}},
+    {"family": "knapsack", "params": {"n": 14, "seed": 23, "trials": 10}},
+    {"family": "superincreasing", "params": {"n": 12, "seed": 24, "trials": 8}},
+    {"family": "modular_twin", "params": {"M": 24, "trials": 6}},
+    {"family": "gap", "params": {}}
+  ],
+  "limits": {
+    "max_variables": 20,
+    "max_input_bits": 4096,
+    "max_instances": 60,
+    "wall_seconds": 300,
+    "max_output_bytes": 1048576
+  }
+}

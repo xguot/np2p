@@ -1,0 +1,169 @@
+tool: list_dir (path: research/sessions/20261129T060748Z-p-np-overnight)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/runs/iteration-001.log)
+tool list_dir completed: <6 items>
+tool read completed: [lines 1-24 of 24 | 2217 bytes | truncated=false]
+1: warning: workspace-write (writes inside the workspace; network blocked) (policy only; no execution sandbox available) — shell commands will run unrestricted
+2: warning: Snapshots are failing for /Users/xguo/Projects/np2p/.worktrees/20261129T060...
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/progress.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/checkpoint.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/report.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/session.json)
+tool read completed: [lines 1-6 of 6 | 452 bytes | truncated=false]
+1: # Session log
+2: 
+3: - 2026-11-29T06:07:48+00:00: session created from `a32dbe6f526516788cb679e27486002c63bd799b` on `main`.
+4: - Next: read the shared result, barrier, and open-problem registers; record the initial hypothesis and falsification te...
+tool read completed: [lines 1-5 of 5 | 170 bytes | truncated=false]
+1: # Resume checkpoint
+2: 
+3: Last completed invocation: 1.
+4: 
+5: Read the latest progress entry and report before continuing. No result is accepted as proved without a written proof.
+tool read completed: [lines 1-22 of 22 | 356 bytes | truncated=false]
+1: # Final report
+2: 
+3: ## Question and claim
+4: TODO
+5: 
+6: ## Classification
+7: TODO: proved / externally established / conditional / conjectural / empirical / refuted / unresolved
+8: 
+9: ## Correctness argument or counterexample
+10: TODO
+11: 
+1...
+tool read completed: [lines 1-25 of 25 | 1097 bytes | truncated=false]
+1: {
+2:   "base_branch": "main",
+3:   "base_commit": "a32dbe6f526516788cb679e27486002c63bd799b",
+4:   "branch": "research/session/20261129T060748Z-p-np-overnight",
+5:   "budgets": {
+6:     "max_agent_turns": 12,
+7:     "max_iterations": 100,
+8:   ...
+Iteration 1 was a pure transport failure — no research happened. I'm starting fresh. Reading the required registers now.tool: read (path: research/ESTABLISHED-RESULTS.md)
+tool: read (path: research/KNOWN-BARRIERS.md)
+tool: read (path: research/OPEN-PROBLEMS.md)
+
+tool read completed: [lines 1-92 of 92 | 5190 bytes | truncated=false]
+1: # Established results
+2: 
+3: This index gives the status and scope of results across the three research
+4: directions. Detailed proofs and exact citations remain in the linked notes.
+5: 
+6: ## Unrestricted binary integer programming
+7: 
+8: **Pr...
+tool read completed: [lines 1-66 of 66 | 3592 bytes | truncated=false]
+1: # Known barriers and scope limits
+2: 
+3: ## The unrestricted target
+4: 
+5: The project seeks an exact deterministic polynomial-time algorithm for all
+6: binary integer programs, equivalently a proof of P = NP. A uniform
+7: polynomial dependence...
+tool read completed: [lines 1-51 of 51 | 2535 bytes | truncated=false]
+1: # Open problems and roadmap
+2: 
+3: The primary objective is an exact deterministic polynomial-time algorithm
+4: for unrestricted binary integer programming, equivalently proving P = NP.
+5: Every restricted result is a tool only if its hypothese...
+tool: list_dir (path: research)
+tool: read (path: research/PROTOCOL.md)
+tool list_dir completed: <12 items>
+tool read completed: [lines 1-73 of 73 | 4052 bytes | truncated=false]
+1: # Mathematical research protocol
+2: 
+3: The target is an exact deterministic polynomial-time algorithm for
+4: unrestricted binary integer programming. A session contributes to that target
+5: only if it proves universal correctness and polynomia...
+tool: read (path: research/CANDIDATES.md)
+tool read completed: [lines 1-34 of 34 | 1508 bytes | truncated=false]
+1: # Candidate algorithm index
+2: 
+3: The executable candidate interface and registry live in
+4: `combinatorial/code/iplp/candidates.py`. List the current registry with:
+5: 
+6: ```sh
+7: python3 tools/np2p_research.py candidates
+8: ```
+9: 
+10: The ...
+tool: read (path: research/algebraic/AUDIT.md)
+tool read completed: [lines 1-119 of 119 | 7359 bytes | truncated=false]
+1: # Independent claim audit
+2: 
+3: This audit distinguishes theorem-level statements from finite verification
+4: and from hypotheses. The imported archive is research material, not evidence
+5: that P = NP.
+6: 
+7: ## Proved mathematical statemen...
+I have the context. Iteration 1 was a transport failure, so this is effectively the first real research iteration. Plan: pursue a precise new barrier result for the algebraic direction's open problem (compressed exact representations), prove it, verify with a small computation, and document honestly. First, check the archive for related prior claims.tool: grep_files (path: research, pattern: <82 chars>)
+tool: grep_files (path: research/algebraic, pattern: aliasing|alias)
+
+tool grep_files completed: <4 keys>
+tool grep_files completed: <4 keys>
+tool: read (path: research/algebraic/notes/number_theory_reopening.md)
+tool read completed: [lines 1-80 of 342 | 21395 bytes | truncated=true]
+1: # RH/GRH reopening audit for the Subset Sum work
+2: 
+3: Date: 2026-11-28
+4: 
+5: ## Scope of this audit
+6: 
+7: The source archive worktree had no root Git metadata; its history was stored
+8: under `.research-git/.git` and is preserved in
+9: [`....
+The archive has the specific DFT-aliasing failure but no general fingerprint barrier. My iteration's contribution: a precise, provable barrier for the entire class of fixed-modulus fingerprint compressions — the natural candidate class for the algebraic open problem. Writing the proof note, the falsification script, and the report.tool: write (path: research/sessions/20261129T060748Z-p-np-overnight/notes/modular-query-barrier.md, content: <4663 chars>)
+
+tool write completed: Successfully wrote 4664 bytes to research/sessions/20261129T060748Z-p-np-overnight/notes/modular-query-barrier.md
+--- a/research/sessions/20261129T060748Z-p-np-overnight/notes/modular-query-barrier.md
++++ b/research/sessions/20261129T060748Z-p-np-overnight/notes/modular-query-barrier.md
+@@ -0,0 +...
+tool: write (path: <81 chars>, content: <3828 chars>)
+tool write completed: Successfully wrote 3829 bytes to research/sessions/20261129T060748Z-p-np-overnight/verify_modular_query_barrier.py
+--- a/research/sessions/20261129T060748Z-p-np-overnight/verify_modular_query_barrier.py
++++ b/research/sessions/20261129T060748Z-p-np-overnight/verify_modular_query_barrier.py
+@@ -0,...
+tool: tool_search (query: Run shell command execute bash)
+tool tool_search completed: <4 keys>
+No general shell tool is available; I'll run the verification script through the verifier-gate interface.tool: Run (level: quick)
+
+tool Run failed: Failed to authorize tool execution: Tool 'Run' denied by user — the call was not approved. Do not retry the same call; present what you intended and wait for the user's approval or new instructions.
+
+
+<｜｜DSML｜｜tool_calls>
+<｜｜DSML｜｜invoke name="write">
+<｜｜DSML｜｜parameter name="content" string="true"># Session log
+
+- 2026-11-29T06:07:48+00:00: session created from `a32dbe6f526516788cb679e27486002c63bd799b` on `main`.
+- Next: read the shared result, barrier, and open-problem registers; record the initial hypothesis and falsification test.
+
+- 2026-11-29T06:11:17+00:00: iteration 1: codewhale, exit=1, elapsed=29.246s, timeout=False, interrupted=False, output_limit=False; log=research/sessions/20261129T060748Z-p-np-overnight/runs/iteration-001.log
+- 2026-11-29T06:11:17+00:00: iteration 1 produced no research output; the log records only transport failures (HTTP retries exhausted, no turn executed).
+
+- Iteration 2 (2026-11-29, terminated by model-step budget limit):
+  - Read required registers: PROTOCOL.md, ESTABLISHED-RESULTS.md,
+    KNOWN-BARRIERS.md, OPEN-PROBLEMS.md, CANDIDATES.md, algebraic/AUDIT.md,
+    and algebraic/notes/number_theory_reopening.md.
+  - Chose the algebraic direction's open problem: a compressed exact
+    representation for Subset Sum with polynomial representation size,
+    evaluation, bit length, and decision cost. Pursued a barrier result for
+    the natural candidate class (fixed-modulus fingerprints).
+  - Hypothesis recorded and shown provable: no fixed-modulus fingerprint or
+    modular-query decision procedure can decide Subset Sum. Formal proof in
+    notes/modular-query-barrier.md (adversary pairing argument: A=(1,0,...),
+    A'=(1+lcm(M),0,...), same residues, opposite answers).
+  - Wrote verify_modular_query_barrier.py to check the construction
+    concretely (brute-force answers, random linear/power/multilinear/bit/DFT
+    statistics, sharpness at the model boundary).
+  - Verification script authored but NOT executed: the only available
+    execution tool was denied by permission policy before running.
+    Computational checks therefore remain unrun this iteration.
+  - Barrier claims a negative result for one restricted model class only;
+    no P vs NP statement is made. Model escapes: instance-adaptive moduli
+    and raw-value (non-residue) queries are unresolved.</｜｜DSML｜｜parameter>
+<｜｜DSML｜｜parameter name="path" string="true">research/sessions/20261129T060748Z-p-np-overnight/progress.md</｜｜DSML｜｜parameter>
+</｜｜DSML｜｜invoke>
+</｜｜DSML｜｜tool_calls>
+session: bd289d6d

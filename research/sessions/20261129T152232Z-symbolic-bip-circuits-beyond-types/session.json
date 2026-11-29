@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/session/20261129T141710Z-compact-bip-circuit-certificates-v2",
+  "base_commit": "33c7e2933bf9daedfeb94b2e74de0f6fa1948cad",
+  "branch": "research/session/20261129T152232Z-symbolic-bip-circuits-beyond-types",
+  "budgets": {
+    "max_agent_turns": 1,
+    "max_iterations": 1,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 7200,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T16:00:36+00:00",
+  "created_utc": "2026-11-29T15:22:32+00:00",
+  "id": "20261129T152232Z-symbolic-bip-circuits-beyond-types",
+  "iterations_completed": 0,
+  "objective": "Extend compact arithmetic-circuit certificate construction beyond fixed column types. Develop and adversarially verify symbolic, coefficient-sensitive constructions that avoid explicit type-count enumeration. Prioritize deterministic polynomial-time construction and verification, rigorous bit-complexity bounds, and unrestricted BIP decision algorithms. Preserve established results and commit substantive findings.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Symbolic Bip Circuits Beyond Types",
+  "updated_utc": "2026-11-29T16:00:36+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/private/tmp/np2p-worktrees/20261129T152232Z-symbolic-bip-circuits-beyond-types"
+}

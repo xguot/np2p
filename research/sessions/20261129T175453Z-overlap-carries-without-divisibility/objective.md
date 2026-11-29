@@ -1,0 +1,3 @@
+# Research objective
+
+Extend the carry-chain factorisation beyond divisibility-chain coefficients. Prove an exact top-down overlap recursion over value-separated blocks that needs no divisibility, bound its branching by the overlap measure omega_j = |R_j cap [r-M_{j-1}, r]|, and prove the sufficient condition M_{j-1} < delta_j (minimum positive gap in the block reachable set) forces branching at most two so the decision and certificate are O(K). Show strict inclusion on explicit families with no divisibility chain, prove shared-subcircuit reuse across carry states, and register an exact candidate with trusted-evaluator evidence.

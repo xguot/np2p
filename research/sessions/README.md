@@ -5,6 +5,13 @@ budget, progress log, resume checkpoint, final report, invocation logs, and any
 session-owned artifacts live under `research/sessions/<session-id>/` on that
 branch. Worktrees live under the ignored repository-local `.worktrees/`.
 
+The 2026-11-29 unified integration imported 21 session directories and their
+recorded reports, checkpoints, verifier scripts, configurations, and run
+receipts into this baseline without editing the source branches. Original
+reports remain provenance and may contain claims later narrowed by the
+[integration audit](../integrations/20261129-unified-baseline.md); use the
+authoritative research registers and direction audits for current status.
+
 ## Start and resume
 
 ```sh

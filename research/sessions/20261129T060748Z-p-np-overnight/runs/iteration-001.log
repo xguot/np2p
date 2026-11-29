@@ -1,0 +1,24 @@
+warning: workspace-write (writes inside the workspace; network blocked) (policy only; no execution sandbox available) — shell commands will run unrestricted
+warning: Snapshots are failing for /Users/xguo/Projects/np2p/.worktrees/20261129T060748Z-p-np-overnight, so /undo cannot restore recent turns: Operation not permitted (os error 1)
+Retry attempt: HTTP 1; connection failed before dispatch; waiting 0.93s
+Retry attempt: HTTP 2; connection failed before dispatch; waiting 2.05s
+Retry attempt: HTTP 3; connection failed before dispatch; waiting 4.40s
+Retry exhaustion: transport request stopped after 3 retries; connection failed before dispatch
+Retry attempt: stream-open 1/3; connection failed before request dispatch
+Retry attempt: HTTP 1; connection failed before dispatch; waiting 0.91s
+Retry attempt: HTTP 2; connection failed before dispatch; waiting 2.20s
+Retry attempt: HTTP 3; connection failed before dispatch; waiting 3.99s
+Retry exhaustion: transport request stopped after 3 retries; connection failed before dispatch
+Retry attempt: stream-open 2/3; connection failed before request dispatch
+Retry attempt: HTTP 1; connection failed before dispatch; waiting 1.03s
+Retry attempt: HTTP 2; connection failed before dispatch; waiting 2.17s
+Retry attempt: HTTP 3; connection failed before dispatch; waiting 3.69s
+Retry exhaustion: transport request stopped after 3 retries; connection failed before dispatch
+Retry attempt: stream-open 3/3; connection failed before request dispatch
+Retry attempt: HTTP 1; connection failed before dispatch; waiting 0.95s
+Retry attempt: HTTP 2; connection failed before dispatch; waiting 2.02s
+Retry attempt: HTTP 3; connection failed before dispatch; waiting 4.10s
+Retry exhaustion: transport request stopped after 3 retries; connection failed before dispatch
+Retry exhaustion: stream-open stopped after 3 retries; connection failed before request dispatch
+error: Connection failed before request dispatch: error sending request
+error: exec turn failed: Connection failed before request dispatch: error sending request; Failed to save exec session: narrowing "/Users/xguo/.codewhale/sessions/.late-usage" to 700. The task may already have run; do not retry automatically.

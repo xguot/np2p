@@ -1,0 +1,162 @@
+tool: list_dir (path: research/sessions/20261129T060748Z-p-np-overnight)
+tool: read (path: research/KNOWN-BARRIERS.md)
+tool list_dir completed: <9 items>
+tool read completed: [lines 1-66 of 66 | 3592 bytes | truncated=false]
+1: # Known barriers and scope limits
+2: 
+3: ## The unrestricted target
+4: 
+5: The project seeks an exact deterministic polynomial-time algorithm for all
+6: binary integer programs, equivalently a proof of P = NP. A uniform
+7: polynomial dependence...
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/progress.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/report.md)
+tool read completed: [lines 1-10 of 10 | 874 bytes | truncated=false]
+1: # Session log
+2: 
+3: - 2026-11-29T06:07:48+00:00: session created from `a32dbe6f526516788cb679e27486002c63bd799b` on `main`.
+4: - Next: read the shared result, barrier, and open-problem registers; record the initial hypothesis and falsification ...
+tool read completed: [lines 1-22 of 22 | 356 bytes | truncated=false]
+1: # Final report
+2: 
+3: ## Question and claim
+4: TODO
+5: 
+6: ## Classification
+7: TODO: proved / externally established / conditional / conjectural / empirical / refuted / unresolved
+8: 
+9: ## Correctness argument or counterexample
+10: TODO
+11: 
+1...
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/checkpoint.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/runs/iteration-003.log)
+tool read completed: [lines 1-5 of 5 | 170 bytes | truncated=false]
+1: # Resume checkpoint
+2: 
+3: Last completed invocation: 3.
+4: 
+5: Read the latest progress entry and report before continuing. No result is accepted as proved without a written proof.
+tool read completed: [lines 1-364 of 364 | 21494 bytes | truncated=false]
+1: tool: todo_write (todos: <5 items>)
+2: tool: list_dir (path: research/sessions/20261129T060748Z-p-np-overnight)
+3: tool: read (path: research/KNOWN-BARRIERS.md)
+4: tool todo_write completed: Todo list updated (5 items, 0% settled)
+5: {
+6:   ...
+Prior iterations: transport failure, then two proved barriers (fixed-modulus residue fingerprints; bounded-degree moment statistics via Prouhet–Thue–Morse). The open items are the degree-budget ≥ n−2 extension, instance-adaptive moduli, and any representation beating both barriers. Let me check existing notes for prior art on the "ideal solution" structure I want to attack.tool: grep_files (path: research/sessions/20261129T060748Z-p-np-overnight/notes, pattern: ideal|Prouhet|Thue|Morse|n-1 moments|n-2)
+tool: grep_files (path: research, pattern: ideal|Prouhet|Thue-Morse|Thue–Morse)
+
+tool grep_files completed: <4 keys>
+tool grep_files completed: <4 keys>
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/notes/pte-moment-barrier.md)
+tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/explore_optimal_degree.py)
+tool read completed: [lines 1-166 of 166 | 9053 bytes | truncated=false]
+1: # Barrier: bounded-degree symmetric statistics cannot decide Subset Sum
+2: 
+3: Session 20261129T060748Z-p-np-overnight, iteration 3. Status of every claim is
+4: labeled at first use. This note complements the iteration-2 barrier
+5: (`modular-...
+tool read completed: [lines 1-60 of 70 | 2122 bytes | truncated=true]
+1: """Exploratory search for ideal PTE separating pairs (scratch, not a verifier).
+2: 
+3: For size n, look for disjoint n-multisets A, B with equal power sums
+4: s_1..s_{n-1} whose subset-sum answers differ. Bucket all n-multisets with
+5: entries i...
+There's already a scratch search script `explore_optimal_degree.py` targeting exactly this gap. My iteration-4 contribution: hand-verified **ideal PTE pairs** (budget n−1, the maximal possible) plus a structural theory of why naive raising constructions fail. Let me verify my candidate pairs once more, then write everything.
+
+Key hand computations (exact integer arithmetic):
+
+- n=3: A={0,5,7}, B={1,3,8}: s₁=12=12, s₂=74=74; F−G = x³−12x²+35x − (x³−12x²+35x−24) = **24**. Newton cross-check: s₃(A)−s₃(B) = 468−540 = −72 = (−1)³⁺¹·3·(0−24) ✓
+- n=4: A={0,4,7,11}, B={1,2,9,10}: s₁=22, s₂=186, s₃=1738 all equal; F−G = **180**; s₄ diff = 17298−16578 = 720 = (−1)⁵·4·(0−180) ✓
+- n=5: A={0,4,8,16,17}, B={1,2,10,14,18}: s₁..s₄ = (45, 625, 9585, 153409) equal; F−G = **5040**; s₅ diff = 2502225−2527425 = −25200 = (−1)⁶·5·(0−5040) ✓
+- n=2: A={0,3}, B={1,2}: s₁=3, F−G=−2; s₂ diff = 9−5 = 4 = (−1)³·2·(0−2) ✓
+
+All four: 0∈A, 1∈B, min positive of A ≥ 3, so target t=1 gives A=NO, B=YES. Writing the note and verifier now.tool: write (path: research/sessions/20261129T060748Z-p-np-overnight/notes/ideal-pte-barrier.md, content: <8926 chars>)
+
+tool write completed: Successfully wrote 8927 bytes to research/sessions/20261129T060748Z-p-np-overnight/notes/ideal-pte-barrier.md
+--- a/research/sessions/20261129T060748Z-p-np-overnight/notes/ideal-pte-barrier.md
++++ b/research/sessions/20261129T060748Z-p-np-overnight/notes/ideal-pte-barrier.md
+@@ -0,0 +1,169 @@
++# ...
+Now the verification script:tool: write (path: research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py, content: <3415 chars>)
+
+tool write completed: Successfully wrote 3416 bytes to research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py
+--- a/research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py
++++ b/research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py
+@@ -0,0 +1,100 @@
+...
+Fixing two bugs I spotted in the script (diff assertion shape, and L=84 is not divisible by 5 — must be 210):tool: edit (path: research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py)
+
+tool edit completed: Successfully replaced 4 block(s) in research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py.
+--- a/research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py
++++ b/research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py
+@@ -11,9 +11,6...
+Adding the odd-form rigidity assertion promised in the script docstring:tool: edit (path: research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py)
+
+tool edit completed: Successfully replaced 1 block(s) in research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py.
+--- a/research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py
++++ b/research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py
+@@ -85,10 +85,...
+Now updating the session records:tool: edit (path: research/sessions/20261129T060748Z-p-np-overnight/progress.md)
+tool: write (path: research/sessions/20261129T060748Z-p-np-overnight/checkpoint.md, content: <1674 chars>)
+
+tool edit completed: Successfully replaced 1 block(s) in research/sessions/20261129T060748Z-p-np-overnight/progress.md.
+--- a/research/sessions/20261129T060748Z-p-np-overnight/progress.md
++++ b/research/sessions/20261129T060748Z-p-np-overnight/progress.md
+@@ -8,3 +8,30 @@
+ - 2026-11-29T06:18:22+00:00: iteration 2: co...
+tool write completed: Successfully wrote 1683 bytes to research/sessions/20261129T060748Z-p-np-overnight/checkpoint.md
+--- a/research/sessions/20261129T060748Z-p-np-overnight/checkpoint.md
++++ b/research/sessions/20261129T060748Z-p-np-overnight/checkpoint.md
+@@ -1,5 +1,32 @@
+ # Resume checkpoint
+ 
+-Last completed invo...
+tool: write (path: research/sessions/20261129T060748Z-p-np-overnight/report.md, content: <6013 chars>)
+tool write completed: Successfully wrote 6040 bytes to research/sessions/20261129T060748Z-p-np-overnight/report.md
+--- a/research/sessions/20261129T060748Z-p-np-overnight/report.md
++++ b/research/sessions/20261129T060748Z-p-np-overnight/report.md
+@@ -1,22 +1,118 @@
+ # Final report
+ 
+ ## Question and claim
+-TODO
+ 
++Can...
+Final check of the verifier script and session directory state:tool: read (path: research/sessions/20261129T060748Z-p-np-overnight/verify_ideal_pte_barrier.py)
+
+tool read completed: [lines 1-107 of 107 | 3760 bytes | truncated=false]
+1: """Verify the ideal-PTE barrier pairs of iteration 4 (exact arithmetic).
+2: 
+3: Assert for n = 2..5 that the pairs recorded in notes/ideal-pte-barrier.md
+4: - agree on s_1..s_{n-1} and differ on s_n by the Newton-predicted amount,
+5: - have m...
+Iteration 4 is complete. Final report follows; the session files (notes, verifier script, progress.md, checkpoint.md, report.md) were already written in this iteration.
+
+## What I did
+
+I closed the gap left by iteration 3 (whose Thue–Morse pairing reaches only degree budget log₂(n)−1) by constructing **ideal PTE pairs** — multisets agreeing on s₁..s_{n−1}, the *maximal* possible budget — with opposite Subset Sum answers:
+
+- n=2: A={0,3}, B={1,2}, F−G=−2
+- n=3: A={0,5,7}, B={1,3,8}, F−G=24
+- n=4: A={0,4,7,11}, B={1,2,9,10}, F−G=180
+- n=5: A={0,4,8,16,17}, B={1,2,10,14,18}, F−G=5040
+
+Every moment equality and each Newton cross-check sₙ(A)−sₙ(B) = (−1)ⁿ⁺¹·n·c was verified by exact hand arithmetic (e.g. n=5: s₁..s₄ = (45, 625, 9585, 153409) both sides, s₅ differs by −25200 = (−1)⁶·5·(0−5040)). In each pair 0∈A, 1∈B, min positive of A ≥ 3, so target 1 gives NO vs YES.
+
+## What I proved (classification: proved, in-session)
+
+- **Structure lemma**: s₁..s_{n−1} equal ⟺ monic products differ by a constant; s₁..s_n equal ⟺ identical multiset, so budget n−1 is the information-theoretic ceiling and my examples are tight.
+- **Master lemma** (adversary pairing) forces every symmetric-statistic procedure with budget n−1 to err on one member of each pair: the barrier holds at the ceiling for n = 2..5.
+- **Combined barrier**: scaling by L = lcm of any fixed moduli, target L, preserves moment agreement to budget n−1 and opposite answers, so residues + degree-(n−1) statistics still cannot decide Subset Sum for these n.
+- **Raising moves refuted (proved)**: symmetric concatenation raises the budget by exactly 1 (never reaches ideal), product mixing and linear-multiplier variants leave degree-n junk, and reflected pairs (equivalent to split x·R(x²)+e over integer roots, n odd — our n=3 pair is x³−13x+12, roots −4,1,3) are rigid under appending any two roots.
+
+## Limitations (honest status)
+
+- `verify_ideal_pte_barrier.py` was authored but **not executed**: the execution gate was denied in iterations 2–3 and I did not retry it. All claims rest on written proofs plus the hand-checked exact-arithmetic witnesses recorded in the note.
+- **Unresolved**: ideal pairs for all n (literature memory says sizes 6–10 exist per Borwein's CECM 2002 survey, unverifiable offline in this archive); instance-adaptive moduli; non-symmetric raw-value queries.
+- **No P vs NP claim is made.** These are negative results for two candidate compressed-representation families named in OPEN-PROBLEMS.md, now pushed to the symmetric-statistics information ceiling at budget n−1 for n ≤ 5.
+
+All changes are confined to the session directory `research/sessions/20261129T060748Z-p-np-overnight/`: new note `notes/ideal-pte-barrier.md`, new script `verify_ideal_pte_barrier.py`, and updated `progress.md`, `checkpoint.md`, `report.md`. Trusted evaluator, verifier, and reference solver were not touched. Next iteration should execute the three pending verifier scripts if authorization appears, then pursue ideal pairs for n ≥ 6 via offline-verifiable constructions.
+session: 6d133a78

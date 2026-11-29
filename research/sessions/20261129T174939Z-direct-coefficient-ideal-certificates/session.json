@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/20261129-0125-overnight",
+  "base_commit": "d6a6ad40086fc6d675483282425c338c1f344279",
+  "branch": "research/session/20261129T174939Z-direct-coefficient-ideal-certificates",
+  "budgets": {
+    "max_agent_turns": 8,
+    "max_iterations": 4,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 3600,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-29T18:16:52+00:00",
+  "created_utc": "2026-11-29T17:49:39+00:00",
+  "id": "20261129T174939Z-direct-coefficient-ideal-certificates",
+  "iterations_completed": 0,
+  "objective": "Investigate deterministic direct construction of compact Boolean-ideal certificates from arbitrary binary BIP coefficients without supplied state graphs, range traces, or existing certificates. Explore bit-sliced carry elimination, succinct generating-function and trace methods, and direct ideal-multiplier synthesis. Prove or falsify candidate correctness, bit complexity, and construction/verification/decision implications; preserve all existing findings.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Direct Coefficient Ideal Certificates",
+  "updated_utc": "2026-11-29T18:16:52+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T174939Z-direct-coefficient-ideal-certificates"
+}

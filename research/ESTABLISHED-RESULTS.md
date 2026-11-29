@@ -122,6 +122,27 @@ is circular: its certificate exists exactly when the instance is infeasible, and
 its compact description `1/f` presupposes that. See
 [certificate limits](algebraic/investigations/certificate-limits.md).
 
+**Proved Boolean-ideal characterization and restricted trace compilers.** Over
+`F_2`, `F_2[x]/<x_i^2+x_i>` is the ring of functions on the Boolean cube, so a
+BIP predicate is infeasible exactly when it belongs to this ideal. One-variable
+division and simultaneous interpolation construct exact multipliers and the
+multilinear residual with exponential general bounds; definitional gate
+variables can be removed with polynomial circuit overhead but leave the same
+input-only residual. Candidate-side local proof traces give exact compilers for
+LP-infeasible instances with integer Farkas certificates, bounded-treewidth
+instances, guarded explicit modular-equality contradictions, and some
+low-support carry contradictions. No unrestricted completeness or polynomial
+bound is established. See the
+[consolidated Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md).
+
+**Proved compact coefficient-bit representation, coNP-complete residual.** A
+single-row binary Subset Sum feasibility predicate has a polynomial-size
+bit-sliced transfer-circuit representation that preserves each item's choice
+across all coefficient bits. Zero-testing this circuit family is coNP-complete;
+the compact representation alone is not a solver. An explicit partial-sum graph
+can construct exact local certificates but is exponential in the worst case.
+Finite candidate-evaluator results remain empirical.
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples
