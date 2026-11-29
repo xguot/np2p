@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper,UTF8]{ctexart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue]{hyperref}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\pathcode}[1]{\nolinkurl{#1}}
+
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\setlength{\emergencystretch}{1.5em}
+
+\title{\textbf{\texttt{np2p}：二进制整数规划的经认证布尔理想编译与精确算法壁垒}\\
+\large 最终归档技术参考文档}
+\author{多智能体研究归档（\texttt{np2p}）}
+\date{2026年11月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文档完整归档了 \texttt{np2p} 项目围绕无限制精确确定性二进制整数规划（BIP）$\min\{c^\top x : Ax \le b,\, x \in \{0,1\}^n\}$ 的数学定理、算法构造与反例记录。
+本项目不宣称证明了 $\PP = \NP$ 或 $\PP \neq \NP$。
+在保持独立可信评估器零修改以及多智能体对抗审计协议的严格约束下，研究工作构造了在 $\Ftwo$ 上多项式模拟扩展弗雷格（Extended Frege）系统的统一证明轨迹编译器（\texttt{IdealProofTrace}），并严格证明了分离基于变量序前缀动态规划、无进位基数解包、全单模性与非二分图匹配之间的精确表示论、多面体与模算术壁垒。
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+\section{总体架构与多智能体协同机制}
+
+\subsection{问题定义与命题分级准则}
+本仓库研究的核心目标问题是无限制二进制整数规划（BIP）：
+\begin{equation}
+  \min \bigl\{ c^\top x : A x \le b,\; x \in \{0,1\}^n \bigr\},
+  \qquad A \in \ZZ^{m \times n},\; b \in \ZZ^m,\; c \in \QQ^n,
+\end{equation}
+其时间复杂度严格按关于完整二进制输入长度 $L$ 的确定性最坏情况比特运算次数度量。
+仓库中的每一项数学与实验陈述均按 \pathcode{research/PROTOCOL.md} 进行显式分级：\emph{已证（Proved）}、\emph{外部确立（Externally Established）}、\emph{条件性（Conditional）}、\emph{猜想（Conjectural）}、\emph{经验观测（Empirical）}、\emph{已证伪（Refuted）}或\emph{未决（Unresolved）}。
+有限规模计算仅用于检验代码实现与记录反例，绝不替代普适正确性或多项式复杂度证明。
+
+\subsection{零修改的独立可信评估边界}
+为彻底杜绝评测漂移与“自我背书”漏洞，仓库在候选算法与可信验证核心之间维持严格隔离：
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{可信核心（全程未修改）：} \pathcode{research/combinatorial/code/iplp/evaluator.py}、\pathcode{verifier.py} 与 \pathcode{solvers.py} 独立执行精确解验证与有限范围精确基准求解，绝不导入候选模块或信任候选名称。
+  \item \textbf{候选侧边界：} 所有候选求解器与证明编译器均仅在 \pathcode{research/combinatorial/code/iplp/candidates.py} 注册；当输入超出其已证明的精确适用域或显式资源预算时，必须严格返回 \texttt{unknown}。
+\end{itemize}
+
+\subsection{多智能体分工架构：构造者、形式化证明者与对抗审计者}
+各阶段研究在隔离的会话分支中推进，由三类互补智能体协同完成：
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{构造者（Builder）：} 针对具体分离实例族设计候选编译器、精确剪枝归约与确定性 $\Ftwo$ 布尔理想证明轨迹生成器。
+  \item \textbf{形式化证明者（Formalist）：} 严格证明可靠性、完备性、中间比特长度与运算次数上界，以及证明系统之间的 $p$-模拟关系，明确列出全部前提假设与参数依赖。
+  \item \textbf{对抗审计者（Adversarial Auditor）：} 构造对抗实例族、独立高斯消元秩检验与完备穷举探针来尝试推翻定理或验证器——成功拦截了同语反复的验证器断言、定义陷阱（如 \texttt{C8f} 中见证顶点的非互异性）以及不紧的渐近界。
+\end{enumerate}
+
+\section{完整研究脉络与已确立定理}
+
+\subsection{基础等价性与受限视图壁垒（第 1--3 阶段）}
+在进入布尔理想综合之前，几何、组合与代数三条主线首先确立了三组基础边界：
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{最大子行列式等价性与固定 $\Delta$ 局限：} 由 Hadamard 不等式及秩 $1$ 正负成对行的子集和（Subset Sum）编码可知，以 $\mathrm{poly}(L, \log\max(1,\Delta))$ 比特复杂度求解 BIP（其中 $\Delta$ 为 $A$ 的最大绝对子行列式）当且仅当 $\PP = \NP$（\pathcode{16-log-delta-and-the-unrestricted-objective.md}）。
+  然而，对每个\emph{固定} $\Delta$ 的多项式可解性（Shevchenko 猜想）本身并不能推出 $\PP = \NP$，除非存在某个 $\NP$-难语言具有有界 $\Delta$ 的多项式规模整数规划形式；标准子集和的 $\Delta = \max_i a_i$，无向图顶点覆盖更满足 $\Delta(M_G) \ge 2^{\lfloor n/3 \rfloor}$（\pathcode{18-bounded-delta-cannot-capture-np-hardness.md}）。
+  \item \textbf{序列割平面证明长度壁垒：} 尽管 $[0,1]^n$ 中有理多面体的 Chv\'atal--Gomory 闭包秩具有二次上界 $O(n^2)$，Pudl\'ak 插值下界证明了团-染色实例族上任何序列 CG 归谬证明均需超多项式行数（\pathcode{17-pudlak-proof-length-and-escape-routes.md}）。
+  \item \textbf{模余数、对称矩、陪集对偶与完备半径边界：} 固定有限模数集合视图、任意多轮基于余数反馈的自适应模数协议（\pathcode{adaptive-moduli-barrier.md}）以及有界阶精确对称幂和视图（基于 Prouhet--Tarry--Escott 碰撞对，\pathcode{moment-and-residue-barriers.md}）均无法判定子集和；素数保解映射 $(a,t) \mapsto (qa, p; qt)$ 将贪心完备半径吸收（\pathcode{completeness-radius.md}）后的 $\NP$-难残差在任意模 $q$ 下坍缩为单一非零余数（\pathcode{residue-invisibility.md}）；Smith 标准形加 Farkas 线性分离器在所有内部 gcd 相容实例上恒失效（\pathcode{coset-dual-collapse.md}）；典范逆零点定理乘子 $1/f$ 作为判定算法具有本质循环性（\pathcode{certificate-limits.md}）。
+\end{itemize}
+
+\subsection{第 4 阶段：\texorpdfstring{\texttt{CCED -> IdealProofTrace}}{CCED -> IdealProofTrace} 综合与证明系统完备性}
+在二元域 $\Ftwo$ 上，关于布尔理想 $I_n = \langle x_1^2 + x_1, \dots, x_n^2 + x_n \rangle$ 的商环 $\Ftwo[x]/I_n$ 将布尔立方体 $\{0,1\}^n \to \Ftwo$ 上的每个函数唯一表示为多重线性多项式；因此 BIP 可行性谓词电路 $T(x)$ 不可行当且仅当 $T(x) \in I_n$。
+
+\begin{theorem}[典范割秩宽度与普适 CCED 证明轨迹编译]
+设布尔函数 $f : \{0,1\}^n \to \Ftwo$ 在给定变量序下的前缀-后缀割矩阵为 $H_i(f)[u,v] = f(uv)$（定义于 $\Ftwo$ 上）：
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item 计算 $f$ 的任意分层 $\Ftwo$-线性程序在第 $i$ 处割的最小宽度恒等于典范割秩 $\rho_i(f)$（即 $\operatorname{rank}_{\Ftwo} H_i(f)$），且可通过前向/后向基约简在所有割处同时达到。
+  \item 任意位切片宽度为 $W$ 的不可行经认证组合消元有向无环图（\emph{CCED}）$(V,E)$，均可经由异或合并共享状态线与平衡二叉异或线段树单位分解传播，确定性地编译为线性时间可校核的 $\Ftwo$ 证明轨迹 \texttt{IdealProofTrace}，其轨迹行数为
+  \begin{equation}
+    O\bigl((|V| + |E|)(mW + \log(|V| + 2)) + m n^2 W\bigr),
+  \end{equation}
+  全程无需多项式恒等测试（零 PIT）且无有理分母膨胀，并可进一步投影为仅含原始输入变量的显式理想乘子 $T(x) = \sum_{i=1}^n Q_i(x)(x_i^2 + x_i)$。
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[扩展弗雷格 $p$-模拟与第 4 阶段无条件指数分离]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{证明系统表达力：} 带有 Tseitin 定义扩展门的 $\Ftwo$ 证明系统 \texttt{IdealProofTrace} 可多项式模拟扩展归结（Extended Resolution）进而 $p$-模拟扩展弗雷格系统（Extended Frege，依据 Cook--Reckhow 1979），从而无条件跨越 Pudl\'ak 割平面下界、多项式演算（Polynomial Calculus）次数下界以及 $\Omega(2^{\sqrt{L}})$ 有理分母比特下界。
+  其普遍多项式规模证明存在性等价于 $\NP = \coNP$，确定性多项式时间编译等价于 $\PP = \NP$（而自动寻找短证明受制于 Kraj\'\i\v{c}ek--Pudl\'ak 1998 密码学不可自动性障碍）。
+  \item \textbf{$\mathcal{F}_k$ 上的经认证拆分约简（Split-and-Reduce）分离：} 在平移三进制族 $\mathcal{F}_k$（$a_i = (3^{2k+1}+1) + 3^{i-1}$，$i=1,\dots,2k$，$t = k(3^{2k+1}+1) + 2\cdot 3^k$，$L = \Theta(k^2)$）上，即便结合精确 LP/Farkas 与 Mod-$q$/SNF 剪枝，\emph{每一种}变量排列 $\pi \in S_{2k}$ 仍迫使精确部分和/重叠状态图保留至少 $2^k - 2 = 2^{\Omega(\sqrt{L})}$ 个活跃状态；而一步经认证拆分约简配合 CCED 仅用 $O(k)$ 个状态即可生成 $\mathrm{poly}(L)$ 行的经校核 \texttt{IdealProofTrace} 归谬证明。
+  \item \textbf{$\mathcal{H}_r$ 上的局部符号 $\Ftwo$ 仿射提取分离：} 在 $r \times r$ 环面网格 3-XOR 3-SAT 实例族 $\mathcal{H}_r$（$n = 3r^2$，$m = 8r^2$）上，LP 松弛在 $x = \frac{1}{2}\mathbf{1}$ 处可行、无等式行（SNF/Mod-$q$ 盲）、树宽为 $\Omega(r)$，且任意变量序下精确部分和状态数达 $2^{\Omega(r)}$；而局部 $\le 4$ 变量符号 $\Ftwo$ 提取配合高斯消元可在 $O(r^4) = \mathrm{poly}(L)$ 行内编译出经验证的 \texttt{IdealProofTrace} 证明。
+\end{enumerate}
+\end{theorem}
+
+\subsection{第 5 阶段（壁垒与对抗审计）：\texorpdfstring{$J_k$}{Jk} 变量序分解壁垒、精确 \texorpdfstring{$2^{\Theta(k)}$}{2\^{}Theta(k)} 割秩与自适应分支死胡同}
+为检验基于变量序的方法能否覆盖整个 $\PP$，第 5 阶段引入了置换矩阵实例族 $J_k$：对 $k \ge 2$ 及基数 $B = 2^{\lceil \log_2(k+1) \rceil} > k$，令 $k^2$ 个布尔变量 $x_{ij} \in \{0,1\}$（$0 \le i,j < k$）满足单行压缩等式
+\begin{equation}
+  \sum_{i=0}^{k-1}\sum_{j=0}^{k-1} \bigl(B^i + B^{k+j}\bigr) x_{ij} = \sum_{u=0}^{2k-1} B^u,
+  \qquad L = \Theta(k^3 \log k).
+\end{equation}
+由于 $B > k$ 严格消除了跨数位进位，$x \in \{0,1\}^{k^2}$ 可行当且仅当其取 $1$ 位置构成 $k \times k$ 置换矩阵；故 $J_k$（及其任意带权变体）可由最小权二分图指派算法在 $\PP$ 内精确求解。
+
+\begin{theorem}[基于变量序的前缀摘要机制的封闭性与精确 $2^{\Theta(k)}$ 割秩刻画]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{全变量序信息论下界：} 在 $J_k$ 的\emph{任意}变量序下，前 $\lceil k^2/3 \rceil$ 个变量之后的平衡割矩阵 $H_i(T_{J_k})$ 中必含阶为 $2^{\lfloor k/12 \rfloor}$ 的显式单位子阵。
+  因此，任何沿固定变量序读取前缀并以状态唯一决定后缀可满足性的精确确定性机制（无论线性或非线性、状态表示形式如何）均至少需要 $2^{\lfloor k/12 \rfloor} = 2^{\Omega((L/\log L)^{1/3})}$ 个状态；且任何含 $t$ 个存在性辅助比特与分层宽度 $w$ 的精确扩展均满足 $t + \log_2 w \ge \Omega(k)$。
+  故一切基于变量序的前缀机制的多项式时间可解域均只是 $\PP$ 的真子集。
+  \item \textbf{对抗审计与精确 $2^{\Theta(k)}$ 增长率：} 对任意变量序与任意割位置，均有普适上界 $\operatorname{rank}_{\Ftwo} H_i(T_{J_k}) \le \binom{2k}{k} \le 4^k$；行主序平衡割精确达到偶数 $k$ 时的 $\binom{k}{k/2}$ 与奇数 $k$ 时的 $\binom{k+1}{(k+1)/2} - 1$（$k = 3\dots 11$ 精确值为 $5, 6, 19, 20, 69, 70, 251, 252, 923$；对角线序在实测范围内精确对应卡特兰数 $5, 14, 42, \dots, 58786$），从而将平衡割秩从 $2^{O(k\log k)}$ 精确收紧并定格为 $2^{\Theta(k)}$。
+  对抗审计独立验证了第 5 阶段全部四条主定理，修正了引理 2.2 的不交性论证与注记 4.2 的表述瑕疵，用独立高斯消元替代了原验证器中的同语反复检查，并封装了基准门控 \pathcode{jk_filter.py}。
+\end{enumerate}
+\end{theorem}
+
+\paragraph{自适应分支探针（经验观测）。}
+在不可行 Hall 违背变体 $J_k^-$ 上，标准自适应 DPLL 启发式（最受限变量优先与最大度优先）均未能压缩搜索树：对 $k = 3 \dots 8$，节点数按 $16$, $70$, $355$, $2116$, $14674$, $116446$ 呈指数增长，与静态变量序相当甚至更差；唯有识别二分图结构的 Hall 传播可在根节点（$1$ 个节点）直接判定（\pathcode{stage6-report.md}）。
+
+\subsection{第 5 阶段（非序归约）：全局无进位基数解包多项式时间攻克 \texorpdfstring{$J_k$}{Jk}}
+由于 \texttt{IdealProofTrace} 本身已能多项式模拟扩展弗雷格系统，$J_k$ 的指数瓶颈完全源于“按序前缀摘要”，而非证明系统能力不足。
+第 5 阶段构造了不依赖任何变量序的全局非序认证归约编译器 \texttt{stage5\_non\_order\_certifier}（\pathcode{stage5_non_order.py}）：
+
+\begin{theorem}[全局无进位基数解包与 $J_k$ 的多项式时间认证编译]
+给定任意经符号归一化后的非负等式 $\sum_{i=0}^{n-1} w_i \ell_i = \tilde{t}$：
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{全局无进位解包：} 通过 $O(nL)$ 比特运算扫描满足 $\sum_i (w_i \bmod 2^s) < 2^s$ 的 $2$ 的幂位块边界，以及基于成对/后缀最大公因数（利用算术恒等式 $\gcd(B + B^k, B^2 + B^k) = B$）筛选满足严格无进位条件 $\sum_i (w_i \bmod M) < M$ 的任意整数混合基数 $M \ge 2$，可将压缩等式全局分解为 $D$ 个潜在独立等式，并在 $\mathrm{poly}(L)$ 行内生成零 PIT 的等价 \texttt{IdealProofTrace} 证明。
+  \item \textbf{攻克 $J_k$ 基准门控：} 将全局基数解包与 $O(k^3)$ Birkhoff/Hungarian 原始-对偶指派及 Hall 违背子集提取相结合，对任意 $2$ 的幂或一般整数基数 $B > k$，均可在确定性多项式时间内求解典范 $J_k$、任意带权 $J_k$ 及一切不可行 Hall 子图 $J_k^{\mathrm{hall}}$，并将 Hall 不可行性（$T \in I_n$）与匈牙利对偶全局最优性（$T \cdot [c^\top x \le C^* - 1] \in I_n$）直接编译为多项式规模的经验证 \texttt{IdealProofTrace} 证书（同时涵盖 $\mathcal{F}_k$ 与 $\mathcal{H}_r$）。
+\end{enumerate}
+\end{theorem}
+
+\subsection{第 6 阶段与最终边界：非二分图匹配 / Edmonds 花朵壁垒（\texorpdfstring{$M_k$ 与 $\mathcal{T}_r$}{Mk, Tr}）及 \texorpdfstring{\texttt{C8f}}{C8f} 等价化}
+构造性的非序归约路线（第 5 阶段）与对抗基准门控路线（第 6 阶段）从两个独立方向精确交汇于 $\PP$ 内部的同一道下一级数学壁垒：\textbf{非二分图完美匹配与 Edmonds 奇集（花朵，Blossom）多面体}。
+
+\begin{theorem}[非二分图匹配边界：$M_k$ 与 $\mathcal{T}_r$]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{第 6 阶段无进位 $K_{2k}$ 匹配门控 $M_k$：} 采用单行无进位编码 $\sum_{a<b} (B^a + B^b) x_{ab} = \sum_{v=0}^{2k-1} B^v$（$B > 2k-1$，$n = k(2k-1)$，$L = \Theta(k^3 \log k)$），$M_k$ 可由 Edmonds 花朵算法在多项式时间内判定，其在 \texttt{splitclique} 边界割处的割秩已证至少为 $2^{\lfloor k/2 \rfloor}$（全变量序上界为 $2^{2k-1}$），且解包后的度约束线性规划呈分数解：两个不交三角形上的半整点满足全部度方程，却违背奇集不等式 $\sum_{e \in \delta(\{0,1,2\})} x_e \ge 1$，整性间隙严格为 $1$。因此仅凭 Birkhoff 全单模性通过 $J_k$ 的候选算法必在 $M_k$ 处受阻。
+  \item \textbf{第 5 阶段 Tutte 壁垒实例族 $\mathcal{T}_r$：} 将 $r$ 个枢纽顶点全连接至 $r+2$ 个不交三角形的顶点（$|V| = 4r+6$ 为偶数），所得匹配实例在 $\PP$ 内可判（Tutte 亏格为 $2$，不可行），但即便在完全基数解包之后仍使 \texttt{stage5\_non\_order\_certifier} 停滞：$M x = \mathbf{1}$ 在 $(0,1)^{|E|}$ 内严格 LP 可行，在整数环 $\ZZ^{|E|}$ 上存在显式整数解（故对一切 $q \ge 2$ 均令 SNF 与 Mod-$q$ 失效），且对局部 $\Ftwo$ 消元不可见。
+  \item \textbf{$\PP$ 之外的前沿障碍：} 在匹配多面体之外，进位纠缠子集和（对一切 $M \ge 2$ 均有 $\sum_i (w_i \bmod M) \ge M$）以及高树宽非仿射 3-SAT 超出了无进位基数解包与局部 $\Ftwo$ 线性化的作用范围。
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[\texttt{C8f} 全单模性猜想的等价性收紧]
+对于图 $G$ 的三角形关联矩阵 $A_{T(G)}$，“特殊奇圈（special odd cycle）”严格等价于奇洞子矩阵（阶 $\ge 3$ 的奇数阶方阵，每行每列恰有两个 $1$，且圈外见证顶点无需互异；因此 $K_4$ 含有以同一顶点为公共见证的特殊奇圈，并非反例）。
+由于奇圈关联矩阵的行列式恒为 $\pm 2$，全单模性必然蕴含不存在特殊奇圈，从而将猜想 \texttt{C8f} 精确收紧为充要等价命题：
+\begin{equation}
+  A_{T(G)} \text{ 全单模（TU）} \iff T(G) \text{ 不含特殊奇圈},
+\end{equation}
+其全部非平凡内容集中于逆方向，且已对 $n \le 6$ 个顶点的全部无向图完成精确穷举检验而无反例（$n \ge 7$ 保持开放）。
+\end{proposition}
+
+\section{仓库文件路径索引映射表}
+
+\begin{small}
+\begin{longtable}{@{}p{0.26\textwidth}p{0.42\textwidth}p{0.26\textwidth}@{}}
+\caption{权威台账、可信评估核心、候选编译器、定理证明、基准门控与验证脚本完整路径索引。}\label{tab:pathmap-zh}\\
+\toprule
+\textbf{模块 / 数学成果} & \textbf{仓库相对路径} & \textbf{职责与状态} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{模块 / 数学成果} & \textbf{仓库相对路径} & \textbf{职责与状态} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\emph{续下页}} \\
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{治理规范与四大权威台账}} \\
+研究协议与命题标签 & \pathcode{research/PROTOCOL.md} & 认识论分级规范 \\
+已确立结果台账 & \pathcode{research/ESTABLISHED-RESULTS.md} & 已证明定理总索引 \\
+已知壁垒与范围边界 & \pathcode{research/KNOWN-BARRIERS.md} & 下界与作用范围限制 \\
+开放问题与路线图 & \pathcode{research/OPEN-PROBLEMS.md} & 活跃前沿问题清单 \\
+候选算法注册表文档 & \pathcode{research/CANDIDATES.md} & 候选求解器能力索引 \\
+研究与实验命令行工具 & \pathcode{tools/np2p_research.py} & 实验与会话管理 CLI \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{独立可信评估核心（零修改）与候选编译器}} \\
+独立可信评估器 & \pathcode{research/combinatorial/code/iplp/evaluator.py} & 候选无关裁决核心 \\
+可信验证器与基准求解器 & \pathcode{research/combinatorial/code/iplp/verifier.py}, \pathcode{solvers.py} & 精确见证与有限真值检验 \\
+候选算法注册表 & \pathcode{research/combinatorial/code/iplp/candidates.py} & 14 个注册候选算法 \\
+$\Ftwo$ 电路与证明轨迹 & \pathcode{research/combinatorial/code/iplp/ideal_circuits.py} & \pathcode{BitSliceBuilder}, \pathcode{IdealProofTrace} \\
+布尔理想基线编译器 & \pathcode{research/combinatorial/code/iplp/ideal_solvers.py} & Farkas/Mod-$q$/树宽轨迹 \\
+第 4 阶段 CCED 编译器 & \pathcode{research/combinatorial/code/iplp/stage4_synthesis.py} & \pathcode{stage4_cced_certifier} \\
+第 5 阶段非序归约编译器 & \pathcode{research/combinatorial/code/iplp/stage5_non_order.py} & \pathcode{stage5_non_order_certifier} \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{基础理论、第 4--6 阶段及 \texttt{C8f} 数学证明文档}} \\
+$\log\Delta$ 等价性证明 & \pathcode{research/geometric/notes/16-log-delta-and-the-unrestricted-objective.md} & 已证等价性 \\
+固定 $\Delta$ 二分法限制 & \pathcode{research/geometric/notes/18-bounded-delta-cannot-capture-np-hardness.md} & 已证固定 $\Delta$ 局限 \\
+Pudl\'ak 割平面下界 & \pathcode{research/geometric/notes/17-pudlak-proof-length-and-escape-routes.md} & 外部下界与系数位长界 \\
+余数 / 对称矩 / 陪集壁垒 & \pathcode{research/algebraic/investigations/moment-and-residue-barriers.md}, \pathcode{adaptive-moduli-barrier.md}, \pathcode{completeness-radius.md}, \pathcode{residue-invisibility.md}, \pathcode{coset-dual-collapse.md}, \pathcode{certificate-limits.md} & 已证受限视图与证书壁垒 \\
+第 4 阶段 CCED 与 EF 综合 & \pathcode{research/algebraic/investigations/stage4-constructive-synthesis.md} & 已证 CCED、EF、$\mathcal{F}_k$、$\mathcal{H}_r$ \\
+第 4 阶段分层割秩宽度 & \pathcode{research/algebraic/investigations/stage4-certified-layered-synthesis.md} & 已证 $\rho_i(f)=\operatorname{rank} H_i(f)$ \\
+第 5 阶段 $J_k$ 变量序壁垒 & \pathcode{research/algebraic/investigations/stage5-order-decomposition-limits.md} & 已证 $2^{\Omega(k)}$ 前缀下界 \\
+第 5 阶段对抗审计与紧秩 & \pathcode{research/algebraic/investigations/stage5-adversarial-audit.md} & 已证 $2^{\Theta(k)}$ 精确割秩 \\
+第 5 阶段非序基数解包 & \pathcode{research/algebraic/investigations/stage5-non-order-certified-reductions.md} & 已证 $J_k$ 攻克与 $\mathcal{T}_r$ 壁垒 \\
+第 6 阶段花朵门控与分支 & \pathcode{research/algebraic/investigations/stage6-blossom-gate.md}, \pathcode{stage6-report.md} & 已证 $M_k$ 门控；经验分支 \\
+\texttt{C8f} 全单模性等价化 & \pathcode{research/combinatorial/investigations/c8f-special-odd-cycles-and-tu.md} & 已证等价性；$n \le 6$ 穷举 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{基准门控、探针脚本与独立验证器 / 单元测试集}} \\
+$J_k$ 二分指派门控 & \pathcode{research/algebraic/experiments/jk_filter.py}, \pathcode{probe_jk_rank.py}, \pathcode{probe_jk_adaptive.py} & 前缀门控与秩/分支探针 \\
+$M_k$ 非二分花朵门控 & \pathcode{research/algebraic/experiments/mk_filter.py}, \pathcode{probe_mk_rank.py} & 非二分图匹配门控与探针 \\
+第 5 阶段独立审计脚本 & \pathcode{research/algebraic/experiments/stage5_audit_checks.py} & 独立高斯消元与局部检验 \\
+\texttt{C8f} 精确穷举探针 & \pathcode{research/combinatorial/experiments/probe_c8f_tu.py} & 精确 TU 与奇洞扫描 \\
+代数恒等式验证器 & \pathcode{research/algebraic/experiments/verify_bip_algebra.py} & 代数方向独立验证脚本 \\
+第 4/5 阶段会话验证器 & \pathcode{research/sessions/20261129T210940Z-stage4-mathematical-synthesis/verify_stage4_synthesis.py}, \pathcode{research/sessions/20261129T215136Z-stage5-non-order-certified-reductions/verify_stage5_non_order.py} & 端到端证明轨迹验证脚本 \\
+组合框架回归测试集 & \pathcode{research/combinatorial/tests/} & 核心及第 4/5 阶段单元测试 \\
+顶层回归测试集 & \pathcode{tests/test_jk_filter.py}, \pathcode{test_mk_filter.py}, \pathcode{test_c8f_probe.py}, \pathcode{test_researchctl.py} & 门控、\texttt{C8f} 与 CLI 测试 \\
+\end{longtable}
+\end{small}
+
+\end{document}

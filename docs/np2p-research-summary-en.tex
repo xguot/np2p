@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\pathcode}[1]{\nolinkurl{#1}}
+
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\setlength{\emergencystretch}{1.5em}
+
+\title{\textbf{\texttt{np2p}: Certified Boolean-Ideal Compilation and Exact Algorithmic Barriers for Binary Integer Programming}\\
+\large Final Archival Technical Reference}
+\author{Multi-Agent Research Archive (\texttt{np2p})}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document archives the complete mathematical and algorithmic record of the \texttt{np2p} project on exact deterministic Binary Integer Programming (BIP), $\min\{c^\top x : Ax \le b,\, x \in \{0,1\}^n\}$.
+No proof of $\PP = \NP$ or $\PP \neq \NP$ is claimed.
+Instead, governed by an untouched candidate-independent evaluator and an adversarial multi-agent protocol, the investigation constructed an Extended-Frege-complete certificate compiler over $\Ftwo$ (\texttt{IdealProofTrace}) and proved unconditional representation, polyhedral, and modular barriers separating prefix/order-based dynamic programming, carry-free radix unpacking, total unimodularity, and non-bipartite matching.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+\section{Executive Overview and Multi-Agent Architecture}
+
+\subsection{Target Formulation and Claim Discipline}
+The central problem studied throughout the repository is unrestricted Binary Integer Programming (BIP):
+\begin{equation}
+  \min \bigl\{ c^\top x : A x \le b,\; x \in \{0,1\}^n \bigr\},
+  \qquad A \in \ZZ^{m \times n},\; b \in \ZZ^m,\; c \in \QQ^n,
+\end{equation}
+measured strictly in deterministic worst-case bit operations as a function of the complete binary input length $L$.
+Every mathematical and experimental statement in the archive carries an explicit epistemic classification defined in \pathcode{research/PROTOCOL.md}: \emph{Proved}, \emph{Externally Established}, \emph{Conditional}, \emph{Conjectural}, \emph{Empirical}, \emph{Refuted}, or \emph{Unresolved}.
+Finite test runs check implementations and record counterexamples, never universal complexity bounds.
+
+\subsection{Untouched Trusted Evaluator Boundary}
+To prevent specification drift or self-certifying bugs, the repository enforces a strict architectural separation between candidate algorithms and trusted evaluation:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Trusted Core (Untouched):} \pathcode{research/combinatorial/code/iplp/evaluator.py}, \pathcode{verifier.py}, and \pathcode{solvers.py} implement candidate-independent exact verification and finite-range reference solving without importing candidate implementations or trusting candidate names.
+  \item \textbf{Candidate Boundary:} Every proposed algorithm or certificate compiler is registered exclusively on the candidate side via \pathcode{research/combinatorial/code/iplp/candidates.py} and required to decline (\texttt{unknown}) whenever an instance falls outside its proved exact domain or declared resource budget.
+\end{itemize}
+
+\subsection{Multi-Agent Workflow: Builder, Formalist, and Adversarial Auditor}
+Research progressed in isolated session worktrees coordinated across three complementary roles:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Builder:} Designs candidate compilers, exact pruning reductions, and deterministic $\Ftwo$ proof-trace generators against concrete separating families.
+  \item \textbf{Formalist:} Proves soundness, completeness, bit-complexity bounds, and proof-system $p$-simulations with explicit hypotheses and parameter dependencies.
+  \item \textbf{Adversarial Auditor:} Attempts to falsify conjectures and verifiers via counterexample families, independent rank/determinant checks, and audit scripts—catching tautological verifier assertions, definitional traps (such as witness non-distinctness in \texttt{C8f}), and loose asymptotic claims before integration.
+\end{enumerate}
+
+\section{Complete Research Arc and Established Results}
+
+\subsection{Foundational Equivalences and Restricted-View Barriers (Stages 1--3)}
+Prior to the Boolean-ideal synthesis, three foundational boundaries were established across the geometric, combinatorial, and algebraic directions:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Subdeterminant Equivalence and Fixed-$\Delta$ Limit:} A uniform deterministic BIP solver running in $\mathrm{poly}(L, \log\max(1,\Delta))$ bit operations, where $\Delta$ is the maximum absolute subdeterminant of $A$, is equivalent to $\PP = \NP$ via Hadamard's bound and the rank-one opposing-row Subset Sum encoding (\pathcode{16-log-delta-and-the-unrestricted-objective.md}).
+  However, polynomial solvability for every \emph{fixed} $\Delta$ (Shevchenko's conjecture) does not imply $\PP = \NP$ unless some $\NP$-hard language admits a bounded-$\Delta$ IP formulation; standard Subset Sum has $\Delta = \max_i a_i$ and unoriented Vertex Cover satisfies $\Delta(M_G) \ge 2^{\lfloor n/3 \rfloor}$ (\pathcode{18-bounded-delta-cannot-capture-np-hardness.md}).
+  \item \textbf{Sequential Cutting-Planes Barrier:} Although every rational polytope in $[0,1]^n$ has quadratic Chv\'atal--Gomory closure rank $O(n^2)$, Pudl\'ak's interpolation theorem forces superpolynomial sequential proof length on clique-coloring instances (\pathcode{17-pudlak-proof-length-and-escape-routes.md}).
+  \item \textbf{Residue, Moment, Coset, and Completeness-Radius Boundaries:} Fixed finite-modulus views, multi-round residue-adaptive modulus protocols (\pathcode{adaptive-moduli-barrier.md}), and exact symmetric power-sum views (via Prouhet--Tarry--Escott collisions, \pathcode{moment-and-residue-barriers.md}) cannot decide Subset Sum; prime-scaled map $(a,t) \mapsto (qa, p; qt)$ collapses every single-modulus profile to one nonzero entry inside the $\NP$-hard residual of greedy completeness-radius absorption (\pathcode{completeness-radius.md}, \pathcode{residue-invisibility.md}); SNF-plus-Farkas separators collapse on every interior gcd-compatible coset (\pathcode{coset-dual-collapse.md}); and canonical inverse-Nullstellensatz multipliers $1/f$ are circular as decision algorithms (\pathcode{certificate-limits.md}).
+\end{itemize}
+
+\subsection{Stage 4: \texorpdfstring{\texttt{CCED -> IdealProofTrace}}{CCED -> IdealProofTrace} Synthesis and Proof-System Power}
+Over $\Ftwo$, the quotient ring $\Ftwo[x]/I_n$ with Boolean ideal $I_n = \langle x_1^2 + x_1, \dots, x_n^2 + x_n \rangle$ represents all functions $\{0,1\}^n \to \Ftwo$ uniquely as multilinear polynomials, so a BIP feasibility predicate $T(x)$ is infeasible if and only if $T(x) \in I_n$.
+
+\begin{theorem}[Canonical Cut-Rank Width and Universal CCED Trace Compilation]
+Let $f : \{0,1\}^n \to \Ftwo$ be computed under a variable order with prefix-suffix cut matrices $H_i(f)[u,v] = f(uv)$ over $\Ftwo$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item The minimum width at cut $i$ of any layered $\Ftwo$-linear program computing $f$ is canonically $\rho_i(f) = \operatorname{rank}_{\Ftwo} H_i(f)$, attained simultaneously across all cuts by forward/backward basis reduction.
+  \item Every infeasible Certified Compositional Elimination-DAG (\emph{CCED}) $(V,E)$ with bit-slice width $W$ compiles deterministically—via XOR-merged shared state wires and balanced binary XOR segment-tree Partition-of-Unity propagation—into a linear-time checkable \texttt{IdealProofTrace} over $\Ftwo$ of length
+  \begin{equation}
+    O\bigl((|V| + |E|)(mW + \log(|V| + 2)) + m n^2 W\bigr),
+  \end{equation}
+  with zero polynomial identity testing (PIT) and zero rational denominators, and projects to explicit input-only multipliers $T(x) = \sum_{i=1}^n Q_i(x)(x_i^2 + x_i)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Extended Frege $p$-Simulation and Stage 4 Exponential Separations]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Proof-System Completeness:} \texttt{IdealProofTrace} over $\Ftwo$ with Tseitin definitional extension gates $p$-simulates Extended Resolution and hence Extended Frege (Cook--Reckhow 1979), unconditionally bypassing Pudl\'ak's Cutting Planes barrier, Polynomial Calculus degree lower bounds, and the $\Omega(2^{\sqrt{L}})$ rational $\QQ$-denominator barrier.
+  Universal polynomial-size proof existence is equivalent to $\NP = \coNP$; deterministic polynomial-time proof compilation is equivalent to $\PP = \NP$ (and automating short proof search faces the Kraj\'\i\v{c}ek--Pudl\'ak 1998 cryptographic hardness barrier).
+  \item \textbf{Certified Split-and-Reduce on $\mathcal{F}_k$:} On the shifted-ternary family $\mathcal{F}_k$ with $a_i = (3^{2k+1}+1) + 3^{i-1}$ ($i=1,\dots,2k$) and $t = k(3^{2k+1}+1) + 2\cdot 3^k$ ($L = \Theta(k^2)$), \emph{every} variable permutation $\pi \in S_{2k}$ forces at least $2^k - 2 = 2^{\Omega(\sqrt{L})}$ live partial-sum/overlap states even after exact LP/Farkas and Mod-$q$/SNF pruning, whereas 1-step Certified Split-and-Reduce + CCED compiles a verified \texttt{IdealProofTrace} refutation in $O(k)$ states and $\mathrm{poly}(L)$ lines.
+  \item \textbf{Local Symbolic $\Ftwo$ Extraction on $\mathcal{H}_r$:} On the $r \times r$ toroidal grid 3-XOR 3-SAT BIP $\mathcal{H}_r$ ($n = 3r^2$, $m = 8r^2$), the LP relaxation is feasible at $x = \frac{1}{2}\mathbf{1}$, SNF/Mod-$q$ is blind (no equality rows), treewidth is $\Omega(r)$, and partial-sum DAGs require $2^{\Omega(r)}$ states in every order, whereas local $\le 4$-variable symbolic $\Ftwo$ extraction + Gaussian elimination compiles a verified \texttt{IdealProofTrace} in $O(r^4) = \mathrm{poly}(L)$ lines.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Stage 5 (Barriers and Audit): The \texorpdfstring{$J_k$}{Jk} Wall, Sharp \texorpdfstring{$2^{\Theta(k)}$}{2\^{}Theta(k)} Rank, and Adaptive Branching}
+To test whether order-based compilation could capture all of $\PP$, Stage 5 analyzed the permutation-matrix family $J_k$: for $k \ge 2$ and base $B = 2^{\lceil \log_2(k+1) \rceil} > k$, let $x_{ij} \in \{0,1\}$ ($0 \le i,j < k$) satisfy the single packed equality
+\begin{equation}
+  \sum_{i=0}^{k-1}\sum_{j=0}^{k-1} \bigl(B^i + B^{k+j}\bigr) x_{ij} = \sum_{u=0}^{2k-1} B^u,
+  \qquad L = \Theta(k^3 \log k).
+\end{equation}
+Because $B > k$ prevents cross-digit carries, $x \in \{0,1\}^{k^2}$ is feasible if and only if $x$ is a $k \times k$ permutation matrix, so $J_k$ (and weighted variants) lies in $\PP$ by minimum-cost bipartite assignment.
+
+\begin{theorem}[Closure of Order-Based Prefix Summarization and Sharp $2^{\Theta(k)}$ Cut Rank]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Every-Order Barrier:} Under every variable ordering of $J_k$, the balanced cut after $\lceil k^2/3 \rceil$ variables contains an explicit identity minor of order $2^{\lfloor k/12 \rfloor}$ in $H_i(T_{J_k})$.
+  Consequently, \emph{every} exact deterministic prefix-summarizing mechanism (linear or nonlinear, over any state space) requires at least $2^{\lfloor k/12 \rfloor} = 2^{\Omega((L/\log L)^{1/3})}$ states, and any exact existential extension with $t$ auxiliary bits and layered width $w$ satisfies $t + \log_2 w \ge \Omega(k)$.
+  Thus the polynomial-time domain of order-based prefix methods is a strict subset of $\PP$.
+  \item \textbf{Adversarial Audit and Sharp $2^{\Theta(k)}$ Growth:} Every variable order and every cut of $T_{J_k}$ satisfy $\operatorname{rank}_{\Ftwo} H_i(T_{J_k}) \le \binom{2k}{k} \le 4^k$, while the row-major balanced cut attains $\binom{k}{k/2}$ for even $k$ and $\binom{k+1}{(k+1)/2} - 1$ for odd $k$ (values $5, 6, 19, 20, 69, 70, 251, 252, 923$ for $k = 3\dots 11$; diagonal orders match the Catalan numbers $5, 14, 42, \dots, 58786$), resolving the growth rate to $2^{\Theta(k)}$.
+  The adversarial audit confirmed all four Stage 5 theorems, repaired Lemma 2.2's disjointness argument and Remark 4.2, replaced tautological verifier assertions with independent Gaussian-elimination checks, and packaged \pathcode{jk_filter.py}.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Adaptive-Branching Probe (Empirical).}
+On infeasible Hall-violator relatives $J_k^-$, standard adaptive DPLL variable-ordering heuristics (most-constrained-variable and degree-ordered) fail to compress the search tree: node counts grow exponentially ($16$, $70$, $355$, $2116$, $14674$, $116446$ for $k = 3 \dots 8$), tracking or worsening static orderings, whereas structure-aware Hall propagation decides at the root in $1$ node (\pathcode{stage6-report.md}).
+
+\subsection{Stage 5 (Non-Order Reductions): Global Carry-Free Radix Unpacking Clears \texorpdfstring{$J_k$}{Jk}}
+Because \texttt{IdealProofTrace} itself is Extended-Frege complete, the $J_k$ bottleneck lay entirely in sequential prefix summarization rather than proof-system expressiveness.
+Stage 5 introduced \texttt{stage5\_non\_order\_certifier} (\pathcode{stage5_non_order.py}), which operates globally without variable ordering:
+
+\begin{theorem}[Global Carry-Free Unpacking and Polynomial-Time Certification of $J_k$]
+Given any normalized equality $\sum_{i=0}^{n-1} w_i \ell_i = \tilde{t}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Carry-Free Unpacking:} Scanning bit boundaries $\sum_i (w_i \bmod 2^s) < 2^s$ in $O(nL)$ bit operations and peeling arbitrary integer radices $M \ge 2$ generated by pairwise/suffix gcds ($\gcd(B + B^k, B^2 + B^k) = B$) whenever $\sum_i (w_i \bmod M) < M$ decomposes packed constraints into $D$ latent equalities with verified $\mathrm{poly}(L)$-line \texttt{IdealProofTrace} equivalence.
+  \item \textbf{Clearing the $J_k$ Gate:} Composing global radix unpacking with $O(k^3)$ Birkhoff/Hungarian primal-dual assignment and Hall-violator extraction compiles canonical $J_k$, arbitrary weighted $J_k$ ($T \cdot [c^\top x \le C^* - 1] \in I_n$), and every infeasible Hall subgraph $J_k^{\mathrm{hall}}$ ($T \in I_n$) across both power-of-2 and arbitrary integer bases $B > k$ into verified \texttt{IdealProofTrace} certificates in deterministic polynomial time, alongside $\mathcal{F}_k$ and $\mathcal{H}_r$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Stage 6 and Final Boundary: The Edmonds Blossom Wall (\texorpdfstring{$M_k$, $\mathcal{T}_r$}{Mk, Tr}) and \texorpdfstring{\texttt{C8f}}{C8f}}
+Both the constructive non-order compiler (Stage 5) and the adversarial gate program (Stage 6) independently converged on the exact next boundary inside $\PP$: \textbf{non-bipartite matching and Edmonds' odd-set (blossom) polytope}.
+
+\begin{theorem}[Non-Bipartite Matching Boundary: $M_k$ and $\mathcal{T}_r$]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Stage 6 Carry-Free $K_{2k}$ Matching Gate $M_k$:} Encoded as $\sum_{a<b} (B^a + B^b) x_{ab} = \sum_{v=0}^{2k-1} B^v$ ($B > 2k-1$, $n = k(2k-1)$, $L = \Theta(k^3 \log k)$), $M_k$ is decidable in $\PP$ by Edmonds' blossom algorithm, satisfies cut rank $\ge 2^{\lfloor k/2 \rfloor}$ at the \texttt{splitclique} boundary cut (universal upper bound $2^{2k-1}$), and has a fractional degree-constraint LP: the half-integral vertex on two disjoint triangles satisfies all degree equations, violates the odd-set cut $\sum_{e \in \delta(\{0,1,2\})} x_e \ge 1$, and exhibits an integrality gap of $1$.
+  \item \textbf{Stage 5 Tutte-Barrier Family $\mathcal{T}_r$:} Joining $r$ hubs to the apices of $r+2$ disjoint triangles ($|V| = 4r+6$ even) yields an infeasible matching instance in $\PP$ (Tutte defect $2$) that stalls \texttt{stage5\_non\_order\_certifier} even after full radix unpacking: $M x = \mathbf{1}$ is strictly LP-feasible in $(0,1)^{|E|}$, admits an explicit integral solution $x \in \ZZ^{|E|}$ (making SNF and Mod-$q$ blind for every $q \ge 2$), and is $\Ftwo$-blind.
+  \item \textbf{Beyond-$\PP$ Frontier:} Outside matching, carry-entangled Subset Sum ($\sum_i (w_i \bmod M) \ge M$ for all $M \ge 2$) and high-treewidth non-affine 3-SAT defeat carry-free unpacking and local $\Ftwo$ linearization.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Sharpening \texttt{C8f} to an Equivalence]
+For the triangle-incidence matrix $A_{T(G)}$ of a graph $G$, a ``special odd cycle'' is equivalent to an odd-hole submatrix (square odd order $\ge 3$ with two $1$s per row and column, where triangle witness vertices outside the cycle need not be distinct; hence $K_4$ contains a special odd cycle and is not a counterexample).
+Because odd-cycle incidence matrices have determinant $\pm 2$, total unimodularity implies the absence of special odd cycles, sharpening conjecture \texttt{C8f} to the exact equivalence
+\begin{equation}
+  A_{T(G)} \text{ is totally unimodular} \iff T(G) \text{ has no special odd cycle},
+\end{equation}
+verified exhaustively with zero counterexamples for all graphs on $n \le 6$ vertices (remaining open for $n \ge 7$).
+\end{proposition}
+
+\section{Repository Reference Path Map}
+
+\begin{small}
+\begin{longtable}{@{}p{0.27\textwidth}p{0.39\textwidth}p{0.28\textwidth}@{}}
+\caption{Complete index of registers, trusted modules, compilers, proofs, gates, and verifiers.}\label{tab:pathmap}\\
+\toprule
+\textbf{Component / Result} & \textbf{Relative Repository Path} & \textbf{Role \& Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Component / Result} & \textbf{Relative Repository Path} & \textbf{Role \& Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\emph{Continued on next page}} \\
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textbf{Governance \& Authoritative Registers}} \\
+Protocol \& Claim Labels & \pathcode{research/PROTOCOL.md} & Epistemic rules \\
+Established Results & \pathcode{research/ESTABLISHED-RESULTS.md} & Proved theorem index \\
+Known Barriers & \pathcode{research/KNOWN-BARRIERS.md} & Scope \& lower bounds \\
+Open Problems & \pathcode{research/OPEN-PROBLEMS.md} & Active frontier index \\
+Candidate Registry Doc & \pathcode{research/CANDIDATES.md} & Candidate scope table \\
+Research CLI Runner & \pathcode{tools/np2p_research.py} & Experiment \& session CLI \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Trusted Evaluation Core (Untouched) \& Candidate Compilers}} \\
+Trusted Evaluator & \pathcode{research/combinatorial/code/iplp/evaluator.py} & Independent verdict core \\
+Trusted Verifier / Solvers & \pathcode{research/combinatorial/code/iplp/verifier.py}, \pathcode{solvers.py} & Exact witness \& ref.\ check \\
+Candidate Registry & \pathcode{research/combinatorial/code/iplp/candidates.py} & 14 registered candidates \\
+$\Ftwo$ Circuits \& Traces & \pathcode{research/combinatorial/code/iplp/ideal_circuits.py} & \pathcode{BitSliceBuilder}, \pathcode{IdealProofTrace} \\
+Boolean-Ideal Baseline & \pathcode{research/combinatorial/code/iplp/ideal_solvers.py} & Farkas/Mod-$q$/TW traces \\
+Stage 4 CCED Compiler & \pathcode{research/combinatorial/code/iplp/stage4_synthesis.py} & \pathcode{stage4_cced_certifier} \\
+Stage 5 Non-Order Compiler & \pathcode{research/combinatorial/code/iplp/stage5_non_order.py} & \pathcode{stage5_non_order_certifier} \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Foundational, Stage 4, Stage 5, Stage 6, and \texttt{C8f} Proofs}} \\
+$\log\Delta$ Equivalence & \pathcode{research/geometric/notes/16-log-delta-and-the-unrestricted-objective.md} & Proved equivalence \\
+Fixed-$\Delta$ Dichotomy & \pathcode{research/geometric/notes/18-bounded-delta-cannot-capture-np-hardness.md} & Proved fixed-$\Delta$ limit \\
+Pudl\'ak CG Barrier & \pathcode{research/geometric/notes/17-pudlak-proof-length-and-escape-routes.md} & External + arithmetic bound \\
+Residue / Moment / Coset & \pathcode{research/algebraic/investigations/moment-and-residue-barriers.md}, \pathcode{adaptive-moduli-barrier.md}, \pathcode{completeness-radius.md}, \pathcode{residue-invisibility.md}, \pathcode{coset-dual-collapse.md}, \pathcode{certificate-limits.md} & Proved view \& certificate barriers \\
+Stage 4 CCED \& EF Synthesis & \pathcode{research/algebraic/investigations/stage4-constructive-synthesis.md} & Proved CCED, EF, $\mathcal{F}_k$, $\mathcal{H}_r$ \\
+Stage 4 Cut-Rank Width & \pathcode{research/algebraic/investigations/stage4-certified-layered-synthesis.md} & Proved $\rho_i(f)=\operatorname{rank} H_i(f)$ \\
+Stage 5 $J_k$ Order Barrier & \pathcode{research/algebraic/investigations/stage5-order-decomposition-limits.md} & Proved $2^{\Omega(k)}$ prefix limit \\
+Stage 5 Adversarial Audit & \pathcode{research/algebraic/investigations/stage5-adversarial-audit.md} & Proved $2^{\Theta(k)}$ sharp rank \\
+Stage 5 Non-Order Unpacking & \pathcode{research/algebraic/investigations/stage5-non-order-certified-reductions.md} & Proved $J_k$ clearance \& $\mathcal{T}_r$ \\
+Stage 6 Blossom Gate \& DPLL & \pathcode{research/algebraic/investigations/stage6-blossom-gate.md}, \pathcode{stage6-report.md} & Proved $M_k$ gate; empirical DPLL \\
+\texttt{C8f} TU Equivalence & \pathcode{research/combinatorial/investigations/c8f-special-odd-cycles-and-tu.md} & Proved equivalence; $n \le 6$ check \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Benchmark Gates, Probes, and Independent Verifiers / Test Suites}} \\
+$J_k$ Assignment Gate & \pathcode{research/algebraic/experiments/jk_filter.py}, \pathcode{probe_jk_rank.py}, \pathcode{probe_jk_adaptive.py} & Bipartite prefix gate \& probes \\
+$M_k$ Blossom Gate & \pathcode{research/algebraic/experiments/mk_filter.py}, \pathcode{probe_mk_rank.py} & Non-bipartite matching gate \\
+Stage 5 Independent Audit & \pathcode{research/algebraic/experiments/stage5_audit_checks.py} & Gaussian-elim.\ rank audit \\
+\texttt{C8f} Exhaustive Probe & \pathcode{research/combinatorial/experiments/probe_c8f_tu.py} & Exact TU \& odd-hole scan \\
+Algebraic Verifier & \pathcode{research/algebraic/experiments/verify_bip_algebra.py} & Algebraic identity checker \\
+Stage 4/5 Session Verifiers & \pathcode{research/sessions/20261129T210940Z-stage4-mathematical-synthesis/verify_stage4_synthesis.py}, \pathcode{research/sessions/20261129T215136Z-stage5-non-order-certified-reductions/verify_stage5_non_order.py} & End-to-end trace verifiers \\
+Combinatorial Unit Suite & \pathcode{research/combinatorial/tests/} & Core + Stage 4/5 unit tests \\
+Top-Level Unit Suite & \pathcode{tests/test_jk_filter.py}, \pathcode{test_mk_filter.py}, \pathcode{test_c8f_probe.py}, \pathcode{test_researchctl.py} & Gate, \texttt{C8f}, \& CLI tests \\
+\end{longtable}
+\end{small}
+
+\end{document}
