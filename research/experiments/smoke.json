@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "name": "evaluator-smoke",
+  "description": "Exercise the exact evaluator and counterexample archive.",
+  "candidates": ["brute_force", "zero_point"],
+  "cases": [
+    {
+      "family": "knapsack",
+      "params": {"n": 6, "seed": 7, "trials": 2}
+    }
+  ],
+  "limits": {
+    "max_variables": 8,
+    "max_input_bits": 256,
+    "max_instances": 4,
+    "wall_seconds": 60,
+    "max_output_bytes": 1048576
+  }
+}

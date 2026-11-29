@@ -19,3 +19,15 @@ Use the shared [established-results index](ESTABLISHED-RESULTS.md), the
 current cross-direction status. Historical round notes are not all
 simultaneously current: each direction's audit and migration record identify
 superseded arguments and the canonical later results.
+
+The [research protocol](PROTOCOL.md) defines the proof and falsification
+lifecycle. The [candidate index](CANDIDATES.md) points to executable methods
+and records their scope. Reproducible evaluation configs live in
+[`experiments/`](experiments/README.md); isolated, resumable sessions use
+[`sessions/`](sessions/README.md) and the `tools/np2p_research.py` command.
+The Markdown registers are authoritative; experiment databases and logs are
+evidence, not theorem records.
+
+The [source removal audit](SOURCE-REMOVAL-AUDIT.md) records the current
+availability of the imported source paths, preserved history bundles, and
+the linked-worktree condition for the former `intprog`/`intprog-codex` pair.

@@ -1,62 +1,95 @@
-# Research objective and working rules
+# Research and implementation rules
 
-## Primary objective
+## Objective
 
-The primary objective is to prove P = NP by constructing an exact,
-deterministic polynomial-time algorithm for unrestricted binary integer
-programming. For integer A, b, and c, the target is
+The goal is to prove `P = NP` by finding an exact deterministic
+polynomial-time algorithm for unrestricted binary integer programming:
 
-    minimize c^T x subject to A x <= b, x in {0,1}^n.
+```text
+minimize cᵀx subject to Ax ≤ b, x ∈ {0,1}ⁿ
+```
 
-A successful result must prove universal correctness and a polynomial
-worst-case bit-operation bound in the complete binary input length. A
-polynomial bound that depends on a fixed determinant, support, treewidth,
-or other promise is a restricted result. Randomness, unproved conjectures,
-oracles without polynomial construction and query costs, and finite
-experiments do not meet the objective. The repository contains no such
-unrestricted algorithm or proof that P = NP.
+No such algorithm or proof is currently established. A result meets the goal
+only with universal correctness and a polynomial worst-case bit-operation
+bound in the complete binary input length. State every restriction and every
+parameter dependence.
 
-## Research directions
+## Before researching
 
-- The algebraic and number-theoretic archive is under research/algebraic/.
-- The geometric and bounded-subdeterminant archive is under research/geometric/.
-- The combinatorial archive and executable evaluation framework are under
-  research/combinatorial/.
-- Shared status is in research/ESTABLISHED-RESULTS.md,
-  research/KNOWN-BARRIERS.md, and research/OPEN-PROBLEMS.md.
+Read `research/PROTOCOL.md`, `research/ESTABLISHED-RESULTS.md`,
+`research/KNOWN-BARRIERS.md`, `research/OPEN-PROBLEMS.md`, and
+`research/CANDIDATES.md`. Read the relevant direction audit and prior notes.
+Search counterexamples, tests, and session reports before proposing a repeat
+of an earlier approach. Preserve failed approaches and explain what a new
+argument changes.
 
-## Mathematical standards
+Classify claims as proved, externally established, conditional, conjectural,
+empirical, refuted, or unresolved. Keep literature hypotheses attached to the
+claims they support. Computational tests can falsify code and check examples;
+they cannot prove universal correctness or polynomial complexity.
 
-Label each claim as proved, externally established, conditional,
-conjectural, experimentally observed, or speculative. State hypotheses,
-parameter dependence, and bit complexity. Preserve counterexamples and
-failed approaches. Correct old claims in place or add an explicit audit
-that supersedes them; do not leave contradictory statements presented as
-current results. Keep citations attached to the exact claims they support.
-No restricted result or proof-system lower bound is a resolution of P
-versus NP.
+## Candidate and evaluator boundary
 
-## Independent verification
+Candidate code is registered through
+`research/combinatorial/code/iplp/candidates.py`. The candidate-independent
+evaluator is `research/combinatorial/code/iplp/evaluator.py`; the exact
+verifier and reference solver are in `verifier.py` and `solvers.py` beside it.
 
-The trusted candidate-independent evaluator is
-research/combinatorial/code/iplp/evaluator.py, with the independent
-verifier and exact reference solver beside it. Do not make the evaluator
-import candidate code, trust candidate names, weaken verdict criteria, or
-alter the reference solver to make a candidate pass. New candidate
-implementations remain separate from the evaluator. Tests and commands are
-documented in research/combinatorial/VERIFICATION.md.
+Do not change the trusted evaluator, verifier, reference solver, or verdict
+criteria to make a candidate pass. The evaluator must not import candidate
+implementations or trust candidate names. Keep new algorithms on the candidate
+side and use the existing evaluator, generator, counterexample, and record
+interfaces rather than building duplicate infrastructure.
 
-Run the combinatorial suite from the repository root with:
+The exact reference path is finite-range. Above its limit, record results as
+unverified unless an independent exact reference is available. Optional
+floating-point solver output cannot decide verdicts.
 
-    PYTHONPATH=research/combinatorial/code \
-      python3 -m unittest discover -s research/combinatorial/tests -v
+## Research sessions
 
-Run the evaluator self-test with:
+Use `python3 tools/np2p_research.py session start ...` to create a dedicated
+`research/session/*` branch and worktree. The start command requires a clean
+base. Keep progress, proof attempts, exact experiment configs, counterexamples,
+checkpoints, and the final report under `research/sessions/<id>/` on that
+branch. Checkpoint before stopping. A concluded session does not merge into
+the base branch; review mathematical claims and code independently before any
+integration.
 
-    PYTHONPATH=research/combinatorial/code python3 -m iplp selftest
+Agent runs are dry-run by default. Never request full access. Before a
+billable Codex or CodeWhale run, set and verify a provider-side hard cap and
+record its total in the session. The installed agent CLIs do not expose a
+machine-enforceable USD cap, so the runner requires an explicit cap
+attestation and separately enforces process time, iteration, turn where
+available, and output limits. Do not claim the runner measured provider
+spending. Do not run external commands, cloud jobs, purchases, or network
+experiments beyond the recorded authorization and limits.
 
-Run the algebraic certificate check with:
+## Reproducible experiments
 
-    python3 -B research/algebraic/experiments/verify_bip_algebra.py
+Use JSON configurations with fixed seeds and explicit instance, wall-time,
+and output bounds. The runner stores the exact config hash, source commit,
+verdicts, record database, and counterexamples together. Keep finite evidence
+separate from proof statements. Record failures and unresolved cases.
 
-Finite verification is a bug detector and does not replace universal proof.
+Run regression checks when code changes:
+
+```sh
+PYTHONPATH=research/combinatorial/code \
+  python3 -m unittest discover -s research/combinatorial/tests -v
+python3 -m unittest discover -s tests -v
+```
+
+The algebraic verifier remains a separate research checker:
+
+```sh
+python3 -B research/algebraic/experiments/verify_bip_algebra.py
+```
+
+## Change discipline
+
+- Preserve existing substantive research, provenance, counterexamples,
+  retractions, and failed approaches.
+- Add citations and state exact theorem hypotheses.
+- Prefer standard-library Python and small composable functions.
+- Never auto-merge a session branch or call an empirical result a proof.
+- Make descriptive commits that explain the verified change.
