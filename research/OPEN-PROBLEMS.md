@@ -42,12 +42,26 @@ The current generating-function and lattice identities are valuable, but
 known modular aliasing and exponential state-space failures must be
 addressed.
 
-- Find a polynomial-size Tseitin or carry extension with a polynomial-width
-  order for every BIP, or prove a lower bound against the extended class.
-  The permutation-matrix cut-rank barrier applies only to the original
-  variables; it does not settle an auxiliary-variable mechanism.
-- Certify the projection step of such an extension deterministically in
-  polynomial time, without deciding the original coNP-complete zero test.
+The order-decomposition route is closed. On the permutation-matrix family
+`J_k`, every exact deterministic prefix summarisation needs `2^{Omega(k)}`
+states in every order, every layered linear program needs `2^{Omega(k)}`
+width, and every exact extension with `t` auxiliary bits and width `w` obeys
+`t + log_2 w >= Omega(k)`. Since `J_k` is in `P` by assignment, the mechanism
+cannot decide all of `P`. Do not reopen order-based dynamic programming,
+layered cut-rank compilation, or bounded-auxiliary carry extensions as a
+route to the unrestricted objective without a new hypothesis that avoids
+these barriers.
+
+- Determine the exact cut rank of `T_{J_k}` at the balanced cut. The proved
+  bound is `2^{Omega(k)}`; exact ranks at `k = 3,4,5,6` are `5, 6, 19, 20`,
+  and `2^{O(k log k)}` is an upper bound. This sharpens the mechanism's cost
+  but cannot change the polynomial-versus-exponential conclusion.
+- Characterise which polynomial-size Tseitin extensions have a projection
+  decidable in polynomial time by structure rather than search. Theorem 5.1
+  leaves polynomial extensions open; the projection is NP-hard in general.
+- Find a lower-bound technique for exact algorithms that do not summarise
+  prefixes. This is the only remaining shape a positive result can take
+  inside the algebraic direction.
 
 ## Proof and verification requirements
 

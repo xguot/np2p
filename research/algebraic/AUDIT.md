@@ -53,6 +53,16 @@ that P = NP.
   `Theta(k^3 log k)`. This refutes the no-auxiliary layered-linear mechanism
   as a polynomial-time BIP algorithm; the instance is easy and the result is
   not a `P != NP` claim.
+- The [Stage 5 note](investigations/stage5-order-decomposition-limits.md)
+  improves the exponent constant to `1/12`, proves that every exact
+  deterministic prefix summarisation needs `2^{Omega(k)}` states on the same
+  family in every order regardless of how states are represented, and proves
+  the auxiliary tradeoff `t + log_2 w >= Omega(k)` for exact existential
+  extensions with `t` auxiliary bits and layered width `w`. It follows that
+  the mechanism's polynomial-time domain is a strict subset of `P`, because
+  the separating family is solved by minimum-cost assignment. The
+  measurements `5, 6, 19, 20` at `k = 3,4,5,6` show the proved bound is loose
+  there; they do not establish the true growth rate.
 
 ## Conditional, randomized, and number-theoretic claims
 
@@ -123,6 +133,10 @@ that P = NP.
   `W` is superpolynomial on the permutation-matrix family. Do not cite the
   parameterized bound as a polynomial-time BIP algorithm or as evidence for
   `P = NP`.
+- The Stage 5 measurements are exact ranks at one cut of one family. They
+  confirm the counting code and the shape of the construction. They are not
+  evidence for or against `P = NP`, and they do not establish how the cut rank
+  grows with `k`.
 
 ## Primary references retained or checked
 

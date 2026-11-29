@@ -56,7 +56,7 @@ cut matrix at cut `i` has rank at most the width of any layered linear
 program computing `f`; the bound is exact by a forward/backward reduction.
 On the permutation-matrix BIP family `J_k` (`k^2` items of weight
 `B^i + B^{k+j}`, target `sum_u B^u`, `B > k`), every order has a balanced cut
-with an explicit identity minor of order `2^{floor(k/16)}`. Hence every
+with an explicit identity minor of order `2^{floor(k/12)}`. Hence every
 division-free layered linear program over the original variables has width
 `2^{Omega((L/log L)^{1/3})}` on a polynomial-size, trivially feasible
 instance. This rules out the Stage 4 certified layered elimination mechanism
@@ -64,6 +64,25 @@ as a polynomial-time BIP algorithm. It is not a lower bound for algorithms
 using auxiliary variables, Tseitin projections, or other proof systems, and it
 is not a proof of `P != NP`. See
 [the Stage 4 synthesis note](algebraic/investigations/stage4-certified-layered-synthesis.md).
+
+**Proved, broader.** The same family defeats every exact deterministic
+prefix summarisation. If state sets `Q_i` with transitions along an order
+satisfy that the state determines the answer on every completion, then
+`|Q_i| >= rank H_i(f)` at every cut, so some cut needs `2^{Omega(k)}` states
+in every order. The state representation is unrestricted: nonlinear, infinite,
+set-valued, hashed, or algebraic. Zero-error randomisation is covered branch
+by branch. Exact existential extensions are also constrained: `t` auxiliary
+bits plus layered width `w` obey `t + log_2 w >= Omega(k)` on `J_k`. Since
+`J_k` is in `P` by minimum-cost assignment, the mechanism's polynomial-time
+domain is a strict subset of `P`. See
+[the Stage 5 note](algebraic/investigations/stage5-order-decomposition-limits.md).
+
+**Proved, measurement caveat.** The proved lower bound `2^{floor(k/12)}` is
+valid but loose at small `k`. Exact balanced-cut ranks are `5, 6, 19, 20` at
+`k = 3,4,5,6`; exact enumeration beyond `k = 6` exceeds available memory, so
+the true growth rate on this family is unresolved between `2^{Omega(k)}` and
+`2^{O(k log k)}`. The superpolynomial conclusion uses only the proved lower
+bound.
 
 ## Numeric size, proximity, and algebraic encodings
 

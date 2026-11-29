@@ -1,5 +1,12 @@
 # Certified layered elimination: Stage 4 synthesis and its width barrier
 
+**Successor.** [Stage 5](stage5-order-decomposition-limits.md) improves the
+exponent constant of Section 8 from `1/16` to `1/12`, removes linearity and
+the field from the width barrier, and proves that the mechanism's
+polynomial-time domain is a strict subset of `P`. The statements below are
+unchanged and remain valid; read them with the successor note for the
+stronger forms.
+
 **Status.** This note completes the constructive synthesis of symbolic
 elimination, compositional state DAGs, and Boolean-ideal proof traces for
 binary integer programming. It proves a total, deterministic, universally
