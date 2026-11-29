@@ -57,8 +57,11 @@ root. These are research scripts, not a formal test suite.
   cases above a 2,000,000 target cap; the subsequent full run completed.
 - `experiments/archival_tools/patch_demo.py` was not run because it rewrites
   `carry_dag_demo.py` in place. It is preserved as an archival tool.
-- There is no existing `np2p` evaluator or standard test suite. The imported
-  BIP checker remains separate and does not modify trusted evaluation code.
+- At the time this algebraic archive was imported, np2p had no BIP
+  evaluator or standard test suite. The later combinatorial import added the
+  independent iplp evaluator and suite under research/combinatorial/; the
+  algebra verifier remains separately scoped under research/algebraic/ and
+  does not modify or feed claims to that trusted evaluator.
 - No local Lean/Mathlib project or RH/GRH proof sources were imported. The
   number-theory note preserves external proof-checking references; this
   migration did not rebuild or independently replay those proofs.

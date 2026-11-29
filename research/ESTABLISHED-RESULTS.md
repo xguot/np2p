@@ -1,0 +1,92 @@
+# Established results
+
+This index gives the status and scope of results across the three research
+directions. Detailed proofs and exact citations remain in the linked notes.
+
+## Unrestricted binary integer programming
+
+**Proved equivalence, not a solver.** A uniform exact deterministic BIP
+algorithm running in time polynomial in input length L and log of
+max(1, Delta), where Delta is the maximum absolute subdeterminant, exists
+if and only if P = NP. Hadamard's bound makes this logarithm polynomial in
+L. In the reverse direction, positive
+integer SUBSET-SUM reduces to the two opposing rows a^T x <= t and
+-a^T x <= -t; the matrix has rank one and Delta = max_i a_i. The full
+argument and its implications are in
+[geometric note 16](geometric/notes/16-log-delta-and-the-unrestricted-objective.md).
+
+## Geometry, covering, and Triangle Vertex Deletion
+
+**Proved determinant identities.** For the private-witness graph built from
+a triangle-free graph H, its triangle incidence matrix is [B_H | I],
+Delta = 2^ocp(H), and the minimum special-cycle transversal equals
+oct(H). This gives Delta = 2 with unbounded transversal on Escher-wall
+families, refuting C8d, C8g, and C8i. An explicit finite certificate and
+the independent later combinatorial audit are in
+[geometric note 12](geometric/notes/12-c8d-refutation.md) and
+[combinatorial note 13](combinatorial/notes/13-round-5-c8d-audit.md).
+C8h is unconditionally open; the source reduction shows it is incompatible
+with UGC under the usual P != NP assumption. See
+[geometric note 13](geometric/notes/13-c8g_i-and-private-witness-tractability.md).
+
+**Proved restricted algorithms.** On the private-witness family, weighted
+TVD has an exact objective-preserving reduction to weighted stable set;
+bounded Delta bounds odd-cycle packing and the cited fixed-packing
+algorithm applies. A fixed number q of core triangles is tractable at fixed
+Delta by Kober's two-sparse-most theorem and by an explicit 3^q branch.
+Further proved classes include private triples plus arbitrary pair rows,
+rank-two-column covering via maximum-weight matching, bounded interaction
+treewidth, supplied bounded interfaces, and cyclic-window covering
+programs. The triangle-ring family has unbounded q at Delta = 3 and a
+constant-state weighted dynamic program. Detailed source-branch proofs are
+in [notes 13–15](geometric/notes/README.md); the later combinatorial
+audit and expanded span-window result are in
+[combinatorial note 14](combinatorial/notes/14-round-5-reductions.md), [note 17](combinatorial/notes/17-round-5-decomposition.md), and [note 18](combinatorial/notes/18-round-5-representation.md).
+
+**Proved covering integrality implication.** Balanced 0/1 matrices have
+integral covering polyhedra by Fulkerson–Hoffman–Oppenheim. The converse
+requires integrality for every submatrix; integrality of one full covering
+polyhedron is not enough.
+
+## CG rank and sequential proof length
+
+**Externally established.** Every rational polytope in the 0/1 cube has
+polynomial Chvatal-Gomory rank. Eisenbrand–Schulz give O(n^2 log n);
+Del Pia gives a sharper quadratic upper bound, and Rothvoss–Sanita give a
+matching quadratic-order lower bound for maximum rank. Rank counts
+simultaneous closure rounds, not the number of inequalities in a sequential
+proof. Optimizing over the first CG closure is NP-hard, including for
+polytopes in the cube.
+
+**Externally established lower bound for a restricted proof system.**
+Pudlak's clique-coloring family requires superpolynomially many lines in
+every sequential Gomory–Chvatal refutation, without a coefficient-size
+restriction. The tableau Gomory cuts in this repository are CG cuts after
+integral slack substitution, so the lower bound rules out a polynomial
+line-count bound for a solver that proves infeasibility solely by such a
+trace on that family. It is not a lower bound on unrestricted algorithms.
+See [geometric note 17](geometric/notes/17-pudlak-proof-length-and-escape-routes.md)
+and the corrected [round-2 theorem note](combinatorial/notes/04-theorems-round-2.md).
+
+**Proved arithmetic bound.** After T tableau Gomory cuts, derived row
+coefficient bit length is O(B0 + T log(m+T+1)). This controls coefficient
+growth conditional on T; it gives no polynomial bound on iteration count.
+Exact derivation and scope are in
+[geometric note 17](geometric/notes/17-pudlak-proof-length-and-escape-routes.md).
+
+## Algebraic direction
+
+Exact generating-function, bounded-slack, mixed-radix, and lattice-embedding
+identities are established with counterexamples to several proposed
+algorithmic consequences. The algebraic audit distinguishes valid
+identities from exponential dense state spaces, modular aliasing, and
+unproved optimization steps. See [the algebraic claim audit](algebraic/AUDIT.md).
+
+## Experiments
+
+Exhaustive finite scans, randomized checks, and stored counterexamples
+validate the tested implementations and examples only. They do not prove a
+universal structural claim or a polynomial-time algorithm. The evaluator
+and verification scope are recorded in
+[combinatorial verification](combinatorial/VERIFICATION.md) and the
+[geometric migration verification](geometric/VERIFICATION.md).

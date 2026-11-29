@@ -1,19 +1,23 @@
 # np2p
 
 Research on exact deterministic polynomial-time algorithms for unrestricted
-binary integer programming, with the long-term objective of proving P = NP.
-No such algorithm or proof is established in this repository.
+binary integer programming, with the objective of proving P = NP. No
+unrestricted algorithm or proof is established.
 
-## Branches
+## Research directions
 
-- **Algebraic and number-theoretic:** indexed in
-  [research/algebraic](research/algebraic/README.md).
-- **Combinatorial:** graph transformations, dynamic programming,
-  structural decomposition, objective-preserving reductions, and the
-  independent evaluator; indexed in
-  [research/combinatorial](research/combinatorial/README.md).
+- [Algebraic and number-theoretic research](research/algebraic/README.md):
+  generating functions, exact encodings, lattice methods, and their limits.
+- [Geometric and bounded-subdeterminant research](research/geometric/README.md):
+  determinants, covering polyhedra, CG methods, proof complexity, and
+  triangle vertex deletion.
+- [Combinatorial research](research/combinatorial/README.md): graph
+  transformations, dynamic programming, structural decompositions,
+  objective-preserving reductions, and the independent evaluator.
 
-The combinatorial branch carries the post-consolidation redirect: the
-investigation targets unrestricted binary integer programming with
-universal correctness and polynomial worst-case bit complexity, and the
-bounded-determinant thread is archived with its exact boundaries.
+The shared [established results](research/ESTABLISHED-RESULTS.md),
+[known barriers](research/KNOWN-BARRIERS.md), and
+[open problems](research/OPEN-PROBLEMS.md) reconcile the three directions.
+The standing goal is unrestricted BIP with universal correctness and
+polynomial worst-case bit complexity. Restricted tractability results are
+useful only as stepping stones whose hypotheses can ultimately be removed.
