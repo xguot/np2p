@@ -17,6 +17,19 @@ intermediate bit length, and witness reconstruction step.
 
 ## Geometric and combinatorial directions
 
+- **The decisive question for the fixed-Delta programme.** Does any NP-hard
+  problem admit a polynomial-size integer-programming formulation with bounded
+  maximum absolute subdeterminant? A yes refutes the Shevchenko conjecture and
+  proves `P = NP`; a no shows bounded `Delta` is a tractability boundary that
+  provably excludes NP-hardness. Nothing in between bears on the primary
+  objective. Settled for the repository's two hardness families, both of which
+  have unbounded `Delta`: the two-row SUBSET-SUM encoding
+  (`Delta = max_i a_i`) and vertex cover
+  (`Delta >= 2^{floor(n/3)}`). See
+  [geometric note 18](geometric/notes/18-bounded-delta-cannot-capture-np-hardness.md).
+  Do not attempt to prove the Shevchenko conjecture as a route to `P = NP`;
+  by the dichotomy above that route is closed unless the harder bounded-Delta
+  formulation question is answered first.
 - Find a constructive algorithm or complexity obstruction for general
   fixed-Delta Triangle Vertex Deletion. C8d, C8g, and C8i are refuted;
   C8h is open unconditionally and incompatible with UGC under the

@@ -49,6 +49,37 @@ reduction is tractable at fixed Delta. General fixed-Delta TVD remains
 open; bounded cores, pair rows, rings, and supplied interfaces are
 restricted classes, not a universal decomposition.
 
+### Bounding Delta excludes the NP-hard formulations (proved)
+
+The fixed-`Delta` programme cannot reach the primary objective through the
+formulations the repository actually has, because neither hardness family has
+bounded `Delta`. Two facts, both proved in
+[geometric note 18](geometric/notes/18-bounded-delta-cannot-capture-np-hardness.md):
+
+- The two-row SUBSET-SUM encoding of
+  [note 16](geometric/notes/16-log-delta-and-the-unrestricted-objective.md)
+  has `Delta = max_i a_i`, exponential in the weight bit length.
+- The standard vertex-cover formulation has `Delta(M_G) >= 2^{floor(n/3)}`,
+  because `m` vertex-disjoint triangles give a block-diagonal submatrix of
+  absolute determinant `2^m`. Connectedness does not help, and triangles are
+  not the only source: the triangle-free Petersen graph already has
+  `Delta = 4`.
+
+Consequently, if the Shevchenko conjecture holds then either `P = NP` or no
+NP-hard language reduces to bounded-`Delta` instances — so a proof of the
+conjecture would not prove `P = NP`. Conversely, exhibiting a polynomial-size
+bounded-`Delta` formulation of any NP-hard problem would refute the
+conjecture and prove `P = NP`. That dichotomy, not any particular `Delta`,
+is the open question.
+
+Correction recorded with this result: vertex cover does **not** have
+`Delta = 2`. The tempting argument "vertex cover is NP-hard, its matrix has
+subdeterminants at most 2, and `Delta <= 2` is polynomial, hence `P = NP`" is
+invalid on its second premise. It confuses the oriented node-arc incidence
+matrix (`Delta = 1`, totally unimodular) with the unoriented `0/1` edge-vertex
+matrix used by vertex cover, which is totally unimodular exactly when the
+graph is bipartite and otherwise has unbounded `Delta`.
+
 ## Numeric size, proximity, and algebraic encodings
 
 The Cook–Gerards–Schrijver–Tardos proximity bound has linear dependence on

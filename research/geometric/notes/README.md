@@ -13,6 +13,7 @@ historical conjecture remains open.
 - [15: branching, rings, matching, and interfaces](15-branching-rings-and-interface-composition.md)
 - [16: log-Delta equivalence and CG rank](16-log-delta-and-the-unrestricted-objective.md)
 - [17: Pudlak proof length and sequential CG limits](17-pudlak-proof-length-and-escape-routes.md)
+- [18: bounded subdeterminants cannot capture NP-hardness](18-bounded-delta-cannot-capture-np-hardness.md)
 
 Codex notes 00–11 are preserved exactly in the source bundle rather than
 copied beside their later combinatorial counterparts. Their distinct

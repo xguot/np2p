@@ -13,6 +13,17 @@ Shevchenko conjecture (the round target)
     Delta = 1 (TU) and Delta = 2 (Artmann, Weismantel, Zenklusen
     2017); open for every Delta >= 3.
 
+    Scope warning, added after this plan was written. A proof of this
+    conjecture would NOT prove P = NP: the standard vertex-cover
+    formulation has unbounded Delta (at least 2^{floor(n/3)}), so
+    polynomial solvability at each fixed Delta is compatible with
+    vertex cover being NP-hard. The programme reaches P = NP only if
+    some NP-hard problem admits a polynomial-size bounded-Delta
+    formulation, and that would refute the conjecture. See
+    [geometric note 18](../../geometric/notes/18-bounded-delta-cannot-capture-np-hardness.md).
+    The Delta = 2 attribution is correct; the theorem is a fixed bound
+    of 2 with no uniformity in Delta.
+
 Strictly Delta-modular variants (paper 1)
     Feasibility of strictly Delta-modular IPs is randomized strongly
     polynomial for Delta <= 4; the general conjecture (Conjectures 1

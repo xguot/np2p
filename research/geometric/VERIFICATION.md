@@ -23,6 +23,16 @@ created.
   python3 -B research/algebraic/experiments/verify_bip_algebra.py
   passed 105,840 exhaustive tiny signed-BIP cases, 300 random equality
   cases, and 300 random inequality cases.
+- Bounded-subdeterminant limit:
+  python3 -B research/geometric/experiments/verify_bounded_delta_limit.py
+  exited 0 with exact integer arithmetic. It confirmed block-diagonal witness
+  determinants `2^m` for `m = 1..6` on disjoint-triangle graphs, the same
+  bound on connected variants at `m = 2,3,4`, `Delta = 4` for the
+  triangle-free Petersen graph, `Delta = 1` for three bipartite samples,
+  `Delta = 2` for `K3`, `C5` and `K5`, and an exhaustive sweep of 33,864
+  graphs on 3 to 6 vertices in which all 28,263 non-bipartite cases have an
+  odd-cycle minor of absolute determinant 2. These validate the enumerated
+  instances; note 18 proves the general statements independently.
 - The Codex history bundle verifies as a complete history with ref
   research/codex-c8d at 074fae03c83909547f277efef385459be8076765.
   The existing combinatorial bundle also verifies as complete at its

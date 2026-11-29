@@ -15,6 +15,20 @@ integer SUBSET-SUM reduces to the two opposing rows a^T x <= t and
 argument and its implications are in
 [geometric note 16](geometric/notes/16-log-delta-and-the-unrestricted-objective.md).
 
+**Proved limit on the fixed-Delta programme.** Polynomial solvability for
+every fixed `Delta` is a weaker statement than the objective above and does
+not by itself imply `P = NP`. The standard vertex-cover formulation has
+`Delta(M_G) >= 2^{floor(n/3)}`, since `m` vertex-disjoint triangles give a
+block-diagonal submatrix of absolute determinant `2^m`, so vertex cover is
+not a bounded-`Delta` family. More generally, if every fixed `Delta` admits a
+polynomial algorithm then either `P = NP` or no NP-hard language reduces to
+bounded-`Delta` instances; the two alternatives are exhaustive, so a proof of
+the Shevchenko conjecture would not prove `P = NP`. Conversely a polynomial
+size bounded-`Delta` formulation of any NP-hard problem would refute the
+conjecture and prove `P = NP`. This also corrects a tempting error: vertex
+cover does not have `Delta = 2`. See
+[geometric note 18](geometric/notes/18-bounded-delta-cannot-capture-np-hardness.md).
+
 ## Geometry, covering, and Triangle Vertex Deletion
 
 **Proved determinant identities.** For the private-witness graph built from
