@@ -59,7 +59,7 @@ destination independently. The detailed file mapping and adaptations are in
 - **C8f sharpened, still open.** The C8f conjecture is an equivalence, not an
   implication: total unimodularity implies odd-hole-freeness because odd cycles
   have determinant two. See
-  [the C8f note](../investigations/c8f-special-odd-cycles-and-tu.md). Finite
+  [the C8f note](investigations/c8f-special-odd-cycles-and-tu.md). Finite
   checks through n = 6 find no counterexample. The recorded n = 7 verification
   was not re-run here.
 - **Conditional only:** C8h is ruled out only under the stated UGC-based

@@ -143,13 +143,6 @@ only structure-aware propagation (Hall or blossom) decides quickly. This is
 finite evidence, not a theorem. See
 [the Stage 6 report](algebraic/investigations/stage6-report.md).
 
-**Proved, measurement caveat.** The proved lower bound `2^{floor(k/12)}` is
-valid but loose at small `k`. Exact balanced-cut ranks are `5, 6, 19, 20` at
-`k = 3,4,5,6`; exact enumeration beyond `k = 6` exceeds available memory, so
-the true growth rate on this family is unresolved between `2^{Omega(k)}` and
-`2^{O(k log k)}`. The superpolynomial conclusion uses only the proved lower
-bound.
-
 **Empirical baseline acid test (`stage4_cced_certifier` on `J_k`, `k = 3..6`).**
 On both unweighted (`c = 0`) and weighted (`c != 0`) `J_k`, as well as
 infeasible Hall-violator relatives (`J_k_hall`, blocking rows `{0,1}` from
@@ -161,7 +154,10 @@ is blind (no uniform offset), local `<=4`-var `F_2` extraction is blind (dense
 support `k^2`), and treewidth is `k^2 - 1`. Falling back to order-based CCED
 yields state counts `45 -> 240 -> 1,185 -> 4,145 (budget_exceeded -> unknown)`
 for `J_3..J_6` (and `5 -> 36 -> 206 -> 1,050` for `J_3_hall..J_6_hall`),
-directly confirming that Stage 5 requires non-order-based certified reductions.
+directly confirming why Stage 5 needed non-order-based certified reductions
+(`stage5_non_order_certifier`, which clears `J_k` and `J_k_hall` via global
+carry-free radix unpacking + Birkhoff/Hungarian/Hall compilation and shifts the
+next `P`-time boundary to non-bipartite matching `M_k` and `T_r`).
 
 ## Numeric size, proximity, and algebraic encodings
 

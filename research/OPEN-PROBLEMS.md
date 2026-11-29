@@ -105,11 +105,13 @@ itself is not the bottleneck. The concrete next research questions are:
   test post-Birkhoff non-bipartite matching (`M_k` has a fractional degree LP
   requiring odd-set / blossom cuts, so candidates relying solely on total
   unimodularity fail `M_k`).
-- **Automating `IdealProofTrace` from implicit circuits:** Determine which
-  polynomial-size Tseitin / bit-sliced transfer representations admit
-  polynomial-time certified refutation compilation without hitting the
-  Extended Frege automatability barrier (Krajíček–Pudlák 1998). A total
-  unrestricted deterministic polynomial-time compiler is equivalent to `P = NP`.
+- **Automating `IdealProofTrace` from implicit circuits and Tseitin extensions:**
+  Determine which polynomial-size Tseitin / bit-sliced transfer representations
+  admit polynomial-time certified refutation compilation or structurally
+  decidable projections (left open by Stage 5 Theorem 5.1; general projection is
+  NP-hard) without hitting the Extended Frege automatability barrier
+  (Krajíček–Pudlák 1998). A total unrestricted deterministic polynomial-time
+  compiler is equivalent to `P = NP`.
 - **Secondary structural questions (non-algorithmic):**
   - The balanced-cut rank of `T_{J_k}` is sharpened to `2^{Theta(k)}`
     (`rank <= C(2k,k) <= 4^k`; row-major `C(k,k/2)` for even `k`, diagonal

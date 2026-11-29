@@ -47,9 +47,12 @@ worst-case bit bound.
   bounded Stage-4 fallback. Clears `J_k` (canonical, weighted, and infeasible
   Hall relatives across arbitrary bases `B > k`), `F_k`, and `H_r` in
   polynomial time; strictly one-sided exact, returning `unknown` outside
-  declared budgets. Stalls on the non-bipartite Tutte-barrier family `T_r`
-  (in `P`) and on carry-entangled / non-affine hard BIPs. See
-  [`stage5-non-order-certified-reductions.md`](algebraic/investigations/stage5-non-order-certified-reductions.md).
+  declared budgets. Stalls on the non-bipartite matching / Edmonds blossom
+  boundary inside `P` (`T_r` and weighted/odd-set-constrained `M_k`; see
+  [`mk_filter.py`](algebraic/experiments/mk_filter.py)) and on carry-entangled
+  / non-affine hard BIPs. See
+  [`stage5-non-order-certified-reductions.md`](algebraic/investigations/stage5-non-order-certified-reductions.md)
+  and [`stage6-blossom-gate.md`](algebraic/investigations/stage6-blossom-gate.md).
 - `cg_closure_solver`, `gomory_cut_solver`, `triangle_lp_certifier`, and
   `triangle_transversal_solver` are bounded or restricted methods whose
   hypotheses and failure modes are recorded in the combinatorial and
@@ -63,8 +66,10 @@ Do not register a Subset Sum candidate whose only instance-derived input is
 a fixed finite set of modular residues or exact symmetric moments through
 degree `k <= floor(log2 n)`: the audited collision witnesses in
 `algebraic/investigations/moment-and-residue-barriers.md` refute these views
-for every item count `n`. This exclusion does not cover input-adaptive
-moduli, target-aware raw-value queries, or other encodings.
+for every item count `n`. This exclusion also covers residue-adaptive moduli
+(`algebraic/investigations/adaptive-moduli-barrier.md`), whereas raw-value-dependent
+moduli, target-aware raw-value queries, and non-residue encodings lie outside
+those restricted views.
 
 That exclusion has a narrower reach than it first appears, and the boundary is
 worth recording precisely. `residue_no_certifier` and `joint_residue_certifier`

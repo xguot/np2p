@@ -42,6 +42,13 @@ the independent later combinatorial audit are in
 C8h is unconditionally open; the source reduction shows it is incompatible
 with UGC under the usual P != NP assumption. See
 [geometric note 13](geometric/notes/13-c8g_i-and-private-witness-tractability.md).
+**Proved C8f equivalence sharpening:** for triangle-incidence matrices, total
+unimodularity implies odd-hole-freeness because odd cycles have determinant 2,
+so C8f ("no special odd cycle iff TU", with "special odd cycle" pinned to the
+odd-hole condition where witness vertices need not be distinct) is an
+equivalence whose open direction is the converse, verified exhaustively through
+`n = 6` in
+[the C8f note](combinatorial/investigations/c8f-special-odd-cycles-and-tu.md).
 
 **Proved restricted algorithms.** On the private-witness family, weighted
 TVD has an exact objective-preserving reduction to weighted stable set;
@@ -250,20 +257,23 @@ vertices, infeasible, LP-feasible even unpacked, admitting an explicit integer
 `Z`-solution so Mod-`q`/SNF blind). See
 [Stage 5 non-order certified reductions](algebraic/investigations/stage5-non-order-certified-reductions.md).
 
-**Proved post-`J_k` gate.** The non-bipartite family `M_k` is perfect matching
-on `K_{2k}` under the carry-free encoding `sum_e (B^a + B^b) x_e = sum_v B^v`
-with `B > 2k-1`. It has `n = k(2k-1)` variables, input length
-`Theta(k^3 log k)`, is decidable in polynomial time by the blossom algorithm,
-and has an explicit pairing witness. Its cut rank equals the number of vertex
-subsets covered by a prefix matching whose complement is covered by a suffix
-matching; at the cut after the `k(k-1)` inside-half edges of the
-`splitclique` order the rank is at least `2^{floor(k/2)}` for every `k`, and
-every order satisfies `rank <= 2^{2k-1}`. The degree-constraint LP is
-fractional: the half-integral point on the two triangles satisfies every
-degree constraint, violates the odd-set inequality for `{0,1,2}`, has no
-perfect matching in its support, and has an integrality gap of exactly one.
-So a candidate that clears `J_k` through the Birkhoff polytope fails `M_k`.
-See [the Stage 6 note](algebraic/investigations/stage6-blossom-gate.md) and
+**Proved post-`J_k` non-bipartite matching gate (`M_k` and `T_r`).** Two
+independent constructions converge on the non-bipartite matching / Edmonds
+blossom boundary inside `P`. Besides the infeasible Tutte-defect-2 family `T_r`
+above, the feasible family `M_k` is perfect matching on `K_{2k}` under the
+carry-free encoding `sum_e (B^a + B^b) x_e = sum_v B^v` with `B > 2k-1`. It has
+`n = k(2k-1)` variables, input length `Theta(k^3 log k)`, is decidable in
+polynomial time by the blossom algorithm, and has an explicit pairing witness.
+Its cut rank equals the number of vertex subsets covered by a prefix matching
+whose complement is covered by a suffix matching; at the cut after the `k(k-1)`
+inside-half edges of the `splitclique` order the rank is at least
+`2^{floor(k/2)}` for every `k`, and every order satisfies `rank <= 2^{2k-1}`.
+The degree-constraint LP is fractional: the half-integral point on two disjoint
+triangles satisfies every degree constraint, violates the odd-set inequality for
+`{0,1,2}`, has no perfect matching in its support, and has an integrality gap
+of exactly one. Thus a candidate that clears `J_k` through the Birkhoff
+polytope fails `M_k` and `T_r`. See
+[the Stage 6 note](algebraic/investigations/stage6-blossom-gate.md) and
 [`mk_filter.py`](algebraic/experiments/mk_filter.py).
 
 **Measured, adaptive branching.** On `J_k` and its infeasible relative, two
