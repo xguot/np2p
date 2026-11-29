@@ -23,8 +23,8 @@ as permanent tests.
 ## Theorem 5 (exact rational simplex)
 
 Statement
-    The two-phase simplex with Bland's rule, run in exact Fraction
-    arithmetic, solves min c^T x subject to A x <= b, x >= 0 exactly:
+    The uncapped two-phase simplex with Bland's rule, run in exact
+    Fraction arithmetic, solves min c^T x subject to A x <= b, x >= 0:
     it reports infeasible, optimal with an exact vertex and objective,
     or unbounded, and never misreports any of the three.
 Proof sketch
@@ -41,63 +41,82 @@ Proof sketch
     randomized dictionary-equivalence checker and against an
     independent vertex-enumeration oracle.
 Complexity
-    Every tableau entry is a ratio of basis subdeterminants by
-    Cramer's rule, so its bit length is O(n log Delta + log b) where
-    Delta is the largest n x n subdeterminant of (A, b): coefficient
-    magnitudes are preserved exactly, in contrast to floating point
-    solvers. Each pivot costs O(m n) Fraction operations, and Bland's
-    rule bounds the pivot count by the number of bases C(n + 2m, m):
-    the worst-case bit complexity is C(n + 2m, m) poly(n, m, log
-    Delta, log b). Exponential in n in the worst case, which is the
-    honest limit of exact pivot methods; the n <= 20 framework range
-    is practical.
+    Let Delta_0 be the largest absolute square subdeterminant of [A b],
+    or 1 if all such minors vanish. Primal tableau coefficients and
+    right-hand sides are ratios of these minors after expanding along
+    slack columns. Reduced costs and objective values add a factor
+    polynomial in ||c||_infinity and the dimensions. Thus the exact
+    numbers have bit length O(log Delta_0 + log(1+||c||_infinity) +
+    log(m+n+1)). Each pivot uses polynomially many Fraction operations,
+    and Bland's rule bounds the pivot count by the number of bases
+    C(n + 2m, m). The worst-case bit complexity is therefore
+    C(n + 2m, m) poly(n, m, log Delta_0, log(1+||c||_infinity)); it is
+    exponential when both dimensions vary, though polynomial for a
+    fixed number of rows. Exact arithmetic preserves input magnitudes
+    without floating-point rounding.
 Implementation note
     Three bugs were found and fixed during construction, all caught
     by the oracle tests before any evaluation: a reduced-cost sign
     error, surplus variables mislabeled as slacks for negated rows,
     and artificial variables re-entering the basis in phase two. The
     dictionary-equivalence checker and the vertex-enumeration oracle
-    are retained as regression tests.
+    are retained as regression tests. The current implementation caps
+    each phase at 20,000 pivots and raises an explicit error if the cap
+    is exceeded; that capped wrapper is exact when it returns, but is
+    not a complete LP algorithm on all inputs.
 
-## Theorem 5b (tableau Gomory cuts are integral CG cuts)
+## Theorem 5b (tableau Gomory cuts become integral CG cuts in x-space)
 
-Let the current system be integral, Ax <= b with x >= 0 integral, and
-introduce integer slacks s = b - Ax. Write the tableau multipliers against
-the current rows as u in Q^m, absorbing row-normalization signs, and set
-v_i = frac(u_i), so v lies in [0,1)^m. The tableau fractional cut, after
-substituting the slacks, is exactly
-
-    floor(v^T A) x <= floor(v^T b),
-
-with coordinatewise floors. It is an integer Gomory-Chvatal cut of the
-current integer system, valid for all feasible integer x and violated by
-the current fractional basic solution.
-
-Proof. In tableau variables the fractional cut is
-
+Statement
+    For an integral system A x <= b with x >= 0 integral, introduce
+    integer slacks s=b-Ax. Write the tableau row's multipliers against
+    the original constraints, absorbing any row-normalization signs,
+    as u in Q^m. Its slack coefficients are u_i, structural
+    coefficients are u^T A_j, and right-hand side is u^T b. Let
+    v_i=frac(u_i), so v_i in [0,1). The pure Gomory fractional cut,
+    after substituting s=b-Ax, is exactly
+    floor(v^T A) x <= floor(v^T b), with floors taken coordinatewise
+    on v^T A. It has integer coefficients and right-hand side, is valid
+    for all feasible integer x, and is violated by the current basic
+    solution. Thus the cuts appended by the candidate preserve
+    integrality of the row system and of its integer-point slacks.
+Proof
+    In tableau variables, the fractional cut uses fractional parts of
+    the nonbasic coefficients and right-hand side; Cramer's rule bounds
+    their denominators by the current basis determinant. Write u=v+k
+    with k integral and v in [0,1)^m. Including basic variables with
+    zero fractional coefficient, the tableau cut is
     sum_j frac(u^T A_j) x_j + sum_i frac(u_i) s_i >= frac(u^T b).
-
-Write u = v + k with k integral. Since A and b are integral,
-frac(u^T A_j) = frac(v^T A_j) and frac(u^T b) = frac(v^T b).
-Substitute each slack s_i = b_i - A_i x. The coefficient of x_j becomes
-v^T A_j - frac(v^T A_j) = floor(v^T A_j), and the right-hand side becomes
-v^T b - frac(v^T b) = floor(v^T b). For nonnegative integral x,
-floor(v^T A_j) x_j <= (v^T A_j) x_j termwise. Thus the integral left-hand
-side is at most v^T A x <= v^T b, and so is at most floor(v^T b). This
-proves validity. At the current vertex the nonbasic variables vanish and
-the selected basic right-hand side is fractional, so the tableau cut
-separates that vertex. Every added row is integral, so the argument
-continues after each cut.
-
-Bit growth. If the current system has m rows and maximum entry magnitude
-C >= 1, Hadamard's bound places the bit length of basis determinants,
-tableau fractions, and exact floors at O(m(log C + log m)). Each
-coefficient and right-hand side in the next rounded row has magnitude at
-most m C + 1. With one new row per cut, after T cuts the maximum row entry
-has bit length O(B0 + T log(m+T+1)), where B0 is the initial row bit
-length. This is polynomial when T is polynomial, but does not bound T.
-The fuller proof-system and scope analysis is in
-[geometric note 17](../../geometric/notes/17-pudlak-proof-length-and-escape-routes.md).
+    Because A and b are integral,
+    frac(u^T A_j)=frac(v^T A_j) and frac(u^T b)=frac(v^T b). Substituting
+    every slack b_i-A_i x into the tableau cut gives coefficient
+    v^T A_j-frac(v^T A_j)=floor(v^T A_j) and right-hand side
+    v^T b-frac(v^T b)=floor(v^T b). This is valid: for nonnegative
+    integral x, floor(v^T A_j)x_j <= (v^T A_j)x_j termwise, so its
+    integral left-hand side is at most floor(v^T b). At the current
+    vertex all nonbasic variables vanish, so the fractional cut is
+    violated.
+Bit complexity
+    If the current integer system has m rows and maximum entry magnitude
+    C >= 1, every standard-form basis determinant has bit length
+    O(m(log C + log m)) by Hadamard, so tableau fractions and their exact
+    floors have polynomial bit cost. Every new coefficient and right-hand
+    side has magnitude at most m C + 1. After T cuts, with one row added
+    per cut, the maximum entry is at most C_0 times the product of the
+    successive factors m+t+1, 0 <= t < T. Its bit length is therefore
+    O(B_0 + T log(m+T+1)), where B_0 is the input coefficient bit
+    length. In particular, polynomially many such cuts cause only
+    polynomial bit growth. The row magnitudes need not remain bounded by
+    the original Delta; the relevant bound depends on the cut count.
+Iteration count
+    Pudlák's lower bound (audited in
+    17-pudlak-proof-length-and-escape-routes.md) applies to every
+    sequential CG/Gomory--Chvátal proof on the clique--coloring
+    infeasibility family, hence to this
+    tableau-row rule when it refutes that family by cuts. It gives no
+    lower bound for every BIP input or for algorithms using other
+    inference systems. The implemented candidate stops at its fixed
+    budget and returns unknown beyond it.
 
 ## Theorem 6 (CG rank of the fractional stable set polytope of K_n)
 
@@ -147,38 +166,41 @@ Status
     self-contained. The rank formula is recorded in the stable_set
     generator family metadata and tested.
 
-## Theorem 7 (CG rank versus algorithmic closure)
+## Theorem 7 (CG rank versus algorithmic closure, corrected)
 
-Every rational polytope P contained in [0,1]^n has polynomial
-Chvatal-Gomory rank. Eisenbrand and Schulz prove an O(n^2 log n) upper
-bound; Del Pia gives a sharper quadratic upper bound, and Rothvoss and
-Sanita prove a matching Omega(n^2) lower bound for the maximum rank in the
-cube. The earlier claim in this note that 0/1 polytopes can have
-exponential CG rank is withdrawn. See
-[geometric note 16](../../geometric/notes/16-log-delta-and-the-unrestricted-objective.md)
-for the full correction and references.
+For every polytope $P\subseteq[0,1]^n$, the full Chvatal-Gomory closure
+reaches the integer hull in polynomially many rounds. Eisenbrand and
+Schulz proved an $O(n^2\log n)$ rank bound. Del Pia's 2026 result gives
+the explicit upper bound $12.22n^2+n\log_2 n+2n+4$; together with the
+$\Omega(n^2)$ lower bound of Rothvoss and Sanita, the maximum rank in
+the cube is $\Theta(n^2)$. Thus the earlier statement that the cited
+papers imply exponential CG rank was false and is withdrawn.
 
-Polynomial rank is not a polynomial-time procedure for applying the full
-closure: one round may contain exponentially many inequalities.
-Optimizing over the first CG closure is NP-hard even for a polytope in the
-unit cube. Thus polynomial closure depth gives no generic polynomial
-algorithm for unrestricted BIP.
+Polynomial rank does not give a polynomial-time algorithm for applying
+the full closure. Cornuejols, Lee, and Li prove that optimization over
+the first CG closure is NP-hard even when the input polytope lies in
+$[0,1]^n$ or is a rational simplex. The number of rounds and the cost
+of separating or optimizing over each round are different complexity
+measures. The bounded-multiplier candidate of round 2 uses only a
+restricted subset of cuts and its budget failures do not refute the
+full-rank theorem.
 
-The pure sequential CG proof system has a different limitation. Pudlak's
-clique-coloring family requires superpolynomial proof length even when
-coefficients are unrestricted. This applies to Gomory procedures whose
-infeasibility reasoning is a sequential CG trace, but does not lower-bound
-algorithms using another proof system or no explicit CG proof. See
-[geometric note 17](../../geometric/notes/17-pudlak-proof-length-and-escape-routes.md).
+References: Del Pia, [A quadratic upper bound on the Chvatal rank of
+polytopes in the 0/1-cube](https://arxiv.org/abs/2609.32210); Rothvoss
+and Sanita, [0/1 Polytopes with Quadratic Chvatal Rank](https://arxiv.org/abs/1204.4753);
+Cornuejols, Lee, and Li, [On the Rational Polytopes with Chvatal Rank 1](https://www.andrew.cmu.edu/user/gc0v/webpub/OnChvatalRank1Polyhedra_112916.pdf).
 
-Natural-space scope. The round-2 candidates add cuts in the original
-n-variable space and do not assume a compact extended formulation of the
-0/1 hull. Extension-complexity lower bounds are not by themselves lower
-bounds on the number of CG rounds or on unrestricted algorithms; the direct
-rank and proof-length statements above have the narrower scopes stated.
-
-Pigeonhole observation. The LP relaxation of the pigeonhole BIP is already
-infeasible: summing the pigeon equalities gives total occupancy k+1, while
-the hole constraints allow at most k. Its CG rank is therefore zero. The
-difficulty of this family for some cutting-plane systems is a
-derivation-length phenomenon, not a CG-rank lower bound.
+Respect for extension complexity
+    The round 2 candidates add cuts in the natural n-variable space
+    only and do not rely on polynomial-size extended formulations of
+    the 0/1 hull. Extension-complexity lower bounds therefore remain
+    relevant to extended-formulation approaches, but they do not give
+    the withdrawn CG-rank barrier. The actual generic closure obstacle
+    recorded here is NP-hard separation/optimization.
+Pigeonhole observation
+    The LP relaxation of the pigeonhole BIP is infeasible: summing
+    the pigeon equalities gives total occupancy k + 1, summing the
+    hole rows gives at most k. The pigeonhole family therefore has CG
+    rank 0 because the LP relaxation is infeasible. Its difficulty for
+    other cutting-plane proof systems is a derivation-length phenomenon,
+    not a polyhedral rank phenomenon.

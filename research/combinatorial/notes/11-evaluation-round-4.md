@@ -7,6 +7,10 @@ are the triangle_lp_certifier and the triangle_transversal_solver on
 the new triangles family (triangle vertex deletion instances in the
 A x <= b convention, rows -A_T(G), right-hand side -1).
 
+Historical note: the census and C8d conclusions recorded below were
+the round 4 state. Round 5 refutes C8d; see the status update at the
+end and 12-c8d-refutation.md for the counterexample and audit.
+
 ## Candidate results
 
 random triangles n = 8, seed 0, 6 trials
@@ -153,3 +157,15 @@ Literature audit
     conjecture in journals or preprints outside the two papers. The
     balanced-hypergraph and Fulkerson-Hoffman-Oppenheim material is
     classical and is cited as such in the theorems document.
+
+## Status update (round 5)
+
+The finite census results above remain historical and are consistent
+with the counterexample in 12-c8d-refutation.md, whose host graph has
+31 vertices. C8d and the broader determinant-only transversal bound
+are refuted. The raw `data/census/n7.json` and SQLite records are not
+present in this checkout because `data/` is ignored. The cycle code
+stores one representative cycle per special-vertex set, sufficient
+for the transversal statistic but not a complete inventory of cycle
+supports for packing statistics. The mathematical C8b theorem remains
+valid independently of those computed packing values.

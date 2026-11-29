@@ -2,9 +2,9 @@
 
 Round 4 attacks the fixed-Delta tractability conjecture for integer
 programs with bounded subdeterminants. The two supplied papers
-(Naegele, Noebel, Santiago, Zenklusen 2023, arXiv:2302.07029; Fiorini,
-Gollin, Huynh, Keil, Kwon, Oum, Sharma, Weltge 2026,
-arXiv:2611.13065) define the frontier:
+([Naegele, Nöbel, Santiago, and Zenklusen 2023, arXiv:2302.07029](../../geometric/references/advances-strictly-delta-modular-ips-arxiv-2302.07029.pdf);
+[Fiorini et al. 2026, arXiv:2611.13065](../../geometric/references/combinatorial-optimization-bounded-subdeterminants-arxiv-2611.13065v1.pdf))
+define the frontier:
 
 Shevchenko conjecture (the round target)
     Integer programs with a totally Delta-modular constraint matrix
@@ -71,22 +71,21 @@ C8b (obstruction packing bound, corrected)
     do not multiply determinants (C_6^2 has maxdet 2 although two
     of its special cycles have disjoint special vertex sets).
 
-C8c (classical chain, restated for the round)
+C8c (classical implication, restated for the round)
     Balanced triangle hypergraphs (no special odd cycle, Berge) have
     integral covering polyhedra (Fulkerson, Hoffman, Oppenheim 1974),
-    so the LP relaxation proves the TVD optimum there. The
-    obstruction equivalence: special odd cycle <=> odd-cycle
-    submatrix <=> determinant-2 minor is verified exhaustively on
-    the round census.
+    so the LP relaxation proves the TVD optimum there. The classical
+    characterization requires integrality for every submatrix; the
+    round's attempted converse for the full covering polyhedron is
+    audited in 12-c8d-refutation.md.
 
-C8d (transversal conjecture, the new attack)
-    If A_T(G) is totally Delta-modular then there is a vertex set X
-    of size at most f(Delta) that hits every special odd cycle of
-    T(G), and such an X can be found in polynomial time for fixed
-    Delta. Conjectured bound: f(Delta) = Delta. Given such an X, the
-    branching certifier (below) solves TVD exactly: guess S cap X,
-    and for every guess the residual hypergraph is balanced, so its
-    covering LP is integral and certifies the residual optimum.
+C8d (transversal conjecture, refuted after round 4)
+    The proposed bound f(Delta) = Delta is false. In fact, no
+    determinant-only bound f(Delta) exists for special odd-cycle
+    transversals of triangle incidence matrices. The conditional
+    branching statement remains valid when a transversal X is given;
+    the counterexample and LP proof audit are in
+    12-c8d-refutation.md.
 
 C8e (determinant structure)
     The maximum subdeterminant of A_T(G) is governed by packings of
@@ -106,16 +105,25 @@ triangle_transversal_solver
     solve the residual covering LP exactly for every guess Y. If the
     minimizing guess has an integral LP optimum, the combined
     solution is optimal; otherwise decline with unknown. Sound by
-    construction; complete on totally Delta-modular instances
-    whenever C8d holds with f(Delta) within the budget.
+    construction; complete whenever a special-cycle transversal is
+    within the budget. The determinant-only completeness claim is
+    refuted by round 5.
+
+## Status update (round 5)
+
+The C8d structural bound and the broader existence of any function
+f(Delta) are refuted by the construction in 12-c8d-refutation.md.
+The round 4 census remains finite-range evidence only; the raw census
+JSON and SQLite store are ignored runtime artifacts and are absent from
+this checkout.
 
 ## Verification plan
 
-Census of all graphs on at most 6 vertices, and of all graphs on 7
+The historical round 4 census of all graphs on at most 6 vertices, and of all graphs on 7
 vertices through the bitmask pipeline, computing for every graph the
 maximum subdeterminant, the special odd cycles, their packing and
 transversal numbers, and the clique number. The census tests C8a,
-C8b, C8c, and searches for counterexamples to C8d and C8e. The
+C8b, and searches for counterexamples to C8d and C8e. The
 independent evaluator runs both candidates on the new triangles
 family against the exact brute force reference. No evaluator,
 verifier, or reference code is modified.

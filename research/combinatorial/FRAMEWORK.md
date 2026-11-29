@@ -8,8 +8,10 @@ tests and the candidate-independent reference path are documented in the
 ## Components
 
 - The immutable IP and LP models in code/iplp/model.py store integer or
-  rational coefficients. Rational inputs are normalized by exact common-
-  denominator scaling.
+  rational coefficients and are JSON serializable. Rational inputs are
+  normalized by exact common-denominator scaling. `CandidateResult` carries
+  the candidate status, solution, and objective; `Formulation` records the
+  size of a candidate's LP or extended formulation.
 - Solver backends in code/iplp/solvers.py share one interface. The
   brute-force reference enumerates all binary points and is exact for at
   most 20 variables. The optional SciPy/HiGHS backend uses floating point
@@ -18,17 +20,26 @@ tests and the candidate-independent reference path are documented in the
   planted, knapsack, 3-SAT, pigeonhole, matching, odd-cycle, vertex-cover,
   and gap families. Generator metadata may record known witnesses or
   optima, but the evaluator never reads that metadata.
-- Candidate implementations use the registry and interface in
-  code/iplp/candidates.py. Deliberately weak candidates remain useful
-  controls for checking that the evaluator rejects false claims.
+- Candidate implementations use the `CandidateAlgorithm` interface and
+  registry in code/iplp/candidates.py. The registered examples include
+  `brute_force`, `zero_point`, and `lp_relax_round`; deliberately weak
+  candidates remain useful controls for checking that the evaluator rejects
+  false claims.
 - Exact feasibility and objective checks are in code/iplp/verifier.py.
   The candidate-independent evaluator in code/iplp/evaluator.py accepts
   candidate objects through the interface, imports no candidate
-  implementations, and trusts no candidate name.
+  implementations, and trusts no candidate name. A regression test gives a
+  candidate the name `brute_force` and verifies that the name itself grants
+  no trusted status.
 - Mismatches are preserved in code/iplp/counterexamples.py and the SQLite
   record store in code/iplp/records.py. Instance sizes, formulation sizes,
   and scaling summaries are recorded by code/iplp/tracking.py. Runtime
   artifacts belong under code/data/.
+
+The deterministic generator families include random, planted, knapsack,
+3-SAT, pigeonhole, matching, odd-cycle, vertex-cover, and gap instances.
+Generation metadata can record planted witnesses, independently known
+optima, and LP-gap witnesses; the evaluator does not consult that metadata.
 
 ## Verification invariants
 
@@ -37,6 +48,10 @@ decide a verdict. Above 20 variables, the reference does not guess: absent
 an exact reference backend, the result remains unverified. Every generator
 is seeded for reproducibility. Failed candidate results retain their
 instance, candidate and reference outcomes, and provenance.
+
+Every non-correct verdict with an exact reference is archived with the
+instance, both outcomes, and timestamps. The reference solver's finite range
+is a testing limitation, not evidence about instances it cannot verify.
 
 The regression suite includes a candidate named brute_force that is still
 evaluated by its behavior; naming cannot grant trusted status.
@@ -60,7 +75,9 @@ research check and does not feed claims to this evaluator.
   its formulation-size reporting method. Do not change evaluator
   independence or verdict criteria.
 - Record conjectures and failed approaches with the RecordStore API.
-  Preserve negative results rather than deleting unsuccessful experiments.
+  `RecordStore.add_conjecture` and `RecordStore.add_approach` create the
+  records; update conjecture status as evidence accumulates. Preserve negative
+  results rather than deleting unsuccessful experiments.
 
 The framework is a testing and falsification tool, not a proof system. Its
 finite reference range, candidate results, and experiment records establish

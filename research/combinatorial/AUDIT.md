@@ -1,4 +1,88 @@
-# Claim audit
+# Claim and migration audit
+
+## Independent post-migration audit (2026-11-28)
+
+This pass compared the source `main` snapshot, the linked
+`research/codex-c8d` branch, their untracked/ignored material, and the
+destination independently. The detailed file mapping and adaptations are in
+[MIGRATION.md](MIGRATION.md); verification receipts and hashes are in
+[VERIFICATION.md](VERIFICATION.md).
+
+### Preservation and trust boundary
+
+- The source-main research notes, implementation, tests, and persistent data
+  are represented in the destination. Latest branch revisions of overlapping
+  notes were imported, branch-only notes 12–17 and `c8d_refutation.py` were
+  added, and source-main notes/code/tests deleted on the branch were retained.
+- File-level comparison accounted for all 60 source-main tracked files: 58
+  substantive mapped files (47 byte-identical, 11 intentionally adapted or
+  updated), plus the source README adapted as the destination index and
+  generated-file ignore rules. All 16 test modules are byte-identical; all
+  60 persistent data files match by hash; all three source PDFs match the
+  shared reference copies.
+- The source-main untracked set is empty. The branch worktree's sole untracked
+  PDF is a byte-identical copy of the main-tracked Kober paper and matches the
+  copy already stored in the shared references area. Ignored `.codewhale`
+  state and Python caches contain no research; ignored persistent data
+  matches by hash.
+- The history bundle includes source-main commit
+  `552763bbc08e5fcfd510750a40fe8706ff2124ff`, branch tip
+  `074fae03c83909547f277efef385459be8076765`, and the phase-2 base tag. Bundle
+  verification succeeded.
+- `evaluator.py`, `verifier.py`, and `solvers.py` match source-main byte for
+  byte. The branch modifies only comments/docstrings in `candidates.py`; the
+  source-main test suite, including tests deleted by the branch, remains
+  intact. No code or test imports or resolves a path in the source repository.
+- `/Users/xguo/Projects/intprog` is **not safe to remove** while
+  `/Users/xguo/Projects/intprog-codex` remains a linked Git worktree. Its
+  `.git` file points into `/Users/xguo/Projects/intprog/.git/worktrees/`, and
+  `git rev-parse --git-common-dir` resolves to the source repository's common
+  Git directory. Removing the source would break that worktree even though
+  the history is bundled. Neither source path was changed during this audit.
+
+### Mathematical status audit
+
+- **Proved with cited structural theorem:** the private-witness construction
+  gives triangle matrix `[B_H | I]`, preserves the largest subdeterminant,
+  and identifies special-cycle transversals with odd-cycle transversals.
+  The finite K5-subdivision witness has `(Delta,tau)=(2,3)`; the unbounded
+  Escher-wall family refutes every determinant-only transversal bound.
+- **Refuted:** C8d, C8g, and C8i. The C8g fractional construction uses
+  Reed's half-integral odd-cycle packing and LP duality. The mapped fractional
+  weights on an original cycle are at least the weights on its expanded
+  cycle, not necessarily equal; note 13 has been corrected accordingly.
+- **Conditional only:** C8h is ruled out only under the stated UGC-based
+  OCT inapproximability assumption together with `P != NP`. It is not an
+  unconditional refutation.
+- **Proved for restricted classes, not general triangle deletion:** the
+  private-witness reduction is polynomial for fixed determinant bound; Kober's
+  theorem extends it to a fixed number of core triangle rows; private triples
+  plus pair rows and supplied bounded-interface decompositions have the
+  separately stated tractability results. Each theorem uses its structural
+  hypotheses and does not derive them for every bounded-Delta instance.
+- **Corrected:** the full Chvatal–Gomory rank of 0/1 polytopes is polynomial
+  (with the cited quadratic upper bound), but optimizing over a closure may
+  be hard. The earlier exponential-rank claim is withdrawn. Pudlak's lower
+  bound concerns sequential cutting-plane proof length on a specified family;
+  it is not a lower bound for unrestricted BIP algorithms.
+- **Open:** C8 for general triangle-incidence matrices, structural questions
+  `(S')` and `(R)`, and the unrestricted exact polynomial-time BIP target C0.
+  The log-Delta equivalence sharpens C0 to the same `P = NP` question; it
+  does not solve it.
+
+The Kober reduction audit checked the block sizes, exceptional-row/column
+parameters, determinant expansion bound `4^q D`, and the equality-to-two-
+inequalities conversion. The finite C8d script's certificate was run; the
+upper determinant claim depends on the cited unsigned-incidence theorem and
+the verified odd-cycle packing value, rather than exhaustive enumeration of
+all full-matrix minors.
+
+## Earlier source-side claim audit
+
+The section below is retained as a historical source-main audit. Its status
+labels describe the earlier source snapshot and are superseded where they
+conflict with the independent post-migration audit above and the later notes
+12-c8d through 17-pudlak.
 
 This audit classifies every substantive claim in the migrated
 combinatorial record. It was performed before migration; the source

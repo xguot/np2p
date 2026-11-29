@@ -300,7 +300,7 @@ def modular_twin_bip(M=12, trials=1):
 def stable_set_cg_rank(n):
     """Return the CG rank of the fractional stable set polytope of K_n.
 
-    Theorem 6 of docs/research/04-theorems-round-2.md proves the rank
+    Theorem 6 of notes/04-theorems-round-2.md proves the rank
     is ceil(log2(n - 1)) for n >= 3 and 0 for n <= 2.
     """
     if n <= 2:

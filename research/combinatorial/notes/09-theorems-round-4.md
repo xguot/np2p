@@ -105,12 +105,11 @@ Remark (the face argument stops at K_4)
 
 ## Theorem 9.4 (triangle ring determinants, C_k^2)
 
-Let M_k be the k x k matrix with M_k[i][j] = 1 exactly when
-j - i in {0, 1, 2} modulo k (the incidence matrix of the consecutive
-triangles {i, i + 1, i + 2} of the square C_k^2 of a cycle). Then
-det M_k = 3 when 3 does not divide k and det M_k = 0 when 3 divides
-k. For odd k >= 7 the full triangle matrix of C_k^2 equals M_k up to
-row permutation, so Delta(C_k^2) = 3 for odd k >= 7 with 3 not
+Let k >= 3 and let M_k be the k x k matrix with M_k[i][j] = 1 exactly
+when j - i in {0, 1, 2} modulo k (the incidence matrix of the cyclic
+three-windows). Then det M_k = 3 when 3 does not divide k and det M_k = 0
+when 3 divides k. For odd k >= 7 the full triangle matrix of C_k^2 equals
+M_k up to row permutation, so Delta(C_k^2) = 3 for odd k >= 7 with 3 not
 dividing k.
 
 Proof
@@ -126,6 +125,22 @@ Proof
 
     and det M_k = 3.
 
+    For k = 3, M_k is the all-ones matrix, so its proper minors have
+    absolute value at most one and its determinant is zero. Now let k >= 4
+    and take an r x r submatrix with r < k. Regard the k column positions
+    as cyclically ordered cuts. For each selected row, mark the two gaps
+    between its three consecutive columns; these are its crossed cuts.
+    Since 2r < 2k, some cut is crossed by at most one selected row.
+    Linearize the columns at that cut. All but at most one selected row
+    then have consecutive ones;
+    after restricting to the selected columns, these rows still form a
+    consecutive-ones matrix and hence are totally unimodular. Expanding
+    the minor along the possible exceptional row gives at most three
+    terms, each a determinant in {0, +1, -1}. Therefore every proper
+    minor has absolute value at most 3. The only k x k minor is M_k itself,
+    whose determinant is 0 or 3 by the calculation above. Thus
+    Delta(M_k) <= 3 for k >= 3, and Delta(M_k) = 3 when 3 does not divide k.
+
 Remark
     The census shows Delta(C_6^2) = 2 (its full matrix has eight
     rows, including the two extra triangles {0,2,4} and {1,3,5}),
@@ -134,29 +149,27 @@ Remark
 
 ## Theorem 9.5 (balanced covering polyhedra, classical)
 
-For a triangle hypergraph T(G), the covering polyhedron
-{ x in [0,1]^V : A_T(G) x >= 1 } is integral if and only if T(G)
-contains no special odd cycle. The forward direction is the
-Fulkerson-Hoffman-Oppenheim theorem on balanced matrices. For the
-reverse direction, take a special odd cycle T_1..T_k with special
-vertices x_1..x_k and consider the LP objective sum_j x_{x_j} over
-the covering polyhedron. Each cycle row gives x_{x_j} + x_{x_{j+1}}
->= 1, so summing the k cycle rows yields 2 sum_j x_{x_j} >= k: the
-LP optimum is at most k/2, attained by the point that is 1/2 on the
-special vertices and 1 elsewhere (every triangle then has value at
-least 1). Every integral feasible point needs the special vertices
-to hit every one of the k cycle rows, which forces a vertex cover
-of an odd cycle, of size at least (k + 1)/2 > k/2. The LP optimum
-is therefore fractional and unattainable by integral points, so the
-polyhedron is not integral.
+If the triangle hypergraph T(G) is balanced (has no special odd
+cycle), then its covering polyhedron
+{ x in [0,1]^V : A_T(G) x >= 1 } is integral. This is the
+Fulkerson-Hoffman-Oppenheim theorem. The classical characterization
+of balanced 0/1 matrices is that the covering polyhedron of every
+submatrix is integral; it does not characterize balancedness by
+integrality of just the full covering polyhedron.
 
-Status of the converse refinement
-    Theorem 9.1 gives only: no special odd cycle implies no odd-cycle
-    submatrix. Whether this already forces total unimodularity for
-    triangle hypergraphs is recorded as conjecture C8f below and is
-    verified exhaustively by the census for every graph on at most
-    six vertices and for the flagged graphs on seven vertices: every
-    graph without a special odd cycle had Delta(G) = 1.
+The earlier converse proof in this section was invalid. A cycle row
+T_j = {x_j, x_{j+1}, z_j} gives the constraint
+x_{x_j} + x_{x_{j+1}} + x_{z_j} >= 1, not the pair constraint
+x_{x_j} + x_{x_{j+1}} >= 1. The objective that charged only special
+vertices could choose the outside witnesses at zero cost, so the
+claimed LP gap did not follow. The branching reduction uses only the
+classical forward implication. See 12-c8d-refutation.md for the
+correction and literature audit.
+
+Theorem 9.1 still proves that a special odd cycle yields an odd-cycle
+submatrix with determinant 2. The converse from an arbitrary
+determinant-2 minor to such a cycle is not established here. Whether
+balanced triangle hypergraphs are totally unimodular remains C8f.
 
 ## Theorem 9.6 (soundness of the LP certifier)
 
@@ -196,6 +209,13 @@ Completeness under a transversal
     residual LP is integral, so the candidate certifies the optimum
     for this X.
 
+Status after round 5
+    The conditional statement above remains sound, but C8d is refuted.
+    In fact, no function of Delta bounds the required transversal for
+    triangle incidence matrices (12-c8d-refutation.md). This invalidates
+    determinant-only completeness for this branching strategy; it does
+    not refute C8 or unconditional certifier soundness.
+
 Complexity
     For fixed budget |X| <= b the candidate solves at most
     sum_{s <= b} C(n, s) 2^s LPs, each of polynomial size with
@@ -222,7 +242,11 @@ the enumeration, which is why the search itself needs no separate
 algorithm. Resolving C8d affirmatively therefore proves conjecture
 C8 for triangle vertex deletion.
 
-## Census evidence
+Round 5 refutes the hypothesis of this conditional theorem. The
+implication remains valid, but it no longer establishes an algorithm
+for all fixed-Delta instances.
+
+## Census evidence (historical, through n = 7)
 
 Exact computation for every graph on at most six vertices (26,979
 graphs with at least one triangle) and every graph on seven vertices
@@ -237,15 +261,17 @@ exact scan, and the cases with transversal at most 2 follow from
 Theorem 9.1, which gives Delta >= 2 whenever a special cycle
 exists. Every graph without a special odd cycle had Delta = 1
 (1,197,021 balanced graphs on n = 7, all totally unimodular). The
-full census data live in data/census/ and the salient counts in the
-evaluation notes.
+evaluation notes record the salient counts. The raw JSON files are
+ignored runtime artifacts and are absent from this checkout. This
+finite-range result is superseded as a general claim by the C8d
+counterexample in 12-c8d-refutation.md.
 
 ## Conjectures after the census
 
 C8d (transversal bound)
-    transversal(G) <= Delta(G) for every graph G. Verified
-    exhaustively for n <= 6 and on the flagged n = 7 graphs;
-    open in general.
+    Refuted: a graph G has Delta(G) = 2 and transversal(G) = 3.
+    More strongly, Delta(G) = 2 can coexist with arbitrarily large
+    special odd-cycle transversal; see 12-c8d-refutation.md.
 
 C8f (balanced implies TU for triangle hypergraphs)
     If T(G) has no special odd cycle then A_T(G) is totally

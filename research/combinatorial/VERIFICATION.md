@@ -1,61 +1,74 @@
-# Verification
+# Verification receipts
 
-## Test suite
+## Migrated test suite
 
-Run from the repository root:
+From the `np2p` repository root:
 
 ```sh
 PYTHONPATH=research/combinatorial/code \
-    python3 -m unittest discover -s research/combinatorial/tests
+    python3 -m unittest discover -s research/combinatorial/tests -v
 ```
 
-Latest receipt (2026-11-28, after the pre-migration corrections):
+Independent post-migration receipt (2026-11-28):
 
 ```
-Ran 202 tests in 133.947s
+Ran 202 tests in 130.694s
 OK (skipped=4)
 ```
 
-The same suite ran in the source repository before migration with
-the identical result (202 tests, 4 skipped, OK), so the migrated
-code, data, and tests are behaviourally identical to the source.
+The four skips are optional SciPy checks: `test_lp_relax_round_runs`, plus
+`test_lp_matches_vertex_enumeration`, `test_milp_matches_brute_force`, and
+`test_floating_backend_not_exact` in `TestScipy`. SciPy is not installed.
+`code/pyproject.toml` declares it only in the optional `lp` extra; the exact
+Python reference and trusted evaluator do not depend on it. No test failed.
 
-## What the suite pins
-
-- The independent evaluator, verifier, and reference solver
-  self-tests, including counterexample archiving.
-- The ring determinant structure: det, rank, null space, maximal
-  minor factorization, the Delta = 2 / 3 values, and irreducibility
-  for k >= 7.
-- The corrected span window DP: random span instances (arbitrary
-  row subsets of cyclic windows) against brute force; the
-  interleaved-order solution of chorded rings with one and two
-  chords in unit and random weights; the octahedron at span 3.
-- The transversal identity for vertex cover on all 33,861 graphs
-  with at most six vertices, and the ocp = 1 census constant 3.
-- The penalty link TVD = mvc = identity value on small
-  triangle-free graphs.
-- The chord K_4 block lower bound (det 3 per chord, block diagonal
-  9 for two chords).
-- The refutations of C8d, C8g, C8i, the treewidth barrier, and the
-  block multiplicativity correction, all with explicit
-  certificates.
-
-## Provenance bundle
-
-`provenance/intprog-main.bundle` verified with
-`git bundle verify`; it contains the complete source history
-(13 commits) with ref `refs/heads/main` at
-`93f67299dc3b2afb81cf55a6437a4e365b65304f`. To inspect:
+## New research certificate
 
 ```sh
-git clone provenance/intprog-main.bundle /tmp/intprog-archive
+PYTHONPATH=research/combinatorial/code python3 -m iplp.c8d_refutation
 ```
 
-## Untouched arbiter
+Exit status was zero. The output reports a triangle-free graph `H` with 13
+vertices, 18 edges, odd-cycle transversal 3 and odd-cycle packing 1; its
+private-witness construction has 31 vertices, 54 edges, and 18 triangles.
+The displayed odd-cycle minor has determinant 2. The exact upper bound
+`Delta=2` uses the unsigned-incidence determinant theorem, not enumeration of
+all minors of the full triangle matrix.
 
-`code/iplp/evaluator.py`, `code/iplp/verifier.py`, and
-`code/iplp/solvers.py` (the exact reference) are byte-for-byte
-identical to the source copies and were never modified by the
-corrections; the corrections touched analysis tooling and research
-notes only.
+## Trusted evaluator and reference path
+
+The following destination files are byte-for-byte equal to the source-main
+files:
+
+| File | SHA-256 |
+|---|---|
+| `code/iplp/evaluator.py` | `4bf0ae6d1348f9659cad3eedf95568e9855b520a1bca15b2626d6539012bb285` |
+| `code/iplp/verifier.py` | `821f4e91b54f42be02d226fb7e2ce4693d67b1c6d281902a35a8229620ebe46f` |
+| `code/iplp/solvers.py` | `3c95829bcbdf8c5ad7af92885b0f66a6246d5677396adabbfd938fc7dd1f3c39` |
+
+The persistent store matched the source by SHA-256 after the full suite:
+`61d481339738fd49a0b807d5896b5d443d3b13f233aadb17acf839969cc4a51e`.
+
+## Source history
+
+`provenance/intprog-history.bundle` passed `git bundle verify` and contains
+the complete history with `main` at
+`552763bbc08e5fcfd510750a40fe8706ff2124ff`,
+`research/codex-c8d` at
+`074fae03c83909547f277efef385459be8076765`, and tag
+`round4-phase2-base` at
+`9cde98379d363023db243640fde5e6fdd463d8ec`. It also records the two checked
+out HEADs. The earlier bundle contained only main at `93f6729`; the complete
+bundle now supersedes it.
+
+The verified bundle was also cloned as a bare repository in a temporary
+directory. `show-ref` returned the three source refs above, and `cat-file`
+found all three referenced commit objects.
+
+## References and local dependencies
+
+The three tracked source PDFs hash-match their existing copies under
+`research/geometric/references/`; no duplicate copies were added. A Markdown
+link scan found zero broken local links across 30 combinatorial research
+documents. Searches of the migrated code and tests found no absolute source
+paths, `docs/research` paths, or source-worktree imports.

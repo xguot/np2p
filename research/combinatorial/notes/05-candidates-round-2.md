@@ -2,9 +2,9 @@
 
 Round 2 implements the continuous relaxation direction: an exact
 rational LP engine and two cutting plane candidates over it. Both
-candidates are one-sided: they answer only when the LP (with cuts)
-proves the answer, and decline with unknown otherwise. The evaluator
-is unchanged.
+candidates are sound when they answer from an LP certificate and return
+unknown when their cut budgets exhaust. The exact-simplex pivot cap can
+also raise an explicit error. The evaluator is unchanged.
 
 ## ExactSimplexSolver (substrate)
 
@@ -12,7 +12,9 @@ Two-phase simplex with Bland's rule in Fraction arithmetic, solving
 min c^T x subject to A x <= b, x >= 0 exactly. Correctness and
 complexity are Theorem 5 of 04-theorems-round-2.md. It solves LPs
 only and raises on integer programs, so the reference machinery and
-the evaluator are untouched. Validated by a randomized
+the evaluator are untouched. The implementation caps each phase at
+20,000 pivots and raises if the cap is hit; the uncapped Bland method
+is the complete algorithm analyzed in Theorem 5. Validated by a randomized
 dictionary-equivalence checker and an independent vertex-enumeration
 oracle over 40 random LPs.
 
@@ -47,9 +49,11 @@ Failure mode
     round-two cuts of the stable set family need lambda = 1/3 (D = 3)
     while round three needs denominator 70, so the candidate solves
     K_3 and declines K_4, exactly at the boundary the budget allows.
-    Theorem 6 gives the true ranks, and Theorem 7 shows that no
-    polynomial-round budget can be complete in general, so the
-    decline is a documented barrier, not an implementation gap.
+    Theorem 7 is corrected: the full CG closure has polynomial rank for
+    every 0/1 relaxation. This candidate enumerates only a finite subset
+    of cuts, so its decline is a limit of that enumeration, not evidence
+    against polynomial full-closure rank. Optimizing over the first full
+    closure is itself NP-hard in general.
 
 ## GomoryCutSolver
 
@@ -70,18 +74,25 @@ Correctness
     Soundness is identical to the closure candidate: only proven
     infeasibility or integral optimality is ever reported.
 
-Magnitude preservation
-    Cut coefficients are fractional parts of tableau entries, whose
-    denominators divide the current basis determinant: every number
-    in the loop has bit length O(n log Delta + log b). This is the
-    algebraic contrast to the round 1 residue machinery: magnitudes
-    survive the relaxation exactly (Theorems 5 and 5b).
+Exact arithmetic
+    Although the tableau cut is first written with rational fractional
+    parts, substituting the integral row slacks makes the cut added to
+    the original variables an integer CG cut (Theorem 5b). After T cuts,
+    row bit lengths are O(B_0 + T log(m+T+1)), where B_0 is the input
+    coefficient bit length. Thus bit growth alone would not block a
+    polynomial cut count. It does not establish that the algorithm finds
+    an integral optimum in polynomially many iterations or pivots.
 
 Complexity
-    Each iteration costs one exact LP solve plus O(m n) arithmetic
-    for the cut. No polynomial bound on the iteration count is
-    claimed: pure Gomory loops admit exponential lower bounds in the
-    literature, recorded as the honest limitation.
+    Each iteration costs one exact LP solve plus polynomially many
+    arithmetic operations for the cut. The candidate stops after 32
+    cuts. Its exact-simplex implementation can use exponentially many
+    pivots in the worst case, so the candidate is not claimed to be a
+    polynomial-time solver. Pudlák's bound gives an exponential cut
+    requirement for every sequential CG proof of the clique--coloring
+    hard family, independent of tableau-row selection. It is a
+    proof-system lower bound on that family, not a lower bound for every
+    BIP instance or for stronger inference systems.
 
 Failure mode
     Declines with unknown when the 32-cut budget is exhausted

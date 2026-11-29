@@ -24,10 +24,11 @@ Design
 Correctness
     Theorem 9.6: the LP is a relaxation of the IP, so an integral LP
     vertex is feasible and optimal. Soundness needs no assumption
-    about the instance; completeness holds exactly on the instances
-    where the covering polytope is integral, which by the
-    Fulkerson-Hoffman-Oppenheim theorem (Theorem 9.5) is the class
-    of balanced triangle hypergraphs.
+    about the instance. Balanced triangle hypergraphs are a sufficient
+    completeness class by Fulkerson-Hoffman-Oppenheim. The candidate
+    may also answer on a nonbalanced instance when the simplex returns
+    an integral optimal vertex; merely having some integral optimum
+    does not guarantee that it will do so.
 
 Complexity
     One exact LP solve with a polynomial-size system; with a
@@ -60,9 +61,11 @@ Correctness
     the enumeration contains a set X that hits the special vertex
     set of every special odd cycle, all residual LPs are integral
     (FHO) and the candidate certifies. In particular, under
-    conjecture C8d with f(Delta) = Delta the candidate is complete
-    on every totally Delta-modular instance, which makes it the
-    algorithmic reduction of Theorem 9.8.
+    conjecture C8d with f(Delta) = Delta the candidate would be
+    complete on every totally Delta-modular instance. C8d is refuted
+    in 12-c8d-refutation.md, so this determinant-only completeness
+    claim does not hold in general. The conditional result for a
+    supplied transversal remains correct.
 
 Complexity
     At most sum_{s <= b} C(n, s) 2^s exact LP solves plus exact

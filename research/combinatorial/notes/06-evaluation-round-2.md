@@ -9,8 +9,8 @@ archiving. The evaluator never imports candidate code.
 cg_closure_solver
     gap, vertex_cover, odd_cycle: correct (the closure cuts cross the
     integrality gap of each in one round). pigeonhole 2 and 3 holes:
-    correct infeasible (the LP relaxation is already infeasible, the
-    rank-0 observation of Theorem 7). matching k=4: correct (TU, LP
+    correct infeasible (the LP relaxation is already infeasible).
+    matching k=4: correct (TU, LP
     integral). stable_set K_3: correct; K_4: unresolved, declined by
     the D-bounded enumeration exactly at the boundary predicted by
     Theorem 6. knapsack n=8: 2 correct, 1 unresolved; n=10: 3
@@ -24,7 +24,8 @@ gomory_cut_solver
     all correct. stable_set K_4, K_5, K_6, K_8: all correct
     (sequential Gomory cuts close the logarithmic-rank gap of
     Theorem 6 within the 32-cut budget); K_12: unresolved at the
-    budget, consistent with the rank growth. knapsack n=8, n=14: all
+    budget; this observation gives no lower or upper bound on the
+    sequential cut count from the full-closure rank. knapsack n=8, n=14: all
     correct; n=10: 2 correct, 1 unresolved. 3sat 6/12: 4 correct.
     random 7x7: 6 correct out of 6. planted 7x7: 6 correct out of 6.
     Totals: 30 correct, 3 unresolved, zero wrong verdicts, zero
@@ -47,28 +48,35 @@ odd cycle, vertex cover, gap, and the logarithmic-rank stable set
 family through K_8.
 
 The boundaries are equally precise. Theorem 6 gives the exact CG rank
-of the stable set family, and the closure candidate stops exactly
-where its D-bounded subsystem can no longer follow. Theorem 7 records
-why no polynomial-round closure budget can ever be complete: the
-exponential-rank 0/1 polytopes of Chvatal, Cook, Hartmann and of
-Rothvoss, Sanita. The Gomory candidate has no polynomial iteration
-bound either, by the classical exponential lower bounds for pure
-Gomory loops; it runs a budget and stays one-sided. None of this
-contradicts the extension complexity barriers: no candidate builds an
-extended formulation, and the rank barrier is respected by design.
+of the stable set family, and the closure candidate stops where its
+D-bounded multiplier enumeration can no longer follow. Theorem 7
+corrects the earlier rank claim: every 0/1 relaxation has polynomial
+full CG rank, but the cost of finding or optimizing over the cuts is not
+bounded by the rank. Indeed, first-closure optimization is NP-hard in
+general, including for polytopes in the unit cube. The Gomory candidate
+uses a 32-cut budget; this experiment establishes neither a polynomial
+bound nor a lower bound from these sampled instances. Pudlák's theorem
+does prove an exponential cut lower bound for any sequential CG proof
+of the clique--coloring hard family, including this row-selection rule.
+The uncapped exact-simplex method has an exponential worst-case pivot
+bound; the implementation cuts off after a fixed pivot budget. None of these
+observations removes the extension-complexity barriers: no candidate
+builds an extended formulation.
 
 Against C0 (the standing target), round 2 therefore establishes a
 sharp tradeoff, not a win: certificates plus bounded cutting are
 exactly right where they fire, and the cases where they do not fire
-are provably not reachable by polynomially many rounds in general.
-The open question recorded from round 1, whether statistics that
-preserve coefficient magnitudes can escape the residue occlusion
-(Theorem 3), is answered affirmatively at the level of the cutting
-plane certificates: Gomory cuts carry basis determinant magnitudes
-(Theorem 5b) and solve instances that residue machinery provably
-cannot distinguish, for example the modular twins at small M. The
-occlusion obstruction of round 1 therefore delimits the residue
-information model only, not the relaxation model.
+remain unresolved by these candidates; the polynomial full-closure rank
+does not settle whether an algorithm can find useful cuts efficiently.
+The open question recorded from round 1, whether exact coefficient
+information can escape the residue occlusion (Theorem 3), is answered
+affirmatively on these examples: the Gomory implementation solves
+instances that residue machinery cannot distinguish, including the
+modular twins at small M. Theorem 5b shows that after slack substitution
+the stored cuts are integer CG inequalities, with bit growth bounded by
+the current row magnitudes and the number of cuts. These finite
+successes show that exact cutting can distinguish the residue twins;
+they establish no polynomial iteration or simplex-pivot bound.
 
 ## Modular twins
 

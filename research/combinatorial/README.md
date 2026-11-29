@@ -7,9 +7,10 @@ reductions, together with the exact evaluation framework used to
 falsify or verify every claim. It contains a completed five-round
 research record (rounds 1-5), its proofs, refutations, and
 counterexamples, the independent evaluator, and a post-migration
-audit that corrects two mathematical errors found in the source
-record. It does **not** contain a deterministic polynomial-time BIP
-algorithm.
+audit of the source `main` snapshot and `research/codex-c8d` branch.
+The audit records the branch's mathematical corrections and fixes one
+inequality in its fractional odd-cycle-transversal transfer. It does
+**not** contain a deterministic polynomial-time BIP algorithm.
 
 ## The standing target and the redirect
 
@@ -64,14 +65,24 @@ is never treated as proof.
 - **Refuted with certificates:** C8d, C8g, C8i, the bounded-core
   hypothesis, bounded-Delta treewidth, LP exactness at Delta = 2,
   and several earlier conjectures recorded in the notes.
+- **Conditional only:** C8h is ruled out only under the stated
+  UGC-based OCT inapproximability assumption together with `P != NP`.
+- **Proved for restricted classes:** the private-witness reduction, its
+  fixed-number-of-core-rows extension using Kober's theorem, private triples
+  with arbitrary pair rows at fixed Delta, and the stated ring and supplied
+  bounded-interface algorithms. These results do not solve general triangle
+  matrices.
 - **Unresolved:** C8 and C0 remain open. Condition (S') (is every
   irreducible bounded-Delta core a ring with O(log Delta) local
   perturbations or a bounded clique-like core?) and the
   representation question (R) are stated precisely in the notes.
 
-The [claim audit](AUDIT.md) separates proofs, computed observations,
-refutations, and open questions. The [migration manifest](MIGRATION.md)
-records the source repository, file mapping, and preserved history.
+The [claim and migration audit](AUDIT.md) separates proofs, computed
+observations, refutations, conditional results, and open questions. The
+[migration manifest](MIGRATION.md) records source snapshots, file mapping,
+adaptations, and preserved history. Branch additions are in notes 12-c8d
+through 17-pudlak; earlier mainline notes 12-round-4 through 18-round-5
+remain alongside them.
 [VERIFICATION.md](VERIFICATION.md) records the current test receipts.
 
 ## Layout
@@ -84,20 +95,19 @@ records the source repository, file mapping, and preserved history.
 - `code/data/`: the persistent record store and counterexample
   archive copied from the source.
 - `tests/`: the unit and verification suite; 202 tests.
-- `provenance/`: the Git bundle of the complete source history.
+- `provenance/`: the verified Git bundle containing the final source-main
+  commit and research-branch history.
 - `FRAMEWORK.md`: evaluator architecture, trust boundaries, and extension guide.
 - `AUDIT.md`, `MIGRATION.md`, `VERIFICATION.md`: claim
   classifications, import inventory, and receipts.
 
 ## The evaluator
 
-`code/iplp/evaluator.py` is the trusted independent evaluator. It is
-never imported by candidate implementations, verifies every claim
-against the exact brute-force reference, and preserves
-counterexamples with full provenance. The source repository's
-evaluation framework is the only evaluation infrastructure present
-in either repository; no duplicate or replacement evaluator is
-introduced, and the consolidated copy is the one preserved here.
+`code/iplp/evaluator.py` is the trusted candidate-independent BIP evaluator.
+It is never imported by candidate implementations, verifies every claim
+against the exact brute-force reference, and preserves counterexamples with
+full provenance. The migration reuses this framework; it introduces no
+second evaluator or replacement verdict path.
 
 ## Running the suite
 
@@ -109,3 +119,19 @@ PYTHONPATH=research/combinatorial/code \
 ```
 
 See [VERIFICATION.md](VERIFICATION.md) for the latest receipts.
+
+## Framework commands
+
+The source package's command-line entry point remains available without
+installing the package:
+
+```sh
+PYTHONPATH=research/combinatorial/code python3 -m iplp selftest
+PYTHONPATH=research/combinatorial/code python3 -m iplp evaluate \
+    --candidate zero_point --family knapsack --n 8 --seed 1 --trials 10
+PYTHONPATH=research/combinatorial/code python3 -m iplp records
+```
+
+No dependency is required for the exact reference path. SciPy is optional;
+its floating-point LP/MILP backend is advisory and cannot decide evaluator
+verdicts.
