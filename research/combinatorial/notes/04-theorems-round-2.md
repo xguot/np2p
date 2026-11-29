@@ -59,33 +59,45 @@ Implementation note
     dictionary-equivalence checker and the vertex-enumeration oracle
     are retained as regression tests.
 
-## Theorem 5b (Gomory cuts preserve magnitudes)
+## Theorem 5b (tableau Gomory cuts are integral CG cuts)
 
-Statement
-    At a fractional basic optimum with basis B, the Gomory cut
-    generated from any tableau row has coefficients equal to
-    fractional parts of tableau entries, hence coefficients in [0, 1)
-    whose denominators divide det(B), and a right-hand side whose
-    denominator divides det(B). The cut is valid for the integer hull
-    and is violated by the current vertex.
-Proof
-    For the row x_B + sum_j a_j N_j = rhs with rhs fractional, at
-    every integer point the left-hand side is congruent to rhs modulo
-    1, so sum_j frac(a_j) N_j >= frac(rhs), while nonbasic variables
-    vanish at the current vertex, giving violation. Validity needs
-    only that structural and slack variables are integers at binary
-    points, which holds since A and b are integral. Cramer's rule
-    gives the determinant denominator bound.
-Consequence
-    The cutting loop works exclusively with numbers of bit length
-    O(n log Delta + log b): the algebraic method preserves coefficient
-    magnitude information throughout, unlike the residue statistics
-    of round 1 (Theorem 3), which discard magnitudes by construction.
-Iteration count
-    No polynomial bound on the number of Gomory iterations is claimed.
-    Pure Gomory cutting loops are known to admit exponential lower
-    bounds in the literature; the candidate runs a fixed budget and
-    declines with unknown beyond it.
+Let the current system be integral, Ax <= b with x >= 0 integral, and
+introduce integer slacks s = b - Ax. Write the tableau multipliers against
+the current rows as u in Q^m, absorbing row-normalization signs, and set
+v_i = frac(u_i), so v lies in [0,1)^m. The tableau fractional cut, after
+substituting the slacks, is exactly
+
+    floor(v^T A) x <= floor(v^T b),
+
+with coordinatewise floors. It is an integer Gomory-Chvatal cut of the
+current integer system, valid for all feasible integer x and violated by
+the current fractional basic solution.
+
+Proof. In tableau variables the fractional cut is
+
+    sum_j frac(u^T A_j) x_j + sum_i frac(u_i) s_i >= frac(u^T b).
+
+Write u = v + k with k integral. Since A and b are integral,
+frac(u^T A_j) = frac(v^T A_j) and frac(u^T b) = frac(v^T b).
+Substitute each slack s_i = b_i - A_i x. The coefficient of x_j becomes
+v^T A_j - frac(v^T A_j) = floor(v^T A_j), and the right-hand side becomes
+v^T b - frac(v^T b) = floor(v^T b). For nonnegative integral x,
+floor(v^T A_j) x_j <= (v^T A_j) x_j termwise. Thus the integral left-hand
+side is at most v^T A x <= v^T b, and so is at most floor(v^T b). This
+proves validity. At the current vertex the nonbasic variables vanish and
+the selected basic right-hand side is fractional, so the tableau cut
+separates that vertex. Every added row is integral, so the argument
+continues after each cut.
+
+Bit growth. If the current system has m rows and maximum entry magnitude
+C >= 1, Hadamard's bound places the bit length of basis determinants,
+tableau fractions, and exact floors at O(m(log C + log m)). Each
+coefficient and right-hand side in the next rounded row has magnitude at
+most m C + 1. With one new row per cut, after T cuts the maximum row entry
+has bit length O(B0 + T log(m+T+1)), where B0 is the initial row bit
+length. This is polynomial when T is polynomial, but does not bound T.
+The fuller proof-system and scope analysis is in
+[geometric note 17](../../geometric/notes/17-pudlak-proof-length-and-escape-routes.md).
 
 ## Theorem 6 (CG rank of the fractional stable set polytope of K_n)
 
@@ -135,25 +147,38 @@ Status
     self-contained. The rank formula is recorded in the stable_set
     generator family metadata and tested.
 
-## Theorem 7 (cutting plane barriers)
+## Theorem 7 (CG rank versus algorithmic closure)
 
-Statement
-    There exist 0/1 polytopes whose Chvatal-Gomory rank is
-    exponential in the dimension (Chvatal, Cook, Hartmann 1989;
-    Rothvoss, Sanita 2017). Consequently any candidate defined as
-    polynomially many rounds of CG closure followed by an LP solve
-    cannot be complete for binary integer programming.
-Respect for extension complexity
-    The round 2 candidates add cuts in the natural n-variable space
-    only. They do not rely on polynomial-size extended formulations
-    of the 0/1 hull, so the extension complexity lower bounds
-    (Yannakakis 1991; Fiorini et al. 2015; Rothvoss 2017) apply to
-    them only through the rank results of Theorem 7, which are
-    respected by design: every candidate answers only when its
-    bounded cut budget proves the answer.
-Pigeonhole observation
-    The LP relaxation of the pigeonhole BIP is infeasible: summing
-    the pigeon equalities gives total occupancy k + 1, summing the
-    hole rows gives at most k. The pigeonhole family therefore has CG
-    rank 0; its difficulty for cutting plane proof systems is a
-    derivation-length phenomenon, not a polyhedral rank phenomenon.
+Every rational polytope P contained in [0,1]^n has polynomial
+Chvatal-Gomory rank. Eisenbrand and Schulz prove an O(n^2 log n) upper
+bound; Del Pia gives a sharper quadratic upper bound, and Rothvoss and
+Sanita prove a matching Omega(n^2) lower bound for the maximum rank in the
+cube. The earlier claim in this note that 0/1 polytopes can have
+exponential CG rank is withdrawn. See
+[geometric note 16](../../geometric/notes/16-log-delta-and-the-unrestricted-objective.md)
+for the full correction and references.
+
+Polynomial rank is not a polynomial-time procedure for applying the full
+closure: one round may contain exponentially many inequalities.
+Optimizing over the first CG closure is NP-hard even for a polytope in the
+unit cube. Thus polynomial closure depth gives no generic polynomial
+algorithm for unrestricted BIP.
+
+The pure sequential CG proof system has a different limitation. Pudlak's
+clique-coloring family requires superpolynomial proof length even when
+coefficients are unrestricted. This applies to Gomory procedures whose
+infeasibility reasoning is a sequential CG trace, but does not lower-bound
+algorithms using another proof system or no explicit CG proof. See
+[geometric note 17](../../geometric/notes/17-pudlak-proof-length-and-escape-routes.md).
+
+Natural-space scope. The round-2 candidates add cuts in the original
+n-variable space and do not assume a compact extended formulation of the
+0/1 hull. Extension-complexity lower bounds are not by themselves lower
+bounds on the number of CG rounds or on unrestricted algorithms; the direct
+rank and proof-length statements above have the narrower scopes stated.
+
+Pigeonhole observation. The LP relaxation of the pigeonhole BIP is already
+infeasible: summing the pigeon equalities gives total occupancy k+1, while
+the hole constraints allow at most k. Its CG rank is therefore zero. The
+difficulty of this family for some cutting-plane systems is a
+derivation-length phenomenon, not a CG-rank lower bound.

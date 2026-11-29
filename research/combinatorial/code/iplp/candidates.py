@@ -564,13 +564,14 @@ class GomoryCutSolver(CandidateAlgorithm):
 
     The cuts are generated from the tableau row of the most
     fractional basic variable, so they are objective-dependent: each
-    cut separates the current LP optimum. Coefficients are fractional
-    parts of tableau entries, whose denominators divide the current
-    basis determinant, so coefficient magnitudes are preserved
-    exactly. One-sided: answers only when the LP proves infeasibility
-    or integral optimality. The iteration count is bounded by a
-    budget; pure Gomory cutting loops are known to admit exponential
-    lower bounds, so no polynomial bound is claimed.
+    cut separates the current LP optimum. The tableau cut uses exact
+    rational fractional parts; after substituting integral row slacks,
+    the row added in the original variables is an integer CG cut. Its
+    coefficients are bounded using the current row magnitudes and cut
+    count, not just the original matrix determinant. One-sided: answers
+    only when the LP proves infeasibility or integral optimality. The
+    implementation has a fixed cut budget, and no polynomial bound is
+    claimed for its pivot or cut count in a general solver.
     """
 
     name = "gomory_cut_solver"
@@ -765,11 +766,13 @@ class TriangleLpCertifier(CandidateAlgorithm):
 
     Solve the covering LP min w x over row x >= 1 and 0 <= x <= 1 in
     exact arithmetic. When the returned vertex is integral it is
-    feasible for the IP, and since the LP is a relaxation the point is
-    optimal. Sound unconditionally; complete on instances whose
-    covering polytope is integral, which by the Fulkerson-Hoffman-
-    Oppenheim theorem holds exactly for balanced triangle
-    hypergraphs (no special odd cycle).
+    feasible for the IP and, since the LP is a relaxation, the point
+    is optimal. Sound unconditionally. Balanced triangle hypergraphs
+    are a sufficient completeness class by the
+    Fulkerson-Hoffman-Oppenheim theorem. A nonbalanced instance may
+    also be answered when the simplex returns an integral optimal
+    vertex, but the existence of such a vertex alone is not a
+    completeness guarantee.
     """
 
     name = "triangle_lp_certifier"
