@@ -1,0 +1,104 @@
+  k       cut  size     order       rank
+----------------------------------------
+  3  balanced     4  rowmajor          5
+  3  balanced     4  colmajor          5
+  3  balanced     4  diagonal          5
+  3  balanced     4   random0          6
+  3  balanced     4   random1          6
+  3     third     3  rowmajor          3
+  3     third     3  colmajor          3
+  3     third     3  diagonal          5
+  3     third     3   random0          5
+  3     third     3   random1          5
+  4  balanced     8  rowmajor          6
+  4  balanced     8  colmajor          6
+  4  balanced     8  diagonal         14
+  4  balanced     8   random0         21
+  4  balanced     8   random1         14
+  4     third     6  rowmajor          9
+  4     third     6  colmajor          9
+  4     third     6  diagonal         14
+  4     third     6   random0         18
+  4     third     6   random1         12
+  5  balanced    12  rowmajor         19
+  5  balanced    12  colmajor         19
+  5  balanced    12  diagonal         42
+  5  balanced    12   random0         66
+  5  balanced    12   random1         66
+  5     third     9  rowmajor         14
+  5     third     9  colmajor         14
+  5     third     9  diagonal         28
+  5     third     9   random0         47
+  5     third     9   random1         59
+  6  balanced    18  rowmajor         20
+  6  balanced    18  colmajor         20
+  6  balanced    18  diagonal        132
+  6  balanced    18   random0        305
+  6  balanced    18   random1        221
+  6     third    12  rowmajor         15
+  6     third    12  colmajor         15
+  6     third    12  diagonal         66
+  6     third    12   random0        153
+  6     third    12   random1        113
+  7  balanced    24  rowmajor         69
+  7  balanced    24  colmajor         69
+  7  balanced    24  diagonal        429
+  7  balanced    24   random0       1056
+  7  balanced    24   random1        915
+  7     third    17  rowmajor         52
+  7     third    17  colmajor         52
+  7     third    17  diagonal        202
+  7     third    17   random0        462
+  7     third    17   random1        716
+  8  balanced    32  rowmajor         70
+  8  balanced    32  colmajor         70
+  8  balanced    32  diagonal       1430
+  8  balanced    32   random0       4031
+  8  balanced    32   random1       4656
+  8     third    22  rowmajor         83
+  8     third    22  colmajor         83
+  8     third    22  diagonal        561
+  8     third    22   random0       1609
+  8     third    22   random1       2547
+  9  balanced    40  rowmajor        251
+  9  balanced    40  colmajor        251
+  9  balanced    40  diagonal       4862
+  9  balanced    40   random0      20021
+  9  balanced    40   random1      26913
+  9     third    27  rowmajor         84
+  9     third    27  colmajor         84
+  9     third    27  diagonal       1001
+  9     third    27   random0       7294
+  9     third    27   random1      11068
+ 10  balanced    50  rowmajor        252
+ 10  balanced    50  colmajor        252
+ 10  balanced    50  diagonal      16796
+ 10  balanced    50   random0      91124
+ 10  balanced    50   random1      95313
+ 10     third    34  rowmajor        315
+ 10     third    34  colmajor        315
+ 10     third    34  diagonal       3003
+ 10     third    34   random0      48870
+ 10     third    34   random1      53111
+ 11  balanced    60  rowmajor        923
+ 11  balanced    60  colmajor        923
+ 11  balanced    60  diagonal      58786
+ 11  balanced    60   random0     328912
+ 11  balanced    60   random1     413427
+ 11     third    41  rowmajor        494
+ 11     third    41  colmajor        494
+ 11     third    41  diagonal       8986
+ 11     third    41   random0     204368
+ 11     third    41   random1     201458
+
+growth checks
+k= 3 L=   295 C(2k,k)=       20 C(k,k//2)=     3 Catalan=     5 rowmajor=     5 diagonal=     5 random=     6
+k= 4 L=   654 C(2k,k)=       70 C(k,k//2)=     6 Catalan=    14 rowmajor=     6 diagonal=    14 random=    21
+k= 5 L=  1233 C(2k,k)=      252 C(k,k//2)=    10 Catalan=    42 rowmajor=    19 diagonal=    42 random=    66
+k= 6 L=  2086 C(2k,k)=      924 C(k,k//2)=    20 Catalan=   132 rowmajor=    20 diagonal=   132 random=   305
+k= 7 L=  4273 C(2k,k)=     3432 C(k,k//2)=    35 Catalan=   429 rowmajor=    69 diagonal=   429 random=  1056
+k= 8 L=  6332 C(2k,k)=    12870 C(k,k//2)=    70 Catalan=  1430 rowmajor=    70 diagonal=  1430 random=  4031
+k= 9 L=  8969 C(2k,k)=    48620 C(k,k//2)=   126 Catalan=  4862 rowmajor=   251 diagonal=  4862 random= 20021
+k=10 L= 12256 C(2k,k)=   184756 C(k,k//2)=   252 Catalan= 16796 rowmajor=   252 diagonal= 16796 random= 91124
+k=11 L= 16265 C(2k,k)=   705432 C(k,k//2)=   462 Catalan= 58786 rowmajor=   923 diagonal= 58786 random=328912
+identity and bound checks passed

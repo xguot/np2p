@@ -52,10 +52,19 @@ layered cut-rank compilation, or bounded-auxiliary carry extensions as a
 route to the unrestricted objective without a new hypothesis that avoids
 these barriers.
 
-- Determine the exact cut rank of `T_{J_k}` at the balanced cut. The proved
-  bound is `2^{Omega(k)}`; exact ranks at `k = 3,4,5,6` are `5, 6, 19, 20`,
-  and `2^{O(k log k)}` is an upper bound. This sharpens the mechanism's cost
-  but cannot change the polynomial-versus-exponential conclusion.
+- Sharpened and partially settled: the balanced-cut rank of `T_{J_k}` is
+  `2^{Theta(k)}`. The universal upper bound is `C(2k,k) <= 4^k`; the
+  row-major order attains `C(k,k/2)` for even `k`, and diagonal orders give
+  the Catalan numbers. Exact ranks for `k = 3..11` are recorded in
+  [the audit](algebraic/investigations/stage5-adversarial-audit.md). What
+  remains is the exact every-order minimum, the smallest max-over-cuts rank
+  over all orders. The evidence suggests the row-major order attains it, but
+  no proof is known. The mechanism's cost keeps the same form,
+  `2^{Omega((L/log L)^{1/3})}`.
+- Use the `J_k` gate
+  ([`jk_filter.py`](algebraic/experiments/jk_filter.py)) to reject
+  order-based candidates early. Passing the gate is necessary, not
+  sufficient: the family is easy by assignment.
 - Characterise which polynomial-size Tseitin extensions have a projection
   decidable in polynomial time by structure rather than search. Theorem 5.1
   leaves polynomial extensions open; the projection is NP-hard in general.

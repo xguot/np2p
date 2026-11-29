@@ -53,6 +53,17 @@ that P = NP.
   `Theta(k^3 log k)`. This refutes the no-auxiliary layered-linear mechanism
   as a polynomial-time BIP algorithm; the instance is easy and the result is
   not a `P != NP` claim.
+- The [Stage 5 adversarial audit](investigations/stage5-adversarial-audit.md)
+  confirms all four Stage 5 theorems and corrects two presentation defects:
+  the distinctness justification in Lemma 2.2 and Remark 4.2 (a
+  trailing-auxiliary slice is not constant; the counterexample has values
+  `1,1,0,0`). It proves the balanced-cut rank is `2^{Theta(k)}` with universal
+  upper bound `C(2k,k) <= 4^k` and exact row-major formula `C(k,k/2)` for even
+  `k`. Exact ranks extend to `k = 11`: row-major `5, 6, 19, 20, 69, 70, 251,
+  252, 923`, diagonal the Catalan numbers. The Stage 5 verifier's width check
+  is tautological and its rank regression is self-referential; the audit
+  replaces both with independent Gaussian elimination and a local exhaustive
+  check. No Stage 5 numerical value is wrong.
 - The [Stage 5 note](investigations/stage5-order-decomposition-limits.md)
   improves the exponent constant to `1/12`, proves that every exact
   deterministic prefix summarisation needs `2^{Omega(k)}` states on the same
