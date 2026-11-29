@@ -80,6 +80,57 @@ matrix (`Delta = 1`, totally unimodular) with the unoriented `0/1` edge-vertex
 matrix used by vertex cover, which is totally unimodular exactly when the
 graph is bipartite and otherwise has unbounded `Delta`.
 
+## Layered cut rank, order decomposition, and the permutation-matrix family `J_k`
+
+**Proved, mechanism-specific.** For a Boolean function `f` and an order, the
+cut matrix at cut `i` has rank at most the width of any layered linear
+program computing `f`; the bound is exact by a forward/backward reduction.
+On the permutation-matrix BIP family `J_k` (`k^2` items of weight
+`B^i + B^{k+j}`, target `sum_u B^u`, `B = 2^{ceil(log2(k+1))} > k`), every
+order has a balanced cut with an explicit identity minor of order
+`2^{floor(k/12)}`. Hence every division-free layered linear program over the
+original variables has width `2^{Omega((L/log L)^{1/3})}` on a polynomial-size,
+trivially feasible instance. This rules out the no-auxiliary certified layered
+elimination mechanism as a polynomial-time BIP algorithm. It is not a lower
+bound for non-order-based reductions or general proof systems (such as
+`IdealProofTrace`, which p-simulates Extended Frege), and it is not a proof of
+`P != NP`. See
+[the Stage 4 layered synthesis note](algebraic/investigations/stage4-certified-layered-synthesis.md).
+
+**Proved, broader (closes order-based prefix summarization).** The same family
+`J_k` defeats every exact deterministic prefix summarisation. If state sets
+`Q_i` with transitions along an order satisfy that the state determines the
+answer on every completion, then `|Q_i| >= rank H_i(f)` at every cut, so some
+cut needs `2^{Omega(k)}` states in every order. The state representation is
+unrestricted: nonlinear, infinite, set-valued, hashed, or algebraic. Zero-error
+randomisation is covered branch by branch. Exact existential extensions are
+also constrained: `t` auxiliary bits plus layered width `w` obey
+`t + log_2 w >= Omega(k)` on `J_k`. Since `J_k` is in `P` by minimum-cost
+assignment, the polynomial-time domain of every order-based prefix-summarizing
+mechanism (including pure state-DAG CCED without global non-order reductions)
+is a strict subset of `P`. See
+[the Stage 5 order-decomposition note](algebraic/investigations/stage5-order-decomposition-limits.md).
+
+**Proved, measurement caveat.** The proved lower bound `2^{floor(k/12)}` is
+valid but loose at small `k`. Exact balanced-cut ranks are `5, 6, 19, 20` at
+`k = 3,4,5,6`; exact enumeration beyond `k = 6` exceeds available memory, so
+the true growth rate on this family is unresolved between `2^{Omega(k)}` and
+`2^{O(k log k)}`. The superpolynomial conclusion uses only the proved lower
+bound.
+
+**Empirical baseline acid test (`stage4_cced_certifier` on `J_k`, `k = 3..6`).**
+On both unweighted (`c = 0`) and weighted (`c != 0`) `J_k`, as well as
+infeasible Hall-violator relatives (`J_k_hall`, blocking rows `{0,1}` from
+columns `{1..k-1}`), every Stage-4 global pre-filter stalls on the compressed
+base-`B` equality: LP relaxation is fractional/feasible (`int=False`,
+continuous borrowing across digits breaks Birkhoff integrality and hides Hall
+defects), Mod-`q`/SNF is blind (`gcd(a) = 1`), 1-step affine Split-and-Reduce
+is blind (no uniform offset), local `<=4`-var `F_2` extraction is blind (dense
+support `k^2`), and treewidth is `k^2 - 1`. Falling back to order-based CCED
+yields state counts `45 -> 240 -> 1,185 -> 4,145 (budget_exceeded -> unknown)`
+for `J_3..J_6` (and `5 -> 36 -> 206 -> 1,050` for `J_3_hall..J_6_hall`),
+directly confirming that Stage 5 requires non-order-based certified reductions.
+
 ## Numeric size, proximity, and algebraic encodings
 
 The Cook–Gerards–Schrijver–Tardos proximity bound has linear dependence on

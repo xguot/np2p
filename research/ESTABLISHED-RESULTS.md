@@ -170,6 +170,51 @@ symbolic `F_2` extraction + Gaussian elimination compiles a verified
 `IdealProofTrace` in `O(r^4)` lines. See
 [Stage 4 constructive synthesis](algebraic/investigations/stage4-constructive-synthesis.md).
 
+## Certified layered elimination and its width barrier
+
+**Proved exact width.** For a Boolean function `f`, a fixed variable order,
+and the cut matrix `H_i(f)[u,v] = f(uv)`, the minimum width at cut `i` of a
+layered linear program over `F_2` computing `f` is exactly `rank H_i(f)`.
+A deterministic forward/backward basis reduction attains the bound
+simultaneously at all cuts. The cut-rank width `W` is therefore canonical,
+not a compiler-specific artifact. Proof in
+[the Stage 4 synthesis note](algebraic/investigations/stage4-certified-layered-synthesis.md).
+
+**Proved parameterized compiler.** Symbolic elimination, the gatewise
+compositional state DAG, and the Boolean-ideal trace
+`C + P = sum_i Q_i (X_i^2 + X_i)` combine into a total deterministic compiler
+for every BIP. It returns an optimal assignment or an infeasibility refutation
+with a locally checkable trace in bit cost `poly(L,W)`, where `W` is the
+maximum cut rank over all source-gate functions and `W <= 2^{floor(n/2)}`.
+The compiler is polynomial on bounded pathwidth, polynomial carry chains,
+fixed column types, and block-separable instances; the carry-chain product
+bound reduces to the maximum frontier.
+
+**Proved representation barrier.** The permutation-matrix family `J_k` has
+`k^2` variables, one equality with `O(k log k)`-bit positive weights, and
+input length `Theta(k^3 log k)`. For every variable order, some cut has rank
+at least `2^{floor(k/12)}`; the compiler's bit cost is
+`2^{Omega((L/log L)^{1/3})}`. The exponential width cannot be removed by any
+order or division-free circuit over the original variables. The family is
+trivially feasible, so this is not an NP-hardness result and does not
+establish `P != NP`. It refutes the no-auxiliary layered-linear mechanism as
+a polynomial-time BIP algorithm; the Stage 5 result below extends this to all
+exact deterministic prefix summarizations and bounded-auxiliary layered
+extensions.
+
+**Proved order-decomposition limit.** The barrier does not depend on
+linearity or on the field. Any exact deterministic method that reads the
+variables in a fixed order and summarises each prefix by a state, with the
+state determining the answer on every completion, needs `2^{Omega(k)}`
+states at some cut on `J_k` in every order. Any exact existential extension
+with `t` auxiliary bits and layered width `w` satisfies
+`t + log_2 w >= Omega(k)` on `J_k`. Because `J_k` is solvable in polynomial
+time by minimum-cost assignment, the set of instances the mechanism decides
+in polynomial time is a strict subset of `P`. The mechanism therefore cannot
+decide all of `P`, and no amount of work inside order decomposition can yield
+the target algorithm. Detail in
+[the Stage 5 note](algebraic/investigations/stage5-order-decomposition-limits.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

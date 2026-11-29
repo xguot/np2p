@@ -55,54 +55,49 @@ The current generating-function and lattice identities are valuable, but
 known modular aliasing and exponential state-space failures must be
 addressed.
 
-### Boolean-ideal proof construction from coefficient bits
+### Boolean-ideal proof construction and Stage 5 non-order-based reductions
 
-The Boolean quotient and local trace rules are exact, but known general
-normalizers are exponential and `CUBE-ZERO` is coNP-complete. The strongest
-constructive direction currently available is to combine a polynomial-size
-bit-sliced circuit for one-row binary Subset Sum with deterministic local
-proof traces. The transfer circuit must keep each item's Boolean variable
-shared across every coefficient bit; a support-only carry walk is refuted by
-`3x=1`. The `boolean_ideal_certifier` handles only guarded Farkas,
-bounded-treewidth, explicit modular-equality, and low-support carry cases.
+The Boolean quotient and local trace rules are exact, and Stage 4 proved that
+`IdealProofTrace` over `F_2` with Tseitin extension gates already p-simulates
+Extended Frege while unifying symbolic elimination, compositional state DAGs
+(CCED), Certified Split-and-Reduce, and local `F_2` symbolic extraction in
+`stage4_cced_certifier`. See
+[consolidated Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md),
+[Stage 4 constructive synthesis](algebraic/investigations/stage4-constructive-synthesis.md),
+and [Stage 5 order-decomposition limits](algebraic/investigations/stage5-order-decomposition-limits.md).
 
-The next falsifiable question is whether infeasible one-row transfer circuits
-admit a deterministic polynomial-size refutation trace that can be
-constructed from the raw binary input and checked without cube enumeration or
-generic PIT. Prove soundness, completeness, trace-size bounds, constructor
-time, and every intermediate bit bound separately. Test malformed traces and
-the singleton-solution, sparse ternary, and dense families. Extend to multiple
-rows only after accounting for the dimension of the joint carry state. Any complete deterministic polynomial-time version would solve unrestricted
-BIP and therefore the project's P-versus-NP objective. Until such a proof is
-complete, all class restrictions and unknown outcomes remain explicit. See the
-[consolidated Boolean-ideal audit](algebraic/investigations/boolean-ideal-baseline.md)
-and the [Stage 4 synthesis monograph](algebraic/investigations/stage4-constructive-synthesis.md).
+**Order decomposition is closed.** On the permutation-matrix family `J_k`,
+every exact deterministic prefix summarisation needs `2^{Omega(k)}` states in
+every order, every layered linear program needs `2^{Omega(k)}` width, and every
+exact extension with `t` auxiliary bits and width `w` obeys
+`t + log_2 w >= Omega(k)`. Since `J_k` is in `P` by minimum-cost assignment, no
+order-based prefix-summarizing mechanism can decide all of `P`. Do not reopen
+order-based dynamic programming, layered cut-rank compilation, or
+bounded-auxiliary carry extensions as a route to the unrestricted objective.
 
-### Stage-4 synthesis frontier (explicit vs. implicit compilation)
+**Active Stage 5 constructive frontier (non-order-based certified reductions):**
+Because `IdealProofTrace` already p-simulates Extended Frege, the proof system
+itself is not the bottleneck. The concrete next research questions are:
 
-Stage 4 unified symbolic elimination, compositional state DAGs, and
-deterministic `IdealProofTrace` over `F_2` into CCED + Split-and-Reduce + local
-GF(2) symbolic extraction (`stage4_cced_certifier`), and proved that
-`IdealProofTrace` p-simulates Extended Frege. The remaining unrestricted
-obstacles are now isolated sharply:
-
-- **Beyond fixed explicit abstractions:** Can a deterministic polynomial-time
-  compiler choose adaptive certified state abstractions (generalizing
-  Split-and-Reduce and local GF(2) extraction) that avoid exponential state
-  width on high-treewidth non-affine 3-SAT / dense Subset Sum instances?
-- **Automating `IdealProofTrace` from implicit transfer circuits:** Can
-  deterministic local proof traces be compiled directly from polynomial-size
-  bit-sliced carry-transfer circuits without enumerating partial-sum states or
-  triggering the Extended Frege automatability barrier (Krajíček–Pudlák 1998)?
-  Resolving this positively in deterministic polynomial time is equivalent to
-  `P = NP`.
+- **Non-order-based global reductions into `IdealProofTrace`:** Construct
+  deterministic polynomial-time global reductions (such as radix/mixed-base
+  unpacking, global polyhedral/dual compilation, and generalized basis or
+  split-and-reduce transformations) that do not summarize variable prefixes,
+  compile directly into verified `IdealProofTrace` certificates, and clear
+  `J_k` (and its infeasible relatives) alongside `F_k` and `H_r`.
+- **Automating `IdealProofTrace` from implicit circuits:** Determine which
+  polynomial-size Tseitin / bit-sliced transfer representations admit
+  polynomial-time certified refutation compilation without hitting the
+  Extended Frege automatability barrier (Krajíček–Pudlák 1998). A total
+  unrestricted deterministic polynomial-time compiler is equivalent to `P = NP`.
+- **Secondary structural questions (non-algorithmic):** Determining the sharp
+  cut rank of `T_{J_k}` between `2^{Omega(k)}` and `2^{O(k log k)}` (exact
+  balanced-cut values `5, 6, 19, 20` at `k = 3,4,5,6`) and finding lower-bound
+  techniques for non-order-based exact algorithms.
 
 The arithmetic-progression, mixed-radix, complete-block, and overlap methods
-remain useful exact subroutines on their named classes. In the overlap method,
-constant branching follows when lower-block coverage is smaller than the next
-block's minimum positive gap. The existing archived overlap checker needs
-repair before candidate registration; finite exhaustive runs are not a
-substitute for an exact certificate verifier.
+remain useful exact subroutines on their named classes; the archived overlap
+verifier defect is resolved inside CCED via formal `IdealProofTrace.verify()`.
 
 Fixed finite-modulus fingerprints and degree-`k` exact symmetric-moment
 views are excluded by indistinguishable Subset Sum pairs. The moment view is
