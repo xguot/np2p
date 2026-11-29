@@ -293,6 +293,43 @@ class RetryPolicyTests(unittest.TestCase):
             self.assertEqual(metadata["iterations_completed"], 0)
             self.assertEqual(metadata.get("retries_used", 0), 0)
 
+    def test_exhausted_session_resumes_and_completes(self):
+        """A transport outage must not conclude the session.
+
+        Exhaust the retry ceiling, then resume: the same iteration completes
+        once the transport recovers.
+        """
+        budgets = {"max_iterations": 2, "max_wall_seconds": 60,
+                   "max_agent_turns": 2, "max_output_bytes_per_iteration": 4096,
+                   "max_retries": 2, "provider_budget_usd": "1.00"}
+        with tempfile.TemporaryDirectory(prefix="np2p-retry-test-") as tmp:
+            base, session_id, worktree, session_dir = self.make_session(tmp, budgets)
+            outage, _ = self.fake_runner([
+                (1, "Retry exhaustion: connection failed before dispatch", 0.1)])
+            first = research.run_session(
+                base, session_id, "codex", 1, 10, execute=True,
+                confirm_provider_cap=True, runner=outage,
+                backoff=lambda attempt: 0.0)
+            self.assertEqual(first, research.EXIT_TRANSIENT)
+            _, _, metadata = research.find_session(base, session_id)
+            self.assertEqual(metadata["status"], "active")
+            self.assertEqual(metadata["iterations_completed"], 0)
+            self.assertEqual(metadata["retries_used"], 2)
+
+            recovery, calls = self.fake_runner([(0, "iteration finished", 0.1)])
+            second = research.run_session(
+                base, session_id, "codex", 1, 10, execute=True,
+                confirm_provider_cap=True, runner=recovery,
+                backoff=lambda attempt: 0.0)
+            self.assertEqual(second, 0)
+            self.assertEqual(len(calls), 1)
+            _, _, metadata = research.find_session(base, session_id)
+            self.assertEqual(metadata["status"], "active")
+            self.assertEqual(metadata["iterations_completed"], 1)
+            self.assertIn("iteration 1", (session_dir / "progress.md").read_text())
+            self.assertIn("Last completed invocation: 1",
+                          (session_dir / "checkpoint.md").read_text())
+
     def test_retries_never_exceed_the_session_wall_budget(self):
         budgets = {"max_iterations": 2, "max_wall_seconds": 4,
                    "max_agent_turns": 2, "max_output_bytes_per_iteration": 4096,
