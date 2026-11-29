@@ -136,5 +136,156 @@ class ResearchToolTests(unittest.TestCase):
             self.assertTrue((output / "records.sqlite").is_file())
 
 
+class RetryPolicyTests(unittest.TestCase):
+    """Transport failures must not consume iterations or end a session."""
+
+    def make_session(self, tmp, budgets):
+        base = Path(tmp) / "repo"
+        base.mkdir()
+        subprocess.run(["git", "init", "-b", "main", str(base)],
+                       check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(base), "config", "user.name",
+                        "Research Test"], check=True)
+        subprocess.run(["git", "-C", str(base), "config", "user.email",
+                        "research-test@example.invalid"], check=True)
+        (base / ".gitignore").write_text(".worktrees/\n", encoding="utf-8")
+        (base / "README.md").write_text("test repository\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(base), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(base), "commit", "-m", "base"],
+                       check=True, capture_output=True, text=True)
+        session_id, worktree, session_dir = research.create_session(
+            base, "retry-check", "Test transport retry policy.", budgets,
+            Path(tmp) / "worktrees")
+        return base, session_id, worktree, session_dir
+
+    @staticmethod
+    def fake_runner(outcomes):
+        calls = []
+
+        def run(argv, cwd, timeout_seconds, max_output_bytes, input_text=None):
+            calls.append(input_text)
+            index = min(len(calls) - 1, len(outcomes) - 1)
+            returncode, output, elapsed = outcomes[index]
+            return {"returncode": returncode, "elapsed_seconds": elapsed,
+                    "timed_out": False, "output_limited": False,
+                    "interrupted": False, "output": output.encode()}
+
+        return run, calls
+
+    def test_classify_invocation_separates_transport_from_research_failure(self):
+        transport = (b"Retry exhaustion: transport request stopped after 3 retries; "
+                     b"connection failed before dispatch")
+        self.assertEqual(research.classify_invocation(1, transport), "transient")
+        self.assertEqual(
+            research.classify_invocation(
+                1, b"error: Provider stream connection dropped while reading"),
+            "transient")
+        self.assertEqual(research.classify_invocation(0, b"fine"), "ok")
+        self.assertEqual(
+            research.classify_invocation(1, b"error: proof step 3 is invalid"),
+            "fatal")
+
+    def test_backoff_is_exponential_and_capped(self):
+        self.assertEqual(research.backoff_delay(1, base=2.0, cap=60.0), 2.0)
+        self.assertEqual(research.backoff_delay(2, base=2.0, cap=60.0), 4.0)
+        self.assertEqual(research.backoff_delay(3, base=2.0, cap=60.0), 8.0)
+        self.assertEqual(research.backoff_delay(9, base=2.0, cap=60.0), 60.0)
+
+    def test_transport_failure_is_retried_without_consuming_an_iteration(self):
+        budgets = {"max_iterations": 2, "max_wall_seconds": 60,
+                   "max_agent_turns": 2, "max_output_bytes_per_iteration": 4096,
+                   "max_retries": 4, "provider_budget_usd": "1.00"}
+        with tempfile.TemporaryDirectory(prefix="np2p-retry-test-") as tmp:
+            base, session_id, worktree, session_dir = self.make_session(tmp, budgets)
+            runner, calls = self.fake_runner([
+                (1, "Retry exhaustion: connection failed before dispatch", 0.5),
+                (1, "Provider stream connection dropped while reading the body", 0.5),
+                (0, "iteration finished", 0.5),
+            ])
+            code = research.run_session(
+                base, session_id, "codex", 1, 10, execute=True,
+                confirm_provider_cap=True, runner=runner,
+                backoff=lambda attempt: 0.0)
+            self.assertEqual(code, 0)
+            self.assertEqual(len(calls), 3)
+            self.assertIn("attempt 2 of iteration 1", calls[1])
+            self.assertIn("do not restart", calls[1])
+            _, _, metadata = research.find_session(base, session_id)
+            self.assertEqual(metadata["iterations_completed"], 1)
+            self.assertEqual(metadata["retries_used"], 2)
+            self.assertEqual(metadata["transient_failures"], 2)
+            self.assertEqual(metadata["status"], "active")
+            self.assertAlmostEqual(metadata["wall_seconds_used"], 1.5, places=3)
+            logs = sorted(path.name for path in (session_dir / "runs").iterdir())
+            self.assertEqual(logs, ["iteration-001-retry-1.log",
+                                    "iteration-001-retry-2.log",
+                                    "iteration-001.log"])
+            self.assertEqual(
+                research.session_status(base, session_id)[3], "",
+                "the failed attempts must be committed so the retry can continue")
+
+    def test_retry_exhaustion_preserves_work_and_keeps_session_active(self):
+        budgets = {"max_iterations": 3, "max_wall_seconds": 60,
+                   "max_agent_turns": 2, "max_output_bytes_per_iteration": 4096,
+                   "max_retries": 2, "provider_budget_usd": "1.00"}
+        with tempfile.TemporaryDirectory(prefix="np2p-retry-test-") as tmp:
+            base, session_id, worktree, session_dir = self.make_session(tmp, budgets)
+            (worktree / "partial-note.md").write_text("agent progress\n",
+                                                      encoding="utf-8")
+            runner, calls = self.fake_runner([
+                (1, "stream read error: connection reset by peer", 0.4)])
+            code = research.run_session(
+                base, session_id, "codex", 1, 10, execute=True,
+                confirm_provider_cap=True, runner=runner,
+                backoff=lambda attempt: 0.0)
+            self.assertEqual(code, research.EXIT_TRANSIENT)
+            self.assertEqual(len(calls), 3)
+            _, _, metadata = research.find_session(base, session_id)
+            self.assertEqual(metadata["status"], "active")
+            self.assertEqual(metadata["iterations_completed"], 0)
+            self.assertEqual(metadata["retries_used"], 2)
+            self.assertEqual(metadata["transient_failures"], 3)
+            self.assertEqual(research.session_status(base, session_id)[3], "")
+            tracked = subprocess.check_output(
+                ["git", "-C", str(worktree), "ls-files"], text=True)
+            self.assertIn("partial-note.md", tracked)
+
+    def test_fatal_failure_is_not_retried(self):
+        budgets = {"max_iterations": 2, "max_wall_seconds": 60,
+                   "max_agent_turns": 2, "max_output_bytes_per_iteration": 4096,
+                   "max_retries": 5, "provider_budget_usd": "1.00"}
+        with tempfile.TemporaryDirectory(prefix="np2p-retry-test-") as tmp:
+            base, session_id, _, _ = self.make_session(tmp, budgets)
+            runner, calls = self.fake_runner([
+                (1, "assertion failed: the claimed bound is not proven", 0.2)])
+            code = research.run_session(
+                base, session_id, "codex", 1, 10, execute=True,
+                confirm_provider_cap=True, runner=runner,
+                backoff=lambda attempt: 0.0)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(code, 1)
+            _, _, metadata = research.find_session(base, session_id)
+            self.assertEqual(metadata["iterations_completed"], 0)
+            self.assertEqual(metadata.get("retries_used", 0), 0)
+
+    def test_retries_never_exceed_the_session_wall_budget(self):
+        budgets = {"max_iterations": 2, "max_wall_seconds": 4,
+                   "max_agent_turns": 2, "max_output_bytes_per_iteration": 4096,
+                   "max_retries": 50, "provider_budget_usd": "1.00"}
+        with tempfile.TemporaryDirectory(prefix="np2p-retry-test-") as tmp:
+            base, session_id, _, _ = self.make_session(tmp, budgets)
+            runner, calls = self.fake_runner([
+                (1, "transport request stopped; error sending request", 2.0)])
+            code = research.run_session(
+                base, session_id, "codex", 1, 4, execute=True,
+                confirm_provider_cap=True, runner=runner,
+                backoff=lambda attempt: 0.0)
+            self.assertIn(code, (research.EXIT_TRANSIENT, research.EXIT_TIMEOUT))
+            self.assertLessEqual(len(calls), 3)
+            _, _, metadata = research.find_session(base, session_id)
+            self.assertLessEqual(metadata["wall_seconds_used"], 4.0)
+            self.assertEqual(metadata["status"], "active")
+
+
 if __name__ == "__main__":
     unittest.main()
