@@ -60,6 +60,9 @@ in the binary input length.
 - `investigations/`: new mathematical directions and their exact limits.
 - `investigations/moment-and-residue-barriers.md`: audited Subset Sum
   indistinguishability proofs and corrections to the autonomous session.
+- `investigations/adaptive-moduli-barrier.md`: proof that choosing moduli
+  adaptively from residue answers gives no extra power, with the size
+  accounting that keeps the adversary polynomial.
 - `experiments/verify_moment_and_residue_barriers.py`: deterministic exact
   arithmetic checks for the witnesses and construction identities.
 - `provenance/`: archive ignore rules and a Git bundle containing the

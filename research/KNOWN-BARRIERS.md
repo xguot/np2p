@@ -113,10 +113,24 @@ count `n>=12`. Sizes `n=11` and `n>=13` are open: no ideal solution is known,
 and no nonexistence proof exists.
 
 These are information limits for the specified views. They do not cover
-instance-dependent moduli, raw coefficient access, or unrestricted BIP
+raw-value-dependent moduli, raw coefficient access, or unrestricted BIP
 algorithms. The fixed-modulus theorem requires a finite global modulus set;
-it must not be stated for arbitrary infinite sets. See the full proofs and
-failed-composition audit in
+it must not be stated for arbitrary infinite sets.
+
+Residue-adaptive moduli are covered. A procedure may choose each modulus as an
+arbitrary function of the residue answers it has already received, may apply
+different moduli to different coordinates, and may use any number of rounds:
+none of this helps. Run the procedure on `(1,0,...,0)` with target 1, collect
+the moduli it emits, and perturb the inspected coefficient by their lcm `L`;
+the whole dialogue repeats identically while the answer flips, and
+`bitlength(L)` is at most the total number of bits the procedure emitted, so
+the adversary instance is no larger than the procedure's own transcript. The
+distinction that matters is therefore not "adaptive" versus "fixed" but
+residue-only versus raw-value-dependent: a modulus such as `p = a_1 + 3`
+requires reading `a_1`, which is already outside every residue view. See
+[the adaptive-moduli note](algebraic/investigations/adaptive-moduli-barrier.md).
+
+See the full proofs and failed-composition audit in
 [the algebraic barrier note](algebraic/investigations/moment-and-residue-barriers.md).
 
 A stronger proof system, implicit cut representation, certificate family,

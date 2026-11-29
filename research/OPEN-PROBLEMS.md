@@ -67,6 +67,17 @@ repository searches are not used as evidence. Do not extend the session's
 bounded search through `[0,40]` to an unbounded claim. See the
 [audited barrier note](algebraic/investigations/moment-and-residue-barriers.md).
 
+Residue adaptivity is settled and should no longer be listed as open. Choosing
+moduli adaptively from the residue answers, per coordinate, over any number of
+rounds, gives no additional power: the adversary perturbs the inspected
+coefficient by the lcm of the emitted moduli and the dialogue repeats exactly,
+with the adversary no larger than the procedure's own transcript. The open
+question is narrower: a modulus that depends on raw values, such as
+`p = a_1 + 3`, requires reading `a_1` and is outside every residue view, so it
+belongs to the general raw-input question rather than to this barrier. The
+adaptive-plus-moment combination remains open. See the
+[adaptive-moduli note](algebraic/investigations/adaptive-moduli-barrier.md).
+
 One tempting direction is refuted, not merely unattempted. Exact extraction
 of `[z^t] product_i (1+z^(a_i))` is exactly the number of subsets summing to
 `t`, so deciding whether it is nonzero is Subset Sum itself: an extraction

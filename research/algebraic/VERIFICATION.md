@@ -30,6 +30,15 @@ root. These are research scripts, not a formal test suite.
   matching `C(38,8)`; a second confirmation run was abandoned for time. The
   `n=7` reflected search found no pair with `|d| <= 48`.
 
+- `experiments/verify_adaptive_moduli.py`: exact arithmetic over seven
+  residue-adaptive strategies (fixed primes, answer-dependent selection,
+  perturbed-coefficient-only, per-coordinate, deferred inspection, composite
+  moduli, single round), the never-inspected case, the value-dependent
+  sharpness direction, and the `bitlength(lcm) <= sum of bitlengths` bound over
+  1,819 modulus sets. Confirms the adversary construction and its size
+  accounting; the universal statement is proved in
+  [the adaptive-moduli note](investigations/adaptive-moduli-barrier.md).
+
 - `experiments/verify_bip_algebra.py`: 105,840 exhaustive tiny signed BIP
   cases matched brute force for vector and mixed-radix coefficients;
   equality cases also matched the Fermat indicator. An additional 300 random
