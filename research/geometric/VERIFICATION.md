@@ -30,8 +30,8 @@ created.
 - The trusted evaluator, verifier, and exact reference solver are byte
   identical to the audited Codex versions. The suite includes the
   candidate-name trust test, which passed.
-- All staged local Markdown links resolved against the merged repository
-  tree; the pre-migration destination's full Markdown tree also had no
+- The merged repository's 51 Markdown files have no broken relative
+  links. The pre-migration destination's 32 Markdown files also had no
   broken relative links.
 
 ## Evidence limits

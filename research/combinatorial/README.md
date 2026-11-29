@@ -85,6 +85,7 @@ records the source repository, file mapping, and preserved history.
   archive copied from the source.
 - `tests/`: the unit and verification suite; 202 tests.
 - `provenance/`: the Git bundle of the complete source history.
+- `FRAMEWORK.md`: evaluator architecture, trust boundaries, and extension guide.
 - `AUDIT.md`, `MIGRATION.md`, `VERIFICATION.md`: claim
   classifications, import inventory, and receipts.
 

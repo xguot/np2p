@@ -65,11 +65,14 @@
   bundle. Codex's test_subdet.py removed two composition tests that remain
   in the fuller destination suite; no source test was used to replace a
   destination test.
-- The Codex root pyproject and framework note were not copied: their
-  root-package layout would create a duplicate of the existing
-  combinatorial code/test framework. Its useful evaluator description is
-  already covered by the destination README, AGENTS, and verification
-  record. No source data was omitted because this worktree had none.
+- The source framework guide was adapted as
+  research/combinatorial/FRAMEWORK.md, and its package metadata was moved
+  to research/combinatorial/code/pyproject.toml so it describes the
+  existing package root rather than creating a second root package. The
+  source root README was superseded by the unified project README. The
+  source .gitignore was not copied because the destination already has its
+  own repository-wide rules. No source data was omitted because this
+  worktree had none.
 - The source repository was not edited or cleaned.
 
 ## Removal scope
