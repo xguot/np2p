@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-11-28T22:19:40",
+  "candidate": "zero_point",
+  "verdict": "false_infeasibility",
+  "instance_sha": "27cf76f770025cb522b0edcac9d7bd0607414647695a24d00cf6b0db1e29be37",
+  "instance_family": "random",
+  "instance_name": "random-8-8-1-5",
+  "candidate_result": {
+    "status": "infeasible",
+    "x": null,
+    "objective": null,
+    "note": ""
+  },
+  "reference_result": {
+    "status": "optimal",
+    "x": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "objective": "5"
+  }
+}

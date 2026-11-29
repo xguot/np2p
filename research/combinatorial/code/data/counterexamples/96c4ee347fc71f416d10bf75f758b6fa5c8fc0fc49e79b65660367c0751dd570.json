@@ -1,0 +1,1 @@
+{"A": [[13, 5, 8, 5, 17, 13, 1, 3, 6, 19]], "b": [45], "c": [-13, -5, -8, -5, -17, -13, -1, -3, -6, -19], "family": "knapsack", "m": 1, "metadata": {"capacity": 45, "known_feasible": true, "seed": 3, "trial": 2}, "n": 10, "name": "knapsack-10-3-2"}

@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-11-28T22:19:40",
+  "candidate": "zero_point",
+  "verdict": "false_infeasibility",
+  "instance_sha": "a3ea33c461271829e46cb8cb569c29969b98d894eed27a7635ff74baedaa5c6c",
+  "instance_family": "vertex_cover",
+  "instance_name": "vertex-cover-K3",
+  "candidate_result": {
+    "status": "infeasible",
+    "x": null,
+    "objective": null,
+    "note": ""
+  },
+  "reference_result": {
+    "status": "optimal",
+    "x": [
+      1,
+      1,
+      0
+    ],
+    "objective": "2"
+  }
+}

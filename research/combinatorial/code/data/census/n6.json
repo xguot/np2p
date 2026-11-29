@@ -1,0 +1,29 @@
+{
+  "n": 6,
+  "graphs": 32768,
+  "elapsed_s": 30.03,
+  "counts": {
+    "m0": 5789,
+    "maxdet1": 21090,
+    "graphs_with_triangles": 26979,
+    "tau0": 21090,
+    "maxdet3": 4241,
+    "tau2": 4985,
+    "maxdet2": 747,
+    "tau1": 732,
+    "tau3": 171,
+    "maxdet4": 780,
+    "maxdet6": 120,
+    "maxdet9": 1,
+    "tau4": 1
+  },
+  "worst_transversal_by_maxdet": {
+    "1": 0,
+    "2": 2,
+    "3": 3,
+    "4": 3,
+    "6": 3,
+    "9": 4
+  },
+  "interesting": 0
+}

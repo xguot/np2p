@@ -1,0 +1,1 @@
+{"A": [[-1, -1, 0], [-1, 0, -1], [0, -1, -1]], "b": [-1, -1, -1], "c": [1, 1, 1], "family": "vertex_cover", "m": 3, "metadata": {"known_feasible": true, "known_optimum": 2, "lp_optimum": "3/2"}, "n": 3, "name": "vertex-cover-K3"}

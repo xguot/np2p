@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-11-28T22:19:40",
+  "candidate": "zero_point",
+  "verdict": "wrong_optimum",
+  "instance_sha": "a9e4814f9a799688d4e67285cdf48c167b98609b78deff1bfb33ecf2fc9e610d",
+  "instance_family": "knapsack",
+  "instance_name": "knapsack-10-3-0",
+  "candidate_result": {
+    "status": "optimal",
+    "x": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "objective": "0",
+    "note": ""
+  },
+  "reference_result": {
+    "status": "optimal",
+    "x": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "objective": "-70"
+  }
+}

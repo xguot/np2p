@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-11-28T22:19:40",
+  "candidate": "zero_point",
+  "verdict": "false_infeasibility",
+  "instance_sha": "d4aa97839fd8eddfdb39a2bf2814c214364e648f21a72f0549d8e6a4b0a4e2f9",
+  "instance_family": "3sat",
+  "instance_name": "3sat-6-12-4-0",
+  "candidate_result": {
+    "status": "infeasible",
+    "x": null,
+    "objective": null,
+    "note": ""
+  },
+  "reference_result": {
+    "status": "optimal",
+    "x": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "objective": "0"
+  }
+}

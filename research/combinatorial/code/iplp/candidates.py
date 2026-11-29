@@ -1,0 +1,944 @@
+"""Candidate algorithm interface, registry, and example candidates.
+
+Example candidates exist only to exercise the framework. They are
+labeled clearly and are not research results. New candidate algorithms
+subclass CandidateAlgorithm and register with the decorator; the
+evaluator never imports this module and treats every candidate as an
+opaque object.
+"""
+
+from abc import ABC, abstractmethod
+from fractions import Fraction
+from itertools import combinations, product
+from math import lcm
+
+from .model import CandidateResult, Formulation, LPInstance
+from .solvers import SCIPY_AVAILABLE, ExactSimplexSolver
+
+REGISTRY = {}
+
+
+def register(cls):
+    """Register a candidate class under its name attribute."""
+    REGISTRY[cls.name] = cls
+    return cls
+
+
+def get_candidate(name):
+    if name not in REGISTRY:
+        raise KeyError(f"unknown candidate {name!r}")
+    return REGISTRY[name]()
+
+
+def list_candidates():
+    return sorted(REGISTRY)
+
+
+class CandidateAlgorithm(ABC):
+    """Standardized interface every candidate algorithm implements."""
+
+    name = ""
+    description = ""
+
+    @abstractmethod
+    def solve(self, instance):
+        """Return a CandidateResult for the given IPInstance."""
+
+    def formulations(self, instance):
+        """Return Formulation objects produced, for size tracking."""
+        return ()
+
+
+@register
+class BruteForceCandidate(CandidateAlgorithm):
+    """Example exact baseline: enumerate every binary point."""
+
+    name = "brute_force"
+    description = "Example exact baseline using full enumeration."
+
+    def solve(self, instance):
+        from .solvers import BruteForceSolver
+        result = BruteForceSolver().solve_ip(instance)
+        if result.status == "optimal":
+            return CandidateResult(status="optimal", x=result.x,
+                                   objective=result.objective)
+        return CandidateResult(status="infeasible")
+
+
+@register
+class ZeroPointCandidate(CandidateAlgorithm):
+    """Example baseline: return the zero vector whenever feasible."""
+
+    name = "zero_point"
+    description = ("Example baseline: claim x = 0 with objective 0 "
+                   "whenever feasible.")
+
+    def solve(self, instance):
+        from .verifier import verify_feasible
+        x = tuple([0] * instance.n)
+        if verify_feasible(instance, x):
+            return CandidateResult(status="optimal", x=x,
+                                   objective=Fraction(0))
+        return CandidateResult(status="infeasible")
+
+
+@register
+class LPRelaxRoundCandidate(CandidateAlgorithm):
+    """Example heuristic: solve the LP relaxation and round. Not exact."""
+
+    name = "lp_relax_round"
+    description = ("Example heuristic: round the LP relaxation. "
+                   "Deliberately inexact; used to test the evaluator.")
+
+    def solve(self, instance):
+        if not SCIPY_AVAILABLE:
+            return CandidateResult(status="unknown",
+                                   note="scipy backend unavailable")
+        from .solvers import ScipySolver
+        from .verifier import verify_feasible
+        lp = instance.lp_relaxation()
+        result = ScipySolver().solve_lp(lp)
+        if result.status != "optimal":
+            return CandidateResult(status="unknown",
+                                   note=f"LP status {result.status}")
+        x = tuple(1 if v >= 0.5 else 0 for v in result.x)
+        if not verify_feasible(instance, x):
+            return CandidateResult(status="unknown", x=None,
+                                   note="rounded point infeasible")
+        return CandidateResult(
+            status="optimal", x=x,
+            objective=instance.objective_at(x),
+            note="rounded LP relaxation solution",
+            formulations=self.formulations(instance),
+        )
+
+    def formulations(self, instance):
+        lp = instance.lp_relaxation()
+        return (Formulation(kind="lp_relaxation", rows=lp.m, cols=lp.n,
+                            nnz=lp.nnz,
+                            max_abs_coeff=instance.max_abs_coeff()),)
+
+
+def _interval_residues(lo, hi, p):
+    """Return the residues mod p hit by the integer interval [lo, hi]."""
+    if hi < lo:
+        return ()
+    stop = min(hi, lo + p - 1)
+    return tuple(set(w % p for w in range(lo, stop + 1)))
+
+
+def _knapsack_shape(instance):
+    """Return the common ratio lambda when c = -lambda a, else None.
+
+    Accept only single-constraint instances whose objective is a
+    negative multiple of the row coefficients, so that minimizing
+    c x is equivalent to maximizing the row value a x.
+    """
+    if instance.m != 1:
+        return None
+    a = instance.A[0]
+    lam = None
+    for j in range(instance.n):
+        if a[j] == 0:
+            if instance.c[j] != 0:
+                return None
+            continue
+        ratio = Fraction(-instance.c[j], a[j])
+        if ratio <= 0 or (lam is not None and ratio != lam):
+            return None
+        lam = ratio
+    return lam
+
+
+@register
+class JointResidueCertifier(CandidateAlgorithm):
+    """One-sided exact infeasibility certificates from joint residues.
+
+    For each pair of rows and each small modulus, count the binary
+    points whose two row sums fall in each residue pair, by cyclic
+    convolution over Z_p x Z_p. When every residue pair compatible
+    with the row bounds has count zero, no binary point satisfies
+    both rows, so the instance is infeasible. The certificate is
+    sound by construction (Theorem 1 and its lemma) and costs
+    O(n p^2) per pair and modulus, hence polynomial time.
+    """
+
+    name = "joint_residue_certifier"
+    description = (
+        "One-sided exact infeasibility certificates from joint residue "
+        "class counts over pairs of rows; polynomial time; never "
+        "claims infeasibility without a proof."
+    )
+    PRIMES = (2, 3, 5, 7, 11, 13)
+    MAX_PAIRS = 600
+
+    def solve(self, instance):
+        m = instance.m
+        for i, row in enumerate(instance.A):
+            lo = sum(min(0, v) for v in row)
+            if lo > instance.b[i]:
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"row {i} minimum {lo} exceeds bound "
+                         f"{instance.b[i]}",
+                )
+        pairs = [(i, j) for i in range(m) for j in range(i + 1, m)]
+        pairs = pairs[:self.MAX_PAIRS]
+        for p in self.PRIMES:
+            for i, j in pairs:
+                if self._pair_certificate(instance, i, j, p):
+                    return CandidateResult(
+                        status="infeasible",
+                        note=f"joint residue certificate over rows "
+                             f"{i},{j} modulo {p}",
+                    )
+        return CandidateResult(status="unknown")
+
+    def _pair_certificate(self, instance, i, j, p):
+        n = instance.n
+        row_i = instance.A[i]
+        row_j = instance.A[j]
+        counts = {(0, 0): 1}
+        for t in range(n):
+            shift = (row_i[t] % p, row_j[t] % p)
+            updated = dict(counts)
+            for key, value in counts.items():
+                nxt = ((key[0] + shift[0]) % p,
+                       (key[1] + shift[1]) % p)
+                updated[nxt] = updated.get(nxt, 0) + value
+            counts = updated
+        residues_i = _interval_residues(
+            sum(min(0, v) for v in row_i), instance.b[i], p)
+        residues_j = _interval_residues(
+            sum(min(0, v) for v in row_j), instance.b[j], p)
+        return all(
+            counts.get((r, s), 0) == 0
+            for r in residues_i for s in residues_j)
+
+
+@register
+class DftKnapsackSolver(CandidateAlgorithm):
+    """Exact knapsack solver via finite-field DFT counting.
+
+    For a single-constraint instance whose objective is a negative
+    multiple of the row, count the number of binary points at each
+    achievable weight exactly: pick a prime p larger than the weight
+    span, a prime q > 2^n with q == 1 (mod p), and a primitive p-th
+    root of unity in F_q, then apply Theorem 4. The exact count
+    vector decides the optimum and drives witness recovery. Correct
+    for every accepted instance; pseudo-polynomial because p grows
+    with the coefficient span.
+    """
+
+    name = "dft_knapsack_solver"
+    description = (
+        "Exact knapsack solver via finite-field DFT counting; "
+        "pseudo-polynomial, correct on every instance it accepts; "
+        "declines with unknown outside the guard limits."
+    )
+    MAX_N = 22
+    MAX_P = 512
+    MAX_Q_SCAN = 5000
+
+    def solve(self, instance):
+        lam = _knapsack_shape(instance)
+        if lam is None:
+            return CandidateResult(
+                status="unknown",
+                note="requires one constraint with c = -lambda a",
+            )
+        n = instance.n
+        if n > self.MAX_N:
+            return CandidateResult(status="unknown",
+                                   note=f"n={n} above guard")
+        a = list(instance.A[0])
+        span = sum(abs(v) for v in a)
+        p = self._next_prime(span + 1)
+        if p > self.MAX_P:
+            return CandidateResult(status="unknown",
+                                   note=f"prime {p} above guard")
+        q, omega = self._field(p, n)
+        if q is None:
+            return CandidateResult(status="unknown",
+                                   note="no suitable field found in scan")
+        counts = self._count_vector(a, p, q, omega)
+        lo = sum(min(0, v) for v in a)
+        hi = sum(max(0, v) for v in a)
+        cap = instance.b[0]
+        if cap < lo:
+            return CandidateResult(status="infeasible",
+                                   note="capacity below row minimum")
+        best = None
+        for w in range(min(cap, hi), lo - 1, -1):
+            if counts[w - lo] > 0:
+                best = w
+                break
+        if best is None:
+            return CandidateResult(status="infeasible")
+        x = self._recover_witness(a, best, p, q, omega)
+        return CandidateResult(
+            status="optimal", x=tuple(x),
+            objective=instance.objective_at(x),
+            note=f"DFT counting over F_{q}, p={p}",
+        )
+
+    def _next_prime(self, start):
+        candidate = max(2, start)
+        while not self._is_prime(candidate):
+            candidate += 1
+        return candidate
+
+    def _is_prime(self, value):
+        if value < 2:
+            return False
+        if value % 2 == 0:
+            return value == 2
+        d = 3
+        while d * d <= value:
+            if value % d == 0:
+                return False
+            d += 2
+        return True
+
+    def _field(self, p, n):
+        """Return (q, omega) with q prime, q > 2^n, and omega of order p."""
+        k = (1 << n) // p
+        q = k * p + 1
+        while q <= (1 << n):
+            q += p
+        scanned = 0
+        while not self._is_prime(q):
+            q += p
+            scanned += 1
+            if scanned > self.MAX_Q_SCAN:
+                return None, None
+        factors = self._prime_factors(q - 1)
+        for g in range(2, q):
+            if all(pow(g, (q - 1) // f, q) != 1 for f in factors):
+                omega = pow(g, (q - 1) // p, q)
+                if pow(omega, p, q) == 1 and omega != 1:
+                    return q, omega
+        return None, None
+
+    def _prime_factors(self, value):
+        factors = set()
+        d = 2
+        while d * d <= value:
+            while value % d == 0:
+                factors.add(d)
+                value //= d
+            d += 1
+        if value > 1:
+            factors.add(value)
+        return factors
+
+    def _count_vector(self, a, p, q, omega):
+        """Return exact counts C(w) for w in the weight span, in F_q."""
+        lo = sum(min(0, v) for v in a)
+        hi = sum(max(0, v) for v in a)
+        bases = [pow(omega, v % p, q) for v in a]
+        prods = []
+        for k in range(p):
+            value = 1
+            for base in bases:
+                value = value * (1 + pow(base, k, q)) % q
+            prods.append(value)
+        inv_p = pow(p, q - 2, q)
+        counts = [0] * (hi - lo + 1)
+        for w in range(lo, hi + 1):
+            acc = 0
+            cur = 1
+            w_inv = pow(omega, (-w) % p, q)
+            for k in range(p):
+                acc = (acc + prods[k] * cur) % q
+                cur = cur * w_inv % q
+            counts[w - lo] = acc * inv_p % q
+        return counts
+
+    def _recover_witness(self, a, target, p, q, omega):
+        """Recover a binary point of weight target from exact counts."""
+        n = len(a)
+        x = [0] * n
+        remaining = target
+        for j in range(n):
+            if a[j] == 0:
+                continue
+            suffix = a[j + 1:]
+            lo = sum(min(0, v) for v in suffix)
+            hi = sum(max(0, v) for v in suffix)
+            trial = remaining - a[j]
+            count = 0
+            if lo <= trial <= hi:
+                bases = [pow(omega, v % p, q) for v in suffix]
+                inv_p = pow(p, q - 2, q)
+                trial_inv = pow(omega, (-trial) % p, q)
+                acc = 0
+                cur = 1
+                for k in range(p):
+                    value = 1
+                    for base in bases:
+                        value = value * (1 + pow(base, k, q)) % q
+                    acc = (acc + value * cur) % q
+                    cur = cur * trial_inv % q
+                count = acc * inv_p % q
+            if count > 0:
+                x[j] = 1
+                remaining = trial
+        return x
+
+
+@register
+class SuperincreasingGreedy(CandidateAlgorithm):
+    """Exact greedy solve on super-increasing knapsack instances.
+
+    When the row coefficients form a super-increasing sequence, the
+    greedy choice of the largest fitting coefficient is provably
+    optimal for maximizing the row value under the capacity bound.
+    Classical result, included as a rigorous baseline partial result;
+    the candidate returns unknown when the sequence is not
+    super-increasing, so it is never wrong.
+    """
+
+    name = "superincreasing_greedy"
+    description = (
+        "Exact greedy solve for single-constraint instances with "
+        "super-increasing coefficients; provably exact on that class; "
+        "unknown otherwise."
+    )
+
+    def solve(self, instance):
+        lam = _knapsack_shape(instance)
+        if lam is None:
+            return CandidateResult(status="unknown",
+                                   note="requires c = -lambda a")
+        n = instance.n
+        a = list(instance.A[0])
+        if any(v <= 0 for v in a):
+            return CandidateResult(status="unknown",
+                                   note="coefficients must be positive")
+        order = sorted(range(n), key=lambda j: a[j])
+        total = 0
+        for j in order:
+            if a[j] <= total:
+                return CandidateResult(
+                    status="unknown",
+                    note="coefficients not super-increasing",
+                )
+            total += a[j]
+        residual = instance.b[0]
+        if residual < 0:
+            return CandidateResult(
+                status="infeasible",
+                note="nonnegative coefficients and negative capacity",
+            )
+        x = [0] * n
+        for j in reversed(order):
+            if a[j] <= residual:
+                x[j] = 1
+                residual -= a[j]
+        return CandidateResult(
+            status="optimal", x=tuple(x),
+            objective=instance.objective_at(x),
+            note="greedy on super-increasing coefficients",
+        )
+
+
+def _frac(value):
+    """Return the fractional part of a Fraction in [0, 1)."""
+    return value - Fraction(value.numerator // value.denominator)
+
+
+def _integral_binary(x):
+    """Check that an LP vertex is a binary point."""
+    return x is not None and all(v == 0 or v == 1 for v in x)
+
+
+def _solve_relaxation(c, rows, rhs, n):
+    """Solve the LP over the current row system exactly."""
+    lp = LPInstance(c=c, A=tuple(tuple(r) for r in rows),
+                    b=tuple(rhs), n=n)
+    return ExactSimplexSolver().solve_lp(lp)
+
+
+@register
+class CgClosureSolver(CandidateAlgorithm):
+    """Exact LP relaxation with bounded-denominator CG closure rounds.
+
+    Each round adds every Chvatal-Gomory cut whose multiplier vector
+    has entries k/D for k in 0..D-1 and whose row combination is
+    integral. Every cut is valid for the integer hull, and the LP is
+    a relaxation of it, so the candidate answers only when the LP
+    proves the answer: infeasible LP implies IP infeasibility, and an
+    integral LP optimum is the IP optimum. Sound by construction;
+    polynomial for fixed D and row count.
+    """
+
+    name = "cg_closure_solver"
+    description = (
+        "Exact LP relaxation with bounded-denominator Chvatal-Gomory "
+        "closure rounds; one-sided: answers only when the rounded LP "
+        "proves the integer answer."
+    )
+    MAX_ROWS = 10
+    MAX_ROUNDS = 4
+    CUT_BUDGET = 8192
+
+    def solve(self, instance):
+        lp = instance.lp_relaxation()
+        rows = [list(r) for r in lp.A]
+        rhs = list(lp.b)
+        notes = []
+        for _ in range(self.MAX_ROUNDS):
+            result = _solve_relaxation(lp.c, rows, rhs, lp.n)
+            if result.status == "infeasible":
+                notes.append("LP relaxation infeasible")
+                return CandidateResult(status="infeasible",
+                                       note="; ".join(notes))
+            if result.status == "optimal" and _integral_binary(result.x):
+                x = tuple(int(v) for v in result.x)
+                notes.append("LP relaxation integral")
+                return CandidateResult(
+                    status="optimal", x=x,
+                    objective=instance.objective_at(x),
+                    note="; ".join(notes),
+                )
+            if len(rows) > self.MAX_ROWS:
+                notes.append("row count above CG budget")
+                return CandidateResult(status="unknown",
+                                       note="; ".join(notes))
+            denominator = self._pick_denominator(len(rows))
+            if denominator is None:
+                notes.append("no denominator fits the cut budget")
+                return CandidateResult(status="unknown",
+                                       note="; ".join(notes))
+            new_rows, new_rhs = self._cg_cuts(rows, rhs, denominator)
+            if not new_rows:
+                notes.append("no new CG cuts")
+                return CandidateResult(status="unknown",
+                                       note="; ".join(notes))
+            notes.append(
+                f"added {len(new_rows)} CG cuts with D={denominator}")
+            rows.extend(new_rows)
+            rhs.extend(new_rhs)
+        notes.append("CG round budget exhausted")
+        return CandidateResult(status="unknown", note="; ".join(notes))
+
+    def _pick_denominator(self, m):
+        for denominator in (2, 3, 4):
+            if denominator ** m <= self.CUT_BUDGET:
+                return denominator
+        return None
+
+    def _cg_cuts(self, rows, rhs, denominator):
+        """Return CG cuts with multiplier entries k/D, k in 0..D-1."""
+        m = len(rows)
+        n = len(rows[0])
+        seen = set()
+        new_rows = []
+        new_rhs = []
+        for combo in product(range(denominator), repeat=m):
+            if not any(combo):
+                continue
+            coeffs = [0] * n
+            for i, k in enumerate(combo):
+                if k:
+                    for j in range(n):
+                        coeffs[j] += k * rows[i][j]
+            if any(coeffs[j] % denominator != 0 for j in range(n)):
+                continue
+            cut = tuple(coeffs[j] // denominator for j in range(n))
+            total = sum(k * rhs[i] for i, k in enumerate(combo))
+            bound = total // denominator
+            key = (cut, bound)
+            if key in seen:
+                continue
+            seen.add(key)
+            new_rows.append(list(cut))
+            new_rhs.append(bound)
+        return new_rows, new_rhs
+
+
+@register
+class GomoryCutSolver(CandidateAlgorithm):
+    """Exact simplex with Gomory fractional cuts at the LP optimum.
+
+    The cuts are generated from the tableau row of the most
+    fractional basic variable, so they are objective-dependent: each
+    cut separates the current LP optimum. Coefficients are fractional
+    parts of tableau entries, whose denominators divide the current
+    basis determinant, so coefficient magnitudes are preserved
+    exactly. One-sided: answers only when the LP proves infeasibility
+    or integral optimality. The iteration count is bounded by a
+    budget; pure Gomory cutting loops are known to admit exponential
+    lower bounds, so no polynomial bound is claimed.
+    """
+
+    name = "gomory_cut_solver"
+    description = (
+        "Exact simplex with Gomory fractional cuts at the current LP "
+        "optimum; one-sided exact within an iteration budget."
+    )
+    MAX_CUTS = 32
+
+    def solve(self, instance):
+        lp = instance.lp_relaxation()
+        rows = [list(r) for r in lp.A]
+        rhs = list(lp.b)
+        notes = []
+        for _ in range(self.MAX_CUTS):
+            result = _solve_relaxation(lp.c, rows, rhs, lp.n)
+            if result.status == "infeasible":
+                notes.append("LP relaxation infeasible")
+                return CandidateResult(status="infeasible",
+                                       note="; ".join(notes))
+            if result.status == "optimal" and _integral_binary(result.x):
+                x = tuple(int(v) for v in result.x)
+                notes.append("LP relaxation integral")
+                return CandidateResult(
+                    status="optimal", x=x,
+                    objective=instance.objective_at(x),
+                    note="; ".join(notes),
+                )
+            cut = self._gomory_cut(lp, rows, rhs, result)
+            if cut is None:
+                notes.append("no fractional basic row")
+                return CandidateResult(status="unknown",
+                                       note="; ".join(notes))
+            row, bound = cut
+            rows.append(row)
+            rhs.append(bound)
+            notes.append("added Gomory cut")
+        notes.append("cut budget exhausted")
+        return CandidateResult(status="unknown", note="; ".join(notes))
+
+    def _gomory_cut(self, lp, rows, rhs, result):
+        """Build a Gomory cut from the most fractional basic row."""
+        basis = result.info["basis"]
+        dictionary = result.info["dictionary"]
+        basic_rhs = result.info["rhs"]
+        best = None
+        for basic in basis:
+            value = basic_rhs[basic]
+            part = _frac(value)
+            if part > 0 and (best is None or part > best[0]):
+                best = (part, basic)
+        if best is None:
+            return None
+        frac_rhs = best[0]
+        row = dictionary[best[1]]
+        coeff = [Fraction(0)] * lp.n
+        bound = Fraction(0)
+        for var, coeff_value in row.items():
+            part = _frac(coeff_value)
+            if var >= lp.n + len(rows):
+                continue
+            if var < lp.n:
+                coeff[var] -= part
+            else:
+                t = var - lp.n
+                for j in range(lp.n):
+                    coeff[j] += part * rows[t][j]
+                bound += part * rhs[t]
+        bound -= frac_rhs
+        return [c for c in coeff], bound
+
+
+@register
+class ResidueNoCertifier(CandidateAlgorithm):
+    """One-sided exact NO certificates for equality subset-sum.
+
+    For an instance a x = t (two rows), count the binary points whose
+    weight falls in each residue class modulo a small prime p, by
+    exact cyclic convolution over Z_p. When the residue class of t is
+    empty, no solution exists and the instance is infeasible: a sound
+    certificate. A nonempty class carries no YES information, since
+    it may contain only aliased weights t +- k p (Theorem 8 of
+    07-audit-o1.md); the candidate then declines. Polynomial time,
+    no number-theoretic assumptions, never wrong.
+    """
+
+    name = "residue_no_certifier"
+    description = (
+        "One-sided exact NO certificates for equality subset-sum via "
+        "small-prime residue class counts; polynomial time; never wrong."
+    )
+    PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
+
+    def solve(self, instance):
+        if instance.m != 2:
+            return CandidateResult(status="unknown",
+                                   note="requires equality form a x = t")
+        a = instance.A[0]
+        if tuple(-v for v in a) != instance.A[1] \
+                or -instance.b[0] != instance.b[1]:
+            return CandidateResult(status="unknown",
+                                   note="requires equality form a x = t")
+        t = instance.b[0]
+        if t == 0:
+            x = tuple([0] * instance.n)
+            return CandidateResult(
+                status="optimal", x=x,
+                objective=instance.objective_at(x),
+                note="zero target attained by the zero vector",
+            )
+        lo = sum(min(0, v) for v in a)
+        hi = sum(max(0, v) for v in a)
+        if t < lo or t > hi:
+            return CandidateResult(
+                status="infeasible",
+                note=f"target {t} outside the weight span [{lo}, {hi}]",
+            )
+        for p in self.PRIMES:
+            counts = self._residue_counts(a, p)
+            if counts[t % p] == 0:
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"residue class {t % p} modulo {p} empty",
+                )
+        return CandidateResult(status="unknown",
+                               note="no empty residue class found")
+
+    def _residue_counts(self, a, p):
+        """Return exact counts of x with a x == r mod p, for each r."""
+        counts = {0: 1}
+        for value in a:
+            shift = value % p
+            updated = dict(counts)
+            for r, count in counts.items():
+                nxt = (r + shift) % p
+                updated[nxt] = updated.get(nxt, 0) + count
+            counts = updated
+        return [counts.get(r, 0) for r in range(p)]
+
+
+def _covering_shape(instance):
+    """Return True when the instance is a triangle covering instance.
+
+    Rows are 0/-1 with exactly three nonzeros and right-hand side -1,
+    so row x <= -1 means the three triangle vertices sum to at least
+    one. The objective coefficients are nonnegative (deletion
+    weights).
+    """
+    if any(v != -1 for v in instance.b):
+        return False
+    for row in instance.A:
+        if sum(1 for v in row if v != 0) != 3:
+            return False
+        if any(v not in (0, -1) for v in row):
+            return False
+    if any(v < 0 for v in instance.c):
+        return False
+    return True
+
+
+def _subsets_of(items):
+    """Return all subsets of an iterable as tuples."""
+    items = list(items)
+    out = []
+    for size in range(len(items) + 1):
+        out.extend(combinations(items, size))
+    return out
+
+
+def _solve_covering_lp(n, rows, rhs, weights):
+    """Solve min w x over rows x <= rhs and 0 <= x <= 1 exactly."""
+    lp_rows = [tuple(v for v in row) for row in rows]
+    lp_rhs = list(rhs)
+    for j in range(n):
+        row = [0] * n
+        row[j] = 1
+        lp_rows.append(tuple(row))
+        lp_rhs.append(1)
+    lp = LPInstance(c=tuple(weights), A=tuple(lp_rows),
+                    b=tuple(lp_rhs), n=n)
+    return ExactSimplexSolver().solve_lp(lp)
+
+
+def _integral_01(x):
+    """Check that a point is binary."""
+    return x is not None and all(v == 0 or v == 1 for v in x)
+
+
+@register
+class TriangleLpCertifier(CandidateAlgorithm):
+    """LP-based exact certifier for triangle vertex deletion.
+
+    Solve the covering LP min w x over row x >= 1 and 0 <= x <= 1 in
+    exact arithmetic. When the returned vertex is integral it is
+    feasible for the IP, and since the LP is a relaxation the point is
+    optimal. Sound unconditionally; complete on instances whose
+    covering polytope is integral, which by the Fulkerson-Hoffman-
+    Oppenheim theorem holds exactly for balanced triangle
+    hypergraphs (no special odd cycle).
+    """
+
+    name = "triangle_lp_certifier"
+    description = (
+        "Exact covering LP certifier for triangle vertex deletion; "
+        "one-sided: answers optimal only when the LP vertex is "
+        "integral, which proves the IP optimum."
+    )
+
+    def solve(self, instance):
+        if not _covering_shape(instance):
+            return CandidateResult(
+                status="unknown",
+                note="requires triangle covering shape",
+            )
+        n = instance.n
+        if instance.m == 0:
+            x = tuple([0] * n)
+            return CandidateResult(status="optimal", x=x,
+                                   objective=Fraction(0),
+                                   note="no triangles")
+        try:
+            result = _solve_covering_lp(n, instance.A, instance.b,
+                                        instance.c)
+        except ValueError:
+            return CandidateResult(status="unknown",
+                                   note="LP pivot budget exceeded")
+        if result.status != "optimal":
+            return CandidateResult(status="unknown",
+                                   note=f"LP status {result.status}")
+        if not _integral_01(result.x):
+            return CandidateResult(
+                status="unknown",
+                note="covering LP vertex fractional",
+                formulations=self.formulations(instance),
+            )
+        from .verifier import verify_feasible
+        x = tuple(int(v) for v in result.x)
+        if not verify_feasible(instance, x):
+            return CandidateResult(status="unknown",
+                                   note="LP point not feasible")
+        return CandidateResult(
+            status="optimal", x=x,
+            objective=instance.objective_at(x),
+            note="integral covering LP vertex proves optimality",
+            formulations=self.formulations(instance),
+        )
+
+    def formulations(self, instance):
+        lp = LPInstance(c=tuple(instance.c),
+                        A=tuple(tuple(-v for v in row) for row in instance.A),
+                        b=tuple(-v for v in instance.b), n=instance.n)
+        return (Formulation(kind="covering_lp", rows=lp.m, cols=lp.n,
+                            nnz=lp.nnz, max_abs_coeff=1),)
+
+
+@register
+class TriangleTransversalSolver(CandidateAlgorithm):
+    """Branching LP certifier over small vertex sets for TVD.
+
+    For every vertex set X up to the budget and every guess Y of the
+    deleted vertices inside X, solve the residual covering LP
+    (variables restricted to the complement of X) exactly. Let L be
+    the minimum over guesses of w(Y) plus the residual LP value. When
+    the minimizing guess has an integral LP optimum, the combined
+    point is feasible and has weight L, and L is a lower bound on the
+    IP optimum, so the point is optimal. Sound unconditionally;
+    complete whenever a special-cycle transversal of size within the
+    budget exists, since the residual hypergraphs are then balanced
+    and their covering LPs integral (Fulkerson-Hoffman-Oppenheim).
+    """
+
+    name = "triangle_transversal_solver"
+    description = (
+        "Branching LP certifier for triangle vertex deletion over "
+        "vertex sets up to a budget; one-sided and exact when it "
+        "answers."
+    )
+    MAX_X_SIZE = 3
+    MAX_N = 14
+    MAX_ROWS = 24
+    MAX_LP_SOLVES = 4000
+
+    def solve(self, instance):
+        if not _covering_shape(instance):
+            return CandidateResult(
+                status="unknown",
+                note="requires triangle covering shape",
+            )
+        n = instance.n
+        if instance.m == 0:
+            x = tuple([0] * n)
+            return CandidateResult(status="optimal", x=x,
+                                   objective=Fraction(0),
+                                   note="no triangles")
+        if n > self.MAX_N:
+            return CandidateResult(status="unknown",
+                                   note=f"n={n} above branching budget")
+        if instance.m > self.MAX_ROWS:
+            return CandidateResult(status="unknown",
+                                   note="row count above branching budget")
+        from .verifier import verify_feasible
+        budget = min(self.MAX_X_SIZE, n)
+        lp_solves = 0
+        for xsize in range(budget + 1):
+            for X in combinations(range(n), xsize):
+                if lp_solves > self.MAX_LP_SOLVES:
+                    return CandidateResult(status="unknown",
+                                           note="LP budget exhausted")
+                Xset = set(X)
+                cols = [j for j in range(n) if j not in Xset]
+                weights = [instance.c[j] for j in cols]
+                best_total = None
+                best_s = None
+                best_Y = None
+                for Y in _subsets_of(X):
+                    Yset = set(Y)
+                    rows = []
+                    valid = True
+                    for row in instance.A:
+                        tri = set(j for j, v in enumerate(row) if v)
+                        if tri & Yset:
+                            continue
+                        rest = tri - Xset
+                        if not rest:
+                            valid = False
+                            break
+                        rows.append([-1 if j in rest else 0
+                                     for j in cols])
+                    if not valid:
+                        continue
+                    try:
+                        res = _solve_covering_lp(len(cols), rows,
+                                                 [-1] * len(rows), weights)
+                    except ValueError:
+                        continue
+                    lp_solves += 1
+                    if res.status != "optimal":
+                        continue
+                    total = sum(instance.c[j] for j in Y) + res.objective
+                    if best_total is None or total < best_total:
+                        best_total = total
+                        best_Y = tuple(Y)
+                        best_s = None if not _integral_01(res.x) else \
+                            [cols[j] for j, v in enumerate(res.x) if v]
+                if best_total is None or best_s is None:
+                    continue
+                S = set(best_Y) | set(best_s)
+                x = tuple(1 if j in S else 0 for j in range(n))
+                if not verify_feasible(instance, x):
+                    continue
+                if instance.objective_at(x) != best_total:
+                    continue
+                return CandidateResult(
+                    status="optimal", x=x,
+                    objective=best_total,
+                    note=(f"branching certifier with |X|={xsize} "
+                          f"proved optimality by residual LPs"),
+                    formulations=self.formulations(instance),
+                )
+        return CandidateResult(
+            status="unknown",
+            note="no branching certificate within budget",
+            formulations=self.formulations(instance),
+        )
+
+    def formulations(self, instance):
+        lp = LPInstance(c=tuple(instance.c),
+                        A=tuple(tuple(-v for v in row) for row in instance.A),
+                        b=tuple(-v for v in instance.b), n=instance.n)
+        return (Formulation(kind="covering_lp", rows=lp.m, cols=lp.n,
+                            nnz=lp.nnz, max_abs_coeff=1),)
