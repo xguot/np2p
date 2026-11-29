@@ -1,0 +1,61 @@
+ k |V|    n      L       order  max rank  cut  2^(2k-1)
+-------------------------------------------------------
+ 3   6   15    439    rowmajor        10    7        32
+ 3   6   15    439    colmajor        10    7        32
+ 3   6   15    439  crossfirst        11    7        32
+ 3   6   15    439 splitclique        11    7        32
+ 3   6   15    439      random        12    7        32
+ 4   8   28   1320    rowmajor        25   15       128
+ 4   8   28   1320    colmajor        25   12       128
+ 4   8   28   1320  crossfirst        49   14       128
+ 4   8   28   1320 splitclique        49   14       128
+ 4   8   28   1320      random        58   14       128
+ 5  10   45   2581    rowmajor        63   21       512
+ 5  10   45   2581    colmajor        63   23       512
+ 5  10   45   2581  crossfirst       181   22       512
+ 5  10   45   2581 splitclique       181   22       512
+ 5  10   45   2581      random       275   22       512
+ 6  12   66   4470    rowmajor       162   34      2048
+ 6  12   66   4470    colmajor       162   31      2048
+ 6  12   66   4470  crossfirst       660   33      2048
+ 6  12   66   4470 splitclique       660   33      2048
+ 6  12   66   4470      random      1089   32      2048
+ 7  14   91   7115    rowmajor       385   42      8192
+ 7  14   91   7115    colmajor       385   48      8192
+ 7  14   91   7115  crossfirst      2482   45      8192
+ 7  14   91   7115 splitclique      2482   45      8192
+ 7  14   91   7115      random      6163   44      8192
+ 8  16  120  13154    rowmajor      1023   60     32768
+ 8  16  120  13154    colmajor      1023   59     32768
+ 8  16  120  13154  crossfirst      9505   60     32768
+ 8  16  120  13154 splitclique      9505   60     32768
+ 8  16  120  13154      random     24825   59     32768
+
+growth ratios (ratio of consecutive max ranks)
+     rowmajor: [10, 25, 63, 162, 385, 1023] ratios [2.5, 2.52, 2.57, 2.38, 2.66]
+     colmajor: [10, 25, 63, 162, 385, 1023] ratios [2.5, 2.52, 2.57, 2.38, 2.66]
+   crossfirst: [11, 49, 181, 660, 2482, 9505] ratios [4.45, 3.69, 3.65, 3.76, 3.83]
+  splitclique: [11, 49, 181, 660, 2482, 9505] ratios [4.45, 3.69, 3.65, 3.76, 3.83]
+       random: [12, 58, 275, 1089, 6163, 24825] ratios [4.83, 4.74, 3.96, 5.66, 4.03]
+
+mixed-block lower bound at the splitclique middle cut
+ k blocks r      2^r  exact rank
+--------------------------------
+ 3        1        2          11
+ 4        2        4          49
+ 5        2        4         181
+ 6        3        8         660
+ 7        3        8        2482
+ 8        4       16        9505
+
+blossom certificate
+ k  degree ok  odd-set wt  support PM  LP cost  IP cost
+-------------------------------------------------------
+ 3       True           0       False        0        1
+ 4       True           0       False        1        2
+ 5       True           0       False        2        3
+ 6       True           0       False        3        4
+ 7       True           0       False        4        5
+ 8       True           0       False        5        6
+
+bound and block checks passed

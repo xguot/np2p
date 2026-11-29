@@ -91,21 +91,35 @@ itself is not the bottleneck. The concrete next research questions are:
   (where `sum(w_i mod M) >= M` for all `M >= 2`) and non-affine high-treewidth
   3-SAT. See
   [Stage 5 non-order certified reductions](algebraic/investigations/stage5-non-order-certified-reductions.md).
-- **Benchmark gates (`jk_filter.py`):* Use the `J_k` gate
-  ([`jk_filter.py`](algebraic/experiments/jk_filter.py)) to reject
-  order-based candidates early. Passing `J_k` is necessary, not sufficient.
+- **Benchmark gates (`jk_filter.py` and `mk_filter.py`):** Use the `J_k` gate
+  ([`jk_filter.py`](algebraic/experiments/jk_filter.py)) to reject order-based
+  candidates early, and use the `M_k` gate
+  ([`mk_filter.py`](algebraic/experiments/mk_filter.py)) together with `J_k` to
+  test post-Birkhoff non-bipartite matching (`M_k` has a fractional degree LP
+  requiring odd-set / blossom cuts, so candidates relying solely on total
+  unimodularity fail `M_k`).
 - **Automating `IdealProofTrace` from implicit circuits:** Determine which
   polynomial-size Tseitin / bit-sliced transfer representations admit
   polynomial-time certified refutation compilation without hitting the
   Extended Frege automatability barrier (Krajíček–Pudlák 1998). A total
   unrestricted deterministic polynomial-time compiler is equivalent to `P = NP`.
-- **Secondary structural questions (non-algorithmic):** The balanced-cut rank
-  of `T_{J_k}` is sharpened to `2^{Theta(k)}` (`rank <= C(2k,k) <= 4^k`;
-  row-major `C(k,k/2)` for even `k`, diagonal Catalan numbers; exact values for
-  `k = 3..11` in [the audit](algebraic/investigations/stage5-adversarial-audit.md)).
-  What remains is proving whether row-major attains the exact every-order
-  minimum, and finding lower-bound techniques for non-order-based exact
-  algorithms.
+- **Secondary structural questions (non-algorithmic):**
+  - The balanced-cut rank of `T_{J_k}` is sharpened to `2^{Theta(k)}`
+    (`rank <= C(2k,k) <= 4^k`; row-major `C(k,k/2)` for even `k`, diagonal
+    Catalan numbers; exact values for `k = 3..11` in
+    [the audit](algebraic/investigations/stage5-adversarial-audit.md)). What
+    remains is proving whether row-major attains the exact every-order minimum.
+  - Prove an every-order exponential cut rank for `M_k`, matching `J_k` (currently
+    proved at `2^{floor(k/2)}` for the splitclique boundary cut and measured on
+    five orders at `k <= 8` with observed exponent constant `1.35..2`), and
+    explain the gap between `2^{floor(k/2)}` and exact splitclique boundary
+    ranks `10, 38, 126, 452, 1716, 6470, 24310, 92252`.
+  - Decide whether any adaptive branching strategy with polynomial per-node work
+    decides `J_k^-` in polynomial nodes (four rules measured in
+    [the Stage 6 report](algebraic/investigations/stage6-report.md); only
+    matching-aware Hall propagation succeeds at the root).
+  - Find lower-bound techniques for exact algorithms that do not summarise
+    prefixes.
 
 The arithmetic-progression, mixed-radix, complete-block, and overlap methods
 remain useful exact subroutines on their named classes; the archived overlap

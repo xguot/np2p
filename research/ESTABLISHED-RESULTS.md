@@ -250,6 +250,31 @@ vertices, infeasible, LP-feasible even unpacked, admitting an explicit integer
 `Z`-solution so Mod-`q`/SNF blind). See
 [Stage 5 non-order certified reductions](algebraic/investigations/stage5-non-order-certified-reductions.md).
 
+**Proved post-`J_k` gate.** The non-bipartite family `M_k` is perfect matching
+on `K_{2k}` under the carry-free encoding `sum_e (B^a + B^b) x_e = sum_v B^v`
+with `B > 2k-1`. It has `n = k(2k-1)` variables, input length
+`Theta(k^3 log k)`, is decidable in polynomial time by the blossom algorithm,
+and has an explicit pairing witness. Its cut rank equals the number of vertex
+subsets covered by a prefix matching whose complement is covered by a suffix
+matching; at the cut after the `k(k-1)` inside-half edges of the
+`splitclique` order the rank is at least `2^{floor(k/2)}` for every `k`, and
+every order satisfies `rank <= 2^{2k-1}`. The degree-constraint LP is
+fractional: the half-integral point on the two triangles satisfies every
+degree constraint, violates the odd-set inequality for `{0,1,2}`, has no
+perfect matching in its support, and has an integrality gap of exactly one.
+So a candidate that clears `J_k` through the Birkhoff polytope fails `M_k`.
+See [the Stage 6 note](algebraic/investigations/stage6-blossom-gate.md) and
+[`mk_filter.py`](algebraic/experiments/mk_filter.py).
+
+**Measured, adaptive branching.** On `J_k` and its infeasible relative, two
+standard adaptive order heuristics (most-constrained-variable and
+degree-ordered) do not reduce the decision tree: node counts grow `16, 70,
+355, 2116, 14674, 116446` for `k = 3..8` with increasing ratios, and the
+heuristics track or worsen that. Matching-aware propagation (Hall's condition)
+decides at the root in one node. This is *empirical* on four rules and does not
+prove that no adaptive strategy succeeds; see
+[the Stage 6 report](algebraic/investigations/stage6-report.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

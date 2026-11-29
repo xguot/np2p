@@ -124,6 +124,25 @@ existence of polynomial-size circuits: the canonical circuit for `T_{J_k}`
 is polynomial in `L`, while its prefix normalisation is exponential. See
 [the audit](algebraic/investigations/stage5-adversarial-audit.md).
 
+**Proved, non-bipartite relative.** `J_k` is bipartite, so the Birkhoff
+polytope makes its LP relaxation integral. The matching family `M_k` on
+`K_{2k}` closes that loophole: its degree-constraint LP has a half-integral
+vertex that violates an odd-set inequality and has no perfect matching in its
+support, with a strict integrality gap. `M_k` is still decidable in polynomial
+time by blossom, and its cut rank is `2^{Omega(k)}` at a proved cut and
+`2^{Theta(k)}` by measurement, so it defeats order decomposition at least as
+strongly as `J_k`. Every-order exponential rank for `M_k` is measured on five
+orders at `k <= 8` and remains conjectural in general, unlike the proved
+`J_k` every-order bound. See
+[the Stage 6 note](algebraic/investigations/stage6-blossom-gate.md).
+
+**Measured, adaptive branching.** Adaptive variable-ordering does not rescue
+prefix-based search on `J_k`: most-constrained-variable and degree-ordered
+branching both grow like the static search on the infeasible relative, and
+only structure-aware propagation (Hall or blossom) decides quickly. This is
+finite evidence, not a theorem. See
+[the Stage 6 report](algebraic/investigations/stage6-report.md).
+
 **Proved, measurement caveat.** The proved lower bound `2^{floor(k/12)}` is
 valid but loose at small `k`. Exact balanced-cut ranks are `5, 6, 19, 20` at
 `k = 3,4,5,6`; exact enumeration beyond `k = 6` exceeds available memory, so
