@@ -49,6 +49,22 @@ reduction is tractable at fixed Delta. General fixed-Delta TVD remains
 open; bounded cores, pair rows, rings, and supplied interfaces are
 restricted classes, not a universal decomposition.
 
+## Layered cut rank and the permutation-matrix family
+
+**Proved, mechanism-specific.** For a Boolean function `f` and an order, the
+cut matrix at cut `i` has rank at most the width of any layered linear
+program computing `f`; the bound is exact by a forward/backward reduction.
+On the permutation-matrix BIP family `J_k` (`k^2` items of weight
+`B^i + B^{k+j}`, target `sum_u B^u`, `B > k`), every order has a balanced cut
+with an explicit identity minor of order `2^{floor(k/16)}`. Hence every
+division-free layered linear program over the original variables has width
+`2^{Omega((L/log L)^{1/3})}` on a polynomial-size, trivially feasible
+instance. This rules out the Stage 4 certified layered elimination mechanism
+as a polynomial-time BIP algorithm. It is not a lower bound for algorithms
+using auxiliary variables, Tseitin projections, or other proof systems, and it
+is not a proof of `P != NP`. See
+[the Stage 4 synthesis note](algebraic/investigations/stage4-certified-layered-synthesis.md).
+
 ## Numeric size, proximity, and algebraic encodings
 
 The Cook–Gerards–Schrijver–Tardos proximity bound has linear dependence on

@@ -44,6 +44,15 @@ that P = NP.
   norm one exactly on feasible BIP instances and minimum norm at least two
   otherwise. A sub-two approximation on that structured family would solve
   BIP. This is a reduction, not an approximation or BIP algorithm.
+- The [Stage 4 synthesis](investigations/stage4-certified-layered-synthesis.md)
+  proves the exact cut-rank width characterization for layered linear
+  programs over `F_2`, a total deterministic BIP compiler with bit cost
+  `poly(L,W)`, the Boolean-ideal trace, and the graded optimization DAG.
+  It also proves an every-order identity-minor barrier of order
+  `2^{floor(k/16)}` for the permutation-matrix family at input length
+  `Theta(k^3 log k)`. This refutes the no-auxiliary layered-linear mechanism
+  as a polynomial-time BIP algorithm; the instance is easy and the result is
+  not a `P != NP` claim.
 
 ## Conditional, randomized, and number-theoretic claims
 
@@ -110,6 +119,10 @@ that P = NP.
   the paired-tag prefix-state model; it does not rule out non-DP algorithms.
 - The “three-frontier phase transition” is a hypothesis/measurement, not a
   theorem that an exponential hard core has been identified.
+- The Stage 4 compiler is universally correct with `poly(L,W)` bit cost, but
+  `W` is superpolynomial on the permutation-matrix family. Do not cite the
+  parameterized bound as a polynomial-time BIP algorithm or as evidence for
+  `P = NP`.
 
 ## Primary references retained or checked
 

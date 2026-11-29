@@ -82,6 +82,37 @@ algorithmic consequences. The algebraic audit distinguishes valid
 identities from exponential dense state spaces, modular aliasing, and
 unproved optimization steps. See [the algebraic claim audit](algebraic/AUDIT.md).
 
+## Certified layered elimination and its width barrier
+
+**Proved exact width.** For a Boolean function `f`, a fixed variable order,
+and the cut matrix `H_i(f)[u,v] = f(uv)`, the minimum width at cut `i` of a
+layered linear program over `F_2` computing `f` is exactly `rank H_i(f)`.
+A deterministic forward/backward basis reduction attains the bound
+simultaneously at all cuts. The cut-rank width `W` is therefore canonical,
+not a compiler-specific artifact. Proof in
+[the Stage 4 synthesis note](algebraic/investigations/stage4-certified-layered-synthesis.md).
+
+**Proved parameterized compiler.** Symbolic elimination, the gatewise
+compositional state DAG, and the Boolean-ideal trace
+`C + P = sum_i Q_i (X_i^2 + X_i)` combine into a total deterministic compiler
+for every BIP. It returns an optimal assignment or an infeasibility refutation
+with a locally checkable trace in bit cost `poly(L,W)`, where `W` is the
+maximum cut rank over all source-gate functions and `W <= 2^{floor(n/2)}`.
+The compiler is polynomial on bounded pathwidth, polynomial carry chains,
+fixed column types, and block-separable instances; the carry-chain product
+bound reduces to the maximum frontier.
+
+**Proved representation barrier.** The permutation-matrix family `J_k` has
+`k^2` variables, one equality with `O(k log k)`-bit positive weights, and
+input length `Theta(k^3 log k)`. For every variable order, some cut has rank
+at least `2^{floor(k/16)}`; the compiler's bit cost is
+`2^{Omega((L/log L)^{1/3})}`. The exponential width cannot be removed by any
+order or division-free circuit over the original variables. The family is
+trivially feasible, so this is not an NP-hardness result and does not
+establish `P != NP`. It refutes the no-auxiliary layered-linear mechanism as
+a polynomial-time BIP algorithm. Whether a polynomial-width auxiliary or
+Tseitin extension exists is open.
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

@@ -42,6 +42,13 @@ The current generating-function and lattice identities are valuable, but
 known modular aliasing and exponential state-space failures must be
 addressed.
 
+- Find a polynomial-size Tseitin or carry extension with a polynomial-width
+  order for every BIP, or prove a lower bound against the extended class.
+  The permutation-matrix cut-rank barrier applies only to the original
+  variables; it does not settle an auxiliary-variable mechanism.
+- Certify the projection step of such an extension deterministically in
+  polynomial time, without deciding the original coNP-complete zero test.
+
 ## Proof and verification requirements
 
 For every proposed unrestricted method establish: (1) a precise
