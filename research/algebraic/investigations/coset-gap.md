@@ -147,7 +147,12 @@ this instance. An exact method has to use information beyond divisibility
 and convex separation.
 
 It does **not** supply that approximation. The target is NP-hard: a successful
-polynomial algorithm would solve unrestricted BIP and imply P=NP. Ordinary
+polynomial algorithm would solve unrestricted BIP and imply P=NP. The direct
+Smith-normal-form plus convex-separation attempt is refuted in
+[coset-dual-collapse.md](coset-dual-collapse.md): on interior subset-sum
+no-instances, the unrestricted integer coset has a convex hull that intersects
+the binary cube, so it cannot separate the no-instance from its LP relaxation.
+Ordinary
 LLL/Babai guarantees do not give this factor-three infinity-norm guarantee,
 and the archive's floating-point Euclidean CVP experiments do not test it.
 The fact that exact CVP in infinity norm is NP-hard is established in the
