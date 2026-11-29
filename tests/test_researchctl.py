@@ -119,6 +119,53 @@ class ResearchToolTests(unittest.TestCase):
                 subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"],
                                         text=True).strip(), base_commit)
 
+    def test_commit_refuses_unresolved_merge(self):
+        """A checkpoint must not commit conflict markers.
+
+        Session 20261129T141710Z did exactly that: a merge conflicted, the
+        checkpoint helper staged the conflicted tree, and the markers landed
+        in a committed file.
+        """
+        with tempfile.TemporaryDirectory(prefix="np2p-merge-test-") as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-b", "main", str(repo)],
+                           check=True, capture_output=True, text=True)
+            for key, value in (("user.name", "Research Test"),
+                               ("user.email", "research-test@example.invalid")):
+                subprocess.run(["git", "-C", str(repo), "config", key, value],
+                               check=True)
+            (repo / "file.txt").write_text("base\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"],
+                           check=True, capture_output=True, text=True)
+            subprocess.run(["git", "-C", str(repo), "checkout", "-b", "other"],
+                           check=True, capture_output=True, text=True)
+            (repo / "file.txt").write_text("other\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "commit", "-am", "other"],
+                           check=True, capture_output=True, text=True)
+            subprocess.run(["git", "-C", str(repo), "checkout", "main"],
+                           check=True, capture_output=True, text=True)
+            (repo / "file.txt").write_text("main\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "commit", "-am", "main"],
+                           check=True, capture_output=True, text=True)
+            before = subprocess.check_output(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+            subprocess.run(["git", "-C", str(repo), "merge", "other"],
+                           check=False, capture_output=True, text=True)
+
+            with self.assertRaisesRegex(RuntimeError, "unresolved merge"):
+                research.commit_worktree(repo, "should not happen")
+
+            after = subprocess.check_output(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+            self.assertEqual(before, after)
+            # The working tree still holds markers, which is correct until the
+            # merge is resolved; what matters is that none were committed.
+            committed = subprocess.check_output(
+                ["git", "-C", str(repo), "show", "HEAD:file.txt"], text=True)
+            self.assertNotIn("<<<<<<<", committed)
+
     def test_experiment_demo_uses_trusted_evaluator_and_archives_failures(self):
         config = REPO / "research" / "experiments" / "smoke.json"
         with tempfile.TemporaryDirectory(prefix="np2p-experiment-test-") as tmp:

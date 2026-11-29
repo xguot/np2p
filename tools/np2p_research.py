@@ -126,6 +126,22 @@ def find_session(repo: Path, session_id: str):
 
 
 def commit_worktree(worktree: Path, message: str):
+    """Commit all changes, refusing to commit an unresolved merge.
+
+    Staging with `git add -A` during a conflicted merge would silently commit
+    conflict markers. That happened once, on session
+    20261129T141710Z-compact-bip-circuit-certificates-v2, so the check comes
+    before staging and raises rather than returning, because continuing would
+    write markers into a research record.
+    """
+    unmerged = git(worktree, "diff", "--name-only", "--diff-filter=U", check=False)
+    if unmerged.returncode != 0:
+        raise RuntimeError(f"cannot inspect merge state in {worktree}: {unmerged.stderr.strip()}")
+    if unmerged.stdout.strip():
+        raise RuntimeError(
+            "refusing to commit: unresolved merge conflicts in "
+            + ", ".join(unmerged.stdout.split())
+            + "; resolve them before checkpointing")
     git(worktree, "add", "-A")
     check = git(worktree, "diff", "--cached", "--quiet", check=False)
     if check.returncode == 0:
