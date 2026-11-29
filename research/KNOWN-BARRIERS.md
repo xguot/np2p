@@ -197,6 +197,33 @@ reached by sharpening the window argument. The same map is a cheap test: any
 proposed boundary class that it destroys cannot be a general boundary. See
 [completeness radius](algebraic/investigations/completeness-radius.md).
 
+### Every modulus is blind to the residual's hardness
+
+For any modulus `q >= 2` and any prime `p` coprime to `q`, the map
+`(a, t) -> (q a_1, ..., q a_n, p ; q t)` preserves the answer and makes exactly
+one image element non-zero modulo `q`. Proof: a subset containing `p` sums to
+`p mod q`, which is non-zero, while `q t` is zero, so only subsets avoiding `p`
+can witness the target, and those correspond to subsets of `a`. The image also
+has `gcd 1` and minimum element at least 2, so it lies in the residual of the
+completeness-radius reduction.
+
+Consequence: at every modulus the hard image has the same degenerate residue
+profile, all zeros except one entry. No choice of modulus, no matter how large
+or how adaptively chosen, exposes structure that a residue-only view can use.
+The universal adaptive-modulus barrier already rules residues out; this says why,
+and it is the reason the design space is closed rather than merely unbounded.
+
+`q = 2` is the parity special case: the image has exactly one odd element, so
+splitting by parity is valid, and the odd class is exactly the original instance,
+which is why parity splitting makes no progress.
+
+**Reflection adds nothing.** SUBSET-SUM is invariant under `t -> sum(a) - t`,
+and this is tempting as an extension of the tractable region. It is already
+built in: with `sum(a) = R + sum(C)`, the reflected window
+`[sum(C) - t, sum(C) - t + R]` is the image of the forward window under
+`s -> sum(C) - s`, so the two windows are the same set. No new targets are
+decided. See [residue invisibility](algebraic/investigations/residue-invisibility.md).
+
 A stronger proof system, implicit cut representation, certificate family,
 or oracle is only a research direction until its construction, queries,
 arithmetic, correctness, and worst-case bit costs are proved polynomial.

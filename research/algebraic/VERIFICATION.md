@@ -56,6 +56,13 @@ root. These are research scripts, not a formal test suite.
   invertibility criterion on 28,312 pairs; and that the multilinear inverse
   equals `1/f` at every cube point on four instances.
 
+- `experiments/verify_residue_invisibility.py`: exact integer arithmetic.
+  Confirmed the residue map `(a,t) -> (qa, p; qt)` preserves answers on 858,847
+  `(q, instance, target)` triples for eleven moduli, that the image has exactly
+  one element non-zero modulo `q` on 57,906 cases, that images stay in the
+  residual, and that the reflected window equals the forward window on 226,798
+  pairs.
+
 - `experiments/verify_bip_algebra.py`: 105,840 exhaustive tiny signed BIP
   cases matched brute force for vector and mixed-radix coefficients;
   equality cases also matched the Fermat indicator. An additional 300 random

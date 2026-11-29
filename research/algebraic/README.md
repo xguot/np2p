@@ -72,6 +72,10 @@ in the binary input length.
 - `investigations/completeness-radius.md`: an exact subset-sum reduction giving
   a polynomial-time algorithm on a natural class, with a proved NP-hard
   residual.
+- `investigations/residue-invisibility.md`: proof that for every modulus the
+  residual's hard image has a degenerate residue profile, so no modular or
+  adaptive-modulus mechanism can decide it; and that the reflection symmetry
+  adds no tractable region.
 - `experiments/verify_moment_and_residue_barriers.py`: deterministic exact
   arithmetic checks for the witnesses and construction identities.
 - `provenance/`: archive ignore rules and a Git bundle containing the
