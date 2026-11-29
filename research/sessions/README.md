@@ -54,6 +54,36 @@ full access. The runner starts one process per iteration, kills the process
 group at the wall or output limit, and commits a checkpoint after each
 completed invocation.
 
+## Transport failures and retries
+
+A provider or transport failure is not a research outcome, so it must not end
+a session. Each invocation is classified from its exit status and a fixed set
+of transport markers:
+
+- `ok`: the agent exited zero. The iteration counts and a checkpoint commits.
+- `transient`: a connection, stream, or retry-exhaustion failure. The
+  iteration does not count. Partial work is committed first, the checkpoint
+  records that the iteration was interrupted, and the same iteration is
+  re-prompted after an exponential backoff of 2, 4, 8, ... seconds capped at
+  60. Retry prompts tell the agent to inspect the worktree and continue rather
+  than restart.
+- `fatal`: the agent ran and failed on its own terms. Wall-time and
+  output-limit terminations are also fatal. Nothing is retried, because
+  repeating the same work cannot change the result. The session stays active
+  and its work is preserved.
+
+Retries draw from one session-wide ceiling set at `start` with
+`--max-retries` (default 8, maximum 50) and tracked as `retries_used` in
+`session.json`. Both successful and failed attempts charge the wall-clock
+budget, so retrying can never exceed `max_wall_seconds`. Per-attempt logs are
+written as `iteration-NNN.log` for the first attempt and
+`iteration-NNN-retry-M.log` after that, so a transport failure leaves both the
+failed transcript and its successor.
+
+Exhausting the retry ceiling exits with status 75 and leaves the session
+active and checkpointed; `session resume` then continues it, which is the
+recovery path for a failure that outlasts the ceiling.
+
 After an interruption, rerun `session resume SESSION_ID --agent ...`; the
 session log and last completed checkpoint are on the session branch. You can
 also update the checkpoint manually:

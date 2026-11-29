@@ -24,8 +24,10 @@ root. These are research scripts, not a formal test suite.
 - The largest session scan (`n=7`, entries `[0,40]`) was rerun during this
   audit and reproduced exactly: 62,891,499 distinct degree-6 signatures over
   7-multisets, matching `C(47,7)`, with no collision. It is a checked negative
-  result for that box only, not a general bound. The n=8 `[0,30]` scan and the
-  n=7 reflected search were also rerun with no collision.
+  result for that box only, not a general bound. The `n=8` `[0,30]` scan was
+  run once in this audit and reported 48,903,492 signatures with no collision,
+  matching `C(38,8)`; a second confirmation run was abandoned for time. The
+  `n=7` reflected search found no pair with `|d| <= 48`.
 
 - `experiments/verify_bip_algebra.py`: 105,840 exhaustive tiny signed BIP
   cases matched brute force for vector and mixed-radix coefficients;

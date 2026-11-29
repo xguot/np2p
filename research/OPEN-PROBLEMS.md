@@ -61,6 +61,33 @@ routine with a polynomial worst-case bit bound would already prove `P = NP`.
 Do not adopt that as an easier subproblem. Further progress needs a genuinely
 different encoding, and no candidate is registered.
 
+### Why the PTE frontier is not a route to an algorithm
+
+Resolving the remaining moment cells would not move the primary objective, and
+this is worth stating so the direction is not reopened as if it might.
+
+- The moment barrier is a *negative* result about one restricted view. If
+  every open cell were closed tomorrow, the outcome would be a stronger
+  impossibility theorem for degree-below-`n` symmetric statistics. An
+  impossibility theorem for a restricted model cannot yield a polynomial-time
+  algorithm for unrestricted BIP; it can only remove a false candidate.
+- The remaining cells are a pure number-theory question: does an ideal
+  Prouhet–Tarry–Escott solution exist at size 11, and at sizes 13 and above?
+  That question is open in the literature and its resolution is independent of
+  any complexity question. Further exhaustive search is bounded empirical work
+  with no algorithmic consequence.
+- The only useful interaction runs the other way: a *proof that no ideal pair
+  exists at some size* would weaken the barrier argument at that size and
+  reopen the moment view there. But that outcome would not help either, since
+  the view is already known to be incomplete at `k <= floor(log2 n)` for
+  every `n`, so at most it would leave a gap rather than produce a decider.
+
+Therefore: do not extend the PTE computations as a research objective. Use
+them only if a specific algorithmic proposal depends on the exact value of
+`K*(n)` at a specific size, which no current candidate does. Effort belongs on
+encodings that read the raw instance, since every proved barrier here is a
+statement about what a restricted *view* loses.
+
 ## Proof and verification requirements
 
 For every proposed unrestricted method establish: (1) a precise
