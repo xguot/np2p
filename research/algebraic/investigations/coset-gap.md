@@ -1,0 +1,115 @@
+# Binary feasibility as a constant-gap affine lattice problem
+
+**Status:** exact reduction, proved below. It is a new search direction for
+this repository, not a new BIP algorithm or a claim of novelty in lattice
+complexity. Closest-vector hardness in the infinity norm is known; the
+purpose here is to expose a particularly simple gap formulation for the
+unrestricted BIP interface.
+
+## Encode inequalities using binary slack bits
+
+Let `A x <= b`, with `x in {0,1}^n` and signed integer entries. For row `j`
+define
+
+```text
+l_j = sum_i min(0, A[j,i])
+U_j = b_j - l_j.
+```
+
+If `U_j < 0`, that row is infeasible. Otherwise a feasible assignment has
+integer slack `s_j=b_j-(Ax)_j` in `[0,U_j]`.
+
+Every integer in `[0,U]` can be represented as a subset sum of `O(log(U+1))`
+positive integers whose total is exactly `U`. For `U>=1`, let
+`k=ceil(log2(U+1))`, use weights `1,2,...,2^(k-2)`, and append
+`r=U-(2^(k-1)-1)`. Since `1<=r<=2^(k-1)`, these weights form a complete
+sequence: their subset sums cover every value from zero to their total `U`.
+For `U=0`, use no slack bits. Thus each inequality system has a polynomial
+size equivalent equality system
+
+```text
+C u = b,     u in {0,1}^N,
+```
+
+where `u` contains the original variables and all slack bits. The number and
+bit lengths of the new columns are polynomial in the binary input size.
+
+## The affine-coset gap
+
+Consider the integer solution set
+
+```text
+L_b = {u in Z^N : C u = b}
+```
+
+and its distance in the infinity norm from the cube center
+`c=(1/2,...,1/2)`:
+
+```text
+d = min_{u in L_b} ||u-c||_infinity.
+```
+
+Smith normal form can first test in deterministic polynomial bit time whether
+`L_b` is empty. If it is empty, the BIP instance is infeasible. If it is
+nonempty, every `u` in `L_b` has integer coordinates.
+
+**Lemma.** The BIP instance is feasible exactly when `d=1/2`; otherwise
+`d>=3/2`.
+
+**Proof.** An integer coordinate has distance `1/2` from `1/2` exactly when
+it is zero or one. Any other integer has distance at least `3/2`. Hence an
+integer solution has infinity distance `1/2` exactly when every coordinate
+is binary. If no binary solution exists, each lattice point has a
+nonbinary coordinate and its infinity distance is at least `3/2`. ∎
+
+This gives a factor-three promise gap. Any algorithm that returns a
+`gamma`-approximate closest lattice point for these instances with
+`gamma<3` would decide BIP: on a feasible instance its output has distance
+less than `3/2`, so integrality forces every coordinate to be binary; on an
+infeasible instance no binary point satisfies the equality. The returned
+candidate can be checked exactly using integer arithmetic.
+
+The same center gives a weaker relative gap in Euclidean distance: feasible
+points have distance `sqrt(N)/2`, while any nonbinary integer point has
+distance at least `sqrt(N+8)/2`. The ratio is `sqrt(1+8/N)`, which tends to
+one. In the infinity norm the ratio remains three. The small divisibility
+trap `2*x1+3*x2=1` also shows why the integer restriction matters: the real
+point `(1/2,0)` satisfies the equation and lies at infinity distance `1/2`
+from the center, while the closest integer solution `(-1,1)` is at distance
+exactly `3/2`.
+
+## What this does and does not provide
+
+The reduction preserves universal correctness and uses only polynomial-bit
+integer data. It identifies a concrete algorithmic target: a deterministic
+polynomial-bit approximation with factor strictly below three for this
+structured family of infinity-norm affine-coset instances.
+
+## Failed shortcut: Smith normal form plus linear programming
+
+The integer-feasibility test from Smith normal form and the real cube
+relaxation do not combine into an exact test. For
+`2*x1 + 3*x2 = 1`, the gcd is one, so the integer affine coset is nonempty.
+The LP relaxation also has the feasible point `(1/2,0)` inside `[0,1]^2`,
+but the four binary assignments give left sides `0,2,3,5`, so none solves
+the equation. In geometric terms, the real affine hyperplane intersects
+the cube even though the affine lattice misses all cube vertices; therefore
+a hyperplane-separation certificate for the LP relaxation cannot resolve
+this instance. An exact method has to use information beyond divisibility
+and convex separation.
+
+It does **not** supply that approximation. The target is NP-hard: a successful
+polynomial algorithm would solve unrestricted BIP and imply P=NP. Ordinary
+LLL/Babai guarantees do not give this factor-three infinity-norm guarantee,
+and the archive's floating-point Euclidean CVP experiments do not test it.
+The fact that exact CVP in infinity norm is NP-hard is established in the
+lattice literature (for example, the [Archive of Formal Proofs CVP hardness
+development](https://www.isa-afp.org/entries/CVP_Hardness.html)); that result
+does not itself rule out or provide the specific approximation above.
+
+The next mathematical checks for this direction are: characterize the
+integer-coset inputs generated by BIP (they may be much more structured than
+general CVP), derive exact dual certificates for the `1/2` versus `3/2`
+gap, and determine whether any polynomial-time norm reduction can preserve
+the gap without solving the original integer feasibility problem. A failed
+reduction must be recorded as such; no approximation guarantee is assumed.

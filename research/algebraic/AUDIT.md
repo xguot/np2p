@@ -1,0 +1,117 @@
+# Independent claim audit
+
+This audit distinguishes theorem-level statements from finite verification
+and from hypotheses. The imported archive is research material, not evidence
+that P = NP.
+
+## Proved mathematical statements
+
+- For a binary matrix `A`, the vector product
+  `product_i (1 + y^(A_i))` has coefficient at `y^b` equal to the number of
+  **common assignments** with `Ax=b`. Inequalities have a corresponding
+  bounded-slack product. The argument also works with signed integer
+  coefficients and Laurent exponents.
+- The mixed-radix construction is injective on the stated bounded box because
+  each row-difference digit satisfies `|d_j| <= D_j`, while the radix is
+  `2D_j+1`. The scalar exponent bit length is polynomial in the input size;
+  the numeric degree and support can still be exponential.
+- At a fixed prefix stage, equal exact vector sums give identical feasible
+  completions because the undecided suffix is the same. The carry recurrence
+  is sound when item identity is retained. A carry-only graph can be
+  unsound because it can use incompatible per-column item choices.
+- For nonnegative items and fixed target `t`, two distinct reachable sums in
+  `[0,t]` can be separated by a one-item suffix. This proves a lower bound
+  only for state policies required to work uniformly over suffixes (and the
+  stated target model); it does not lower-bound arbitrary algorithms on one
+  fixed instance.
+- The paired-tag construction has distinct subset sums, by its high-bit tags.
+  Its state-count consequences apply to the stated prefix DP models, not to
+  every algorithm.
+- The exact DFT identity sums coefficients in a residue class. The examples
+  in `verify_generating_function.py` are computed in floating point, but the
+  modular alias identity itself is exact. A small modulus is a relaxation.
+- The finite-field Fermat indicator counts common assignments modulo `p`.
+  If `p` exceeds every residual magnitude and `2^n`, the resulting count
+  distinguishes zero from positive **after the count has been computed**;
+  the direct sum still has `2^n` terms.
+- The signed Subset Sum sign split is an exact polynomial-time equivalence.
+  Sorting and one-element two-pointer scans do not solve unrestricted
+  Subset Sum; scanning all subset sums is meet-in-the-middle.
+- The [affine-coset formulation](investigations/coset-gap.md) converts
+  inequalities to binary equalities with polynomially many slack bits and
+  proves an exact `1/2` versus `3/2` infinity-distance gap. Finding a
+  sub-three approximation on this input family would solve BIP; no such
+  approximation is supplied.
+
+## Conditional, randomized, and number-theoretic claims
+
+- Under Dirichlet GRH, Bach's least-quadratic-nonresidue bound supports the
+  deterministic scan for an irreducible quadratic over an odd prime field.
+  With `L=ceil(log2 p)`, the stated `O(L^5)` schoolbook bit bound is
+  conservative. This is a finite-field construction, not a BIP algorithm.
+- The imported RH/GRH note limits the formalized statement to zeta and
+  Dirichlet L-functions. It correctly leaves the general-degree
+  Adleman–Lenstra hypothesis unresolved; the wider effective-Chebotarev
+  input has not been reduced here to Dirichlet GRH.
+- GRH prime-count statements give existence and can support expected-time
+  Las Vegas sampling. Exhaustive search up to a numeric polynomial in a
+  modulus may be exponential in the modulus bit length.
+- Valiant–Vazirani isolation is a randomized reduction, not a deterministic
+  worst-case BIP solver.
+- Coster et al.'s `0.9408` low-density figure is an “almost all” result
+  conditional on access to shortest nonzero lattice vectors. It is not a
+  universal deterministic LLL guarantee. The imported LLL rates are finite
+  measurements on planted instances.
+
+## Empirical or heuristic evidence only
+
+- Local-search success rates, branch-and-bound node counts, LLL output norms,
+  Babai CVP success, finite sphere-decoder node counts, phase plots, hash
+  divergence frequencies, and birthday-collision estimates describe the
+  tested inputs and implementation. None proves a worst-case complexity
+  bound.
+- `verify_lattice_separation.py` and `verify_cvp_frontier.py` use a floating
+  LLL routine. The direct-CVP kernel basis uses a fixed penalty `10^8`; it is
+  not a certified basis algorithm for arbitrary binary coefficients.
+- `verify_cvp_gap.py` uses floating Gram–Schmidt arithmetic, and its sphere
+  search does not subtract the target component orthogonal to the kernel
+  span. Its node counts are not counts for a certified exact CVP search.
+- The `verify_phase_transition.py` finite grid cannot identify a complexity
+  phase boundary. A small measured state set or observed LLL success is not
+  evidence that the associated method is polynomial on an input class.
+- The checked paired-tag orderings establish the construction's prefix sum
+  counts, not a lower bound against all instance-adaptive algorithms. The
+  exact proof is the construction argument in `theory.org`.
+- `verify_rank.py` checks a finite identity submatrix. The identity pattern
+  follows from its construction for the stated dimensions, but it does not
+  prove a lower bound on the running time of unrestricted BIP algorithms.
+- `verify_degree.py` checks finite differences for one symmetric rational
+  function. It demonstrates full multilinear degree for that function, not
+  a general coefficient-extraction lower bound.
+
+## Claims narrowed in the migrated copy
+
+- The old phrase “CVP is inapproximable within polynomial factors” was too
+  broad. A primary quantitative hardness result proves NP-hardness to
+  approximate Euclidean CVP within `n^(c/log log n)` for a constant `c>0`;
+  that is not a proof of hardness for every polynomial approximation factor.
+  Exact CVP is NP-hard, but the complexity of a particular approximation
+  guarantee must be stated precisely.
+- The claimed universal `Omega(2^(n/2))` sphere-decoding lower bound is not
+  established by the finite runs. It is now described as experimental
+  behavior only.
+- The “exponentially shrinking spectral gap” line for Ising/adiabatic
+  approaches has no proof or supporting experiment in this archive. It is
+  retained as a motivation to investigate, not as an established general
+  theorem.
+- The phrase “no adaptive ordering can reduce the state count” is scoped to
+  the paired-tag prefix-state model; it does not rule out non-DP algorithms.
+- The “three-frontier phase transition” is a hypothesis/measurement, not a
+  theorem that an exponential hard core has been identified.
+
+## Primary references retained or checked
+
+- [Coster et al., Improved Low-Density Subset Sum Algorithms](https://www-users.cse.umn.edu/~odlyzko/doc/arch/better.low.density.pdf).
+- [Dinur et al., Approximating CVP to Within Almost-Polynomial Factors is NP-Hard](https://doi.org/10.1007/S00493-003-0019-Y).
+- [Adleman–Lenstra, Finding Irreducible Polynomials over Finite Fields](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1986a/art.pdf).
+- [Waterloo's checks of the RH and Dirichlet-GRH Lean developments](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/).

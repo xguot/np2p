@@ -1,0 +1,75 @@
+# Verification record
+
+Run date: 2026-11-28. Commands were run with `python3 -B` from the repository
+root. These are research scripts, not a formal test suite.
+
+## Passed checks
+
+- `experiments/verify_bip_algebra.py`: 105,840 exhaustive tiny signed BIP
+  cases matched brute force for vector and mixed-radix coefficients;
+  equality cases also matched the Fermat indicator. An additional 300 random
+  equality and 300 random inequality cases passed. The script's counterexample
+  witnesses for modular aliasing and finite-field count cancellation passed.
+- `investigations/verify_coset_gap.py`: all 513 slack bounds from 0 through
+  512 had every integer slack representable; 10,068 signed-inequality
+  assignment checks agreed with the encoding; 235 scalar/vector center checks
+  satisfied the distance gap, including the `(2,3), t=1` SNF/LP trap.
+- `experiments/verify_sufficiency.py`: 5,000 seeded random instances had zero
+  same-sum feasibility failures, zero carry-formula failures, and zero
+  sound-DAG/sum-DAG decision mismatches. State-count profiles differed in
+  2,401 cases; this is a representation difference, not a semantic failure.
+- `experiments/harness.py`: completed after a safety guard was added around
+  value-DP calls with enormous numeric targets. Its 5,000-case brute-force
+  gauntlet, 450 planted cases, relaxation traps, 2,005 sum-state checks, and
+  phase-grid experiment completed. The hash detector found divergences in
+  26/200 cases (64 groups). The type DAG matched the sound DAG within 1% in
+  10/10 planted `n=m=16` samples. The corrected paired-tag experiment
+  verified `2^(n/2)` midpoint states for `n=8,...,20` at target
+  `1+sum(a_i)`. Its value-DP section skipped 47-, 90-, and 130-bit targets
+  because bitset DP is pseudo-polynomial.
+- `experiments/carry_dag_demo.py`: the carry-only graph accepted the known
+  false witness `a=[5], t=4` and had 271 false positives in 400 random
+  instances; the identity graph had zero mismatches against brute force.
+- Manual test scripts `test_lll.py` and `test_lattice_gauntlet.py` completed.
+  The latter now distinguishes vanishing embedding coordinates from a
+  verified binary witness.
+- The generating-function, state-separation, permutation, monotone-closure,
+  rank, degree, lattice, CVP, local-search, sign-split, sorting,
+  two-pointer, pruning-receipt, phase-grid, and higher-density scripts all
+  completed with exit status 0. Their measurements remain limited to their
+  stated finite samples.
+- `git bundle verify` accepted the archived Subset Sum bundle. A manifest
+  audit found all 29 tracked source files represented: 18 are byte-identical
+  copies and 11 adapted files differ only in migrated wording, safety, or
+  reporting. The exact source versions remain in the bundle.
+
+## Failed or incomplete checks
+
+- The first full `harness.py` run was killed with exit 137. Its final 3-SAT
+  section attempted to construct a value-DP bitset whose length was the
+  numeric target. The target's bit length was only tens to hundreds of bits,
+  but its numeric value was enormous. The research harness now skips such
+  cases above a 2,000,000 target cap; the subsequent full run completed.
+- `experiments/archival_tools/patch_demo.py` was not run because it rewrites
+  `carry_dag_demo.py` in place. It is preserved as an archival tool.
+- There is no existing `np2p` evaluator or standard test suite. The imported
+  BIP checker remains separate and does not modify trusted evaluation code.
+- No local Lean/Mathlib project or RH/GRH proof sources were imported. The
+  number-theory note preserves external proof-checking references; this
+  migration did not rebuild or independently replay those proofs.
+
+## Numerical and scope limits
+
+- The DFT alias examples use floating-point complex arithmetic; the exact
+  residue-class alias identity is mathematical, but those numeric runs are
+  demonstrations.
+- The LLL/CVP scripts use floating-point Gram–Schmidt. The affine-CVP kernel
+  routine uses a fixed penalty, and the sphere counter omits the component of
+  its target orthogonal to the kernel span. Their outputs are not certified
+  exact lattice calculations or worst-case bounds.
+- The phase-grid script deliberately skips oversized value-DP cases. It does
+  not measure memory failures at those points or establish a complexity
+  phase transition.
+- Exhaustive and randomized checks validate finite implementations only.
+  General mathematical claims rely on the written proofs and assumptions in
+  `notes/` and `investigations/`.
