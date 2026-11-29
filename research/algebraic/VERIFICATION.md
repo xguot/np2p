@@ -13,7 +13,11 @@ root. These are research scripts, not a formal test suite.
 - `investigations/verify_coset_gap.py`: all 513 slack bounds from 0 through
   512 had every integer slack representable; 10,068 signed-inequality
   assignment checks agreed with the encoding; 235 scalar/vector center checks
-  satisfied the distance gap, including the `(2,3), t=1` SNF/LP trap.
+  satisfied the distance gap, including the `(2,3), t=1` SNF/LP trap. A
+  further 3,500 sampled integer vectors from small kernel lattices matched
+  the homogeneous SVP-infinity embedding's norm-one versus norm-at-least-two
+  characterization. The finite checks exercise the construction; the
+  universal claim is proved in `investigations/coset-gap.md`.
 - `experiments/verify_sufficiency.py`: 5,000 seeded random instances had zero
   same-sum feasibility failures, zero carry-formula failures, and zero
   sound-DAG/sum-DAG decision mismatches. State-count profiles differed in

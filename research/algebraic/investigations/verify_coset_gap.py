@@ -90,10 +90,59 @@ def check_integer_center_gap() -> int:
     return checked
 
 
+def check_svp_gap_embedding(seed: int = 20261129, trials: int = 120) -> int:
+    """Check a bounded box in small random integer kernels for the gap."""
+    rng = random.Random(seed)
+    checked = 0
+    for _ in range(trials):
+        m = rng.randint(1, 3)
+        n = rng.randint(1, 3)
+        C = [[rng.randint(-3, 3) for _ in range(n)] for _ in range(m)]
+        u0 = tuple(rng.randint(-1, 2) for _ in range(n))
+        b = tuple(sum(row[i] * u0[i] for i in range(n)) for row in C)
+        q = tuple(1 - 2 * value for value in u0)
+        assignments = [x for x in product((0, 1), repeat=n)
+                       if all(sum(row[i] * x[i] for i in range(n)) == bound
+                              for row, bound in zip(C, b))]
+
+        kernel_vectors = [v for v in product(range(-3, 4), repeat=n)
+                          if all(sum(row[i] * v[i] for i in range(n)) == 0
+                                 for row in C)]
+        sampled_min = None
+        for v in kernel_vectors:
+            for k in range(-3, 4):
+                vector = tuple(2 * v[i] + k * q[i] for i in range(n)) + (k,)
+                norm = max(abs(value) for value in vector)
+                if k == 0 and any(v):
+                    assert norm >= 2
+                elif abs(k) >= 2:
+                    assert norm >= 2
+                elif abs(k) == 1:
+                    candidate = tuple(u0[i] - v[i] if k == 1 else u0[i] + v[i]
+                                      for i in range(n))
+                    is_solution = all(value in (0, 1) for value in candidate)
+                    assert (norm == 1) == is_solution
+                    if is_solution:
+                        assert all(sum(row[i] * candidate[i] for i in range(n)) == bound
+                                   for row, bound in zip(C, b))
+                if any(vector):
+                    sampled_min = norm if sampled_min is None else min(sampled_min, norm)
+                checked += 1
+
+        assert sampled_min is not None
+        if assignments:
+            assert sampled_min == 1
+        else:
+            assert sampled_min >= 2
+    return checked
+
+
 if __name__ == "__main__":
     weight_cases = check_binary_slack_completeness()
     assignments = check_bip_inequality_encoding()
     gap_cases = check_integer_center_gap()
+    svp_cases = check_svp_gap_embedding()
     print(f"Binary slack weights: {weight_cases} bounds exhaustively cover [0,U].")
     print(f"Signed BIP inequalities: {assignments} assignment checks match slack encoding.")
     print(f"Integer center distances: {gap_cases} scalar/vector checks satisfy the 1/2 vs 3/2 gap.")
+    print(f"Gap-SVP embedding: {svp_cases} sampled integer vectors satisfy the 1 vs >=2 characterization.")

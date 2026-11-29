@@ -33,6 +33,8 @@ The 513-bound slack encoding and center-distance investigation added during
 the migration is new project work, not a source artifact:
 [`investigations/coset-gap.md`](investigations/coset-gap.md) and
 [`investigations/verify_coset_gap.py`](investigations/verify_coset_gap.py).
+The later homogeneous gap-SVP embedding in the same note is a follow-up
+research result developed after the import.
 
 The patch utility is isolated because running it edits `carry_dag_demo.py` in
 place. It was not run. The other scripts remain together so their existing

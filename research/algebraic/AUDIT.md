@@ -39,9 +39,11 @@ that P = NP.
   Subset Sum; scanning all subset sums is meet-in-the-middle.
 - The [affine-coset formulation](investigations/coset-gap.md) converts
   inequalities to binary equalities with polynomially many slack bits and
-  proves an exact `1/2` versus `3/2` infinity-distance gap. Finding a
-  sub-three approximation on this input family would solve BIP; no such
-  approximation is supplied.
+  proves an exact `1/2` versus `3/2` infinity-distance gap. It also embeds
+  the resulting integer kernel into an SVP-infinity lattice with minimum
+  norm one exactly on feasible BIP instances and minimum norm at least two
+  otherwise. A sub-two approximation on that structured family would solve
+  BIP. This is a reduction, not an approximation or BIP algorithm.
 
 ## Conditional, randomized, and number-theoretic claims
 

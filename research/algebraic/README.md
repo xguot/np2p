@@ -34,9 +34,12 @@ algorithm. Exact encodings do not establish polynomial-time solvability.
 
 The [claim audit](AUDIT.md) separates proofs, conditional claims, experiments,
 and unresolved questions. The [migration manifest](MIGRATION.md) records the
-source archive, file mapping, and preserved Git history. The first new
-post-migration direction is the [binary-cube to affine-lattice gap
-formulation](investigations/coset-gap.md).
+source archive, file mapping, and preserved Git history. The post-migration
+[affine-lattice investigation](investigations/coset-gap.md) proves both an
+exact cube-center gap and a homogeneous `1` versus `>=2` SVP-infinity
+embedding. These are reductions to algorithmic targets, not BIP algorithms;
+the determinant parameter in a known FPT lattice result can be exponential
+in the binary input length.
 
 ## Layout
 
