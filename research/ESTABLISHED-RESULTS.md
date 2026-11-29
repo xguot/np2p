@@ -143,6 +143,33 @@ the compact representation alone is not a solver. An explicit partial-sum graph
 can construct exact local certificates but is exponential in the worst case.
 Finite candidate-evaluator results remain empirical.
 
+**Proved Stage-4 synthesis (CCED, Extended Frege p-simulation, and exponential separations).**
+Combining symbolic elimination, compositional state DAGs, and deterministic
+`IdealProofTrace` over `F_2` yields the Certified Compositional Elimination-DAG
+(CCED) mechanism: XOR-merged shared state wires and balanced binary XOR
+segment-tree Partition-of-Unity propagation compile every infeasible CCED DAG
+into a verified `IdealProofTrace` of length
+`O((|V|+|E|)(mW + log(|V|+2)) + m n^2 W)` (zero PIT, zero rational denominators,
+reusing existing ripple-carry adder gates) and project it to exact input-only
+`F_2` multipliers `T(x) = sum_i Q_i(x)(x_i^2+x_i)`. With opposing-row overflow
+pruning, monotonic inequality `SAT`-clamping, and completeness-radius ordering,
+CCED unifies LP-Farkas, Mod-`q` splits, divisibility-free overlap DAGs (fixing
+the archived `overlap.py` verifier defect via formal `IdealProofTrace.verify()`),
+completeness-radius absorption, and power-of-2 carry pruning. Furthermore:
+(1) `IdealProofTrace` over `F_2` with Tseitin extension gates p-simulates
+Extended Resolution and hence Extended Frege (using Cook–Reckhow 1979),
+escaping Pudlák's Cutting Planes bound, Polynomial Calculus degree bounds, and
+the `Omega(2^{sqrt(L)})` rational `Q`-denominator bound; (2) on the explicit
+shifted-ternary family `F_k` (`a_i = (3^{2k+1}+1) + 3^{i-1}`, `t = k(3^{2k+1}+1)+2*3^k`),
+Certified Split-and-Reduce + CCED achieves an unconditional exponential
+separation (`O(k)` states and `poly(L)` verified trace lines vs `>= 2^k - 2`
+live states for every exact partial-sum/overlap DAG under every variable order);
+and (3) on the toroidal grid 3-XOR 3-SAT family `H_r` (`n=3r^2`, `m=8r^2`,
+LP-feasible at `1/2`, zero equalities, treewidth `Omega(r)`), local `<=4`-variable
+symbolic `F_2` extraction + Gaussian elimination compiles a verified
+`IdealProofTrace` in `O(r^4)` lines. See
+[Stage 4 constructive synthesis](algebraic/investigations/stage4-constructive-synthesis.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

@@ -1126,3 +1126,295 @@ class BooleanIdealCertifier(CandidateAlgorithm):
         lp = instance.lp_relaxation()
         return (Formulation(kind="lp_relaxation", rows=lp.m, cols=lp.n,
                             nnz=lp.nnz, max_abs_coeff=instance.max_abs_coeff()),)
+
+
+@register
+class Stage4CcedCertifier(CandidateAlgorithm):
+    """Stage 4 unified synthesis: CCED + Split-and-Reduce + GF(2) symbolic extraction
+    + Farkas/Mod-q/treewidth compiled into deterministic F_2 `IdealProofTrace` certificates.
+
+    One-sided and exact whenever it returns ``optimal`` or ``infeasible``.
+    Honest fallback to ``unknown`` when state/treewidth budgets are exceeded.
+    """
+
+    name = "stage4_cced_certifier"
+    description = (
+        "Unified Stage-4 compositional elimination-DAG (CCED) with XOR-merged "
+        "state wires, SAT-clamping, overlap/completeness-radius ordering, "
+        "certified Split-and-Reduce, GF(2) symbolic extraction, and F_2 "
+        "IdealProofTrace verification."
+    )
+    MAX_CCED_STATES = 4096
+    MAX_CCED_TRACE_STATES = 32
+    MAX_CCED_TRACE_N = 8
+    MAX_CCED_TRACE_M = 8
+    MAX_TW = 7
+    MAX_TRACE_N = 8
+    MAX_TRACE_ACTIVE_ROWS = 6
+    MAX_MODQ_TRACE_N = 6
+    MAX_GF2_TRACE_N = 36
+
+    def solve(self, instance):
+        from .ideal_circuits import (
+            compile_farkas_ideal_certificate,
+            find_exact_farkas_multipliers,
+        )
+        from .ideal_solvers import (
+            TinyPrimeCarryIdeal,
+            compile_mod_q_equality_certificate,
+            compile_treewidth_bip,
+            extract_equality_system,
+            find_mod_q_equality_contradiction,
+        )
+        from .stage4_synthesis import (
+            build_cced_dag,
+            compile_cced_ideal_certificate,
+            compile_gf2_symbolic_extraction_certificate,
+            compile_split_and_reduce_certificate,
+            detect_affine_shift_split,
+        )
+        from .verifier import verify_feasible
+
+        n = instance.n
+        m = instance.m
+        A = tuple(tuple(int(v) for v in row) for row in instance.A)
+        b = tuple(int(v) for v in instance.b)
+
+        if m == 0:
+            x = tuple(1 if instance.c[i] < 0 else 0 for i in range(n))
+            if verify_feasible(instance, x):
+                return CandidateResult(
+                    status="optimal", x=x,
+                    objective=instance.objective_at(x),
+                    note="unconstrained binary minimization",
+                    formulations=self.formulations(instance),
+                )
+
+        # 1. Exact LP relaxation & Farkas IdealProofTrace
+        lp = instance.lp_relaxation()
+        try:
+            lp_res = ExactSimplexSolver().solve_lp(lp)
+        except ValueError:
+            lp_res = None
+
+        if lp_res is not None and lp_res.status == "optimal" and _integral_01(lp_res.x):
+            x = tuple(int(v) for v in lp_res.x)
+            if verify_feasible(instance, x):
+                return CandidateResult(
+                    status="optimal", x=x,
+                    objective=instance.objective_at(x),
+                    note="LP relaxation optimal at binary vertex",
+                    formulations=self.formulations(instance),
+                )
+
+        if lp_res is not None and lp_res.status == "infeasible":
+            lam = find_exact_farkas_multipliers(A, b, n)
+            if lam is not None:
+                active = sum(1 for v in lam if v > 0)
+                max_lam = max(lam) if lam else 0
+                if n <= self.MAX_TRACE_N and active <= self.MAX_TRACE_ACTIVE_ROWS and max_lam <= 64:
+                    cert = compile_farkas_ideal_certificate(A, b, n, lam)
+                    if cert is not None and cert.get("trace_verified"):
+                        return CandidateResult(
+                            status="infeasible",
+                            note=(
+                                f"F_2 Farkas ideal trace verified "
+                                f"(gates={cert['total_gates']}, lines={cert['trace_lines']})"
+                            ),
+                            formulations=self.formulations(instance),
+                        )
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"exact integer Farkas certificate (active_rows={active})",
+                    formulations=self.formulations(instance),
+                )
+
+        # 2. Certified Mod-q equality contradiction
+        eq_rows = extract_equality_system(A, b)
+        if eq_rows:
+            mc = find_mod_q_equality_contradiction(A, b)
+            if mc is not None:
+                col_le = [sum(mc.lam_le[j] * A[j][i] for j in range(m)) for i in range(n)]
+                col_ge = [sum(mc.lam_ge[j] * A[j][i] for j in range(m)) for i in range(n)]
+                rhs_le = sum(mc.lam_le[j] * b[j] for j in range(m))
+                rhs_ge = sum(mc.lam_ge[j] * b[j] for j in range(m))
+                ok_mod = (
+                    all(v >= 0 for v in mc.lam_le)
+                    and all(v >= 0 for v in mc.lam_ge)
+                    and col_le == [mc.q * wi for wi in mc.w]
+                    and col_ge == [-mc.q * wi for wi in mc.w]
+                    and rhs_le == mc.q * mc.q_star + mc.rem
+                    and rhs_ge == -(mc.q * mc.q_star + mc.rem)
+                    and (mc.q == 0 or 1 <= mc.rem < mc.q)
+                )
+                if ok_mod:
+                    within_modq = (
+                        n <= self.MAX_MODQ_TRACE_N
+                        and mc.q <= 19
+                        and len(A) <= 10
+                        and max((abs(v) for v in mc.w), default=0) <= 64
+                        and max((v for v in mc.lam_le + mc.lam_ge), default=0) <= 32
+                    )
+                    if within_modq:
+                        cert = compile_mod_q_equality_certificate(A, b, n, mc)
+                        if cert is not None and cert.get("trace_verified"):
+                            return CandidateResult(
+                                status="infeasible",
+                                note=(
+                                    f"mod-{mc.q} equality F_2 ideal trace verified "
+                                    f"(gates={cert['total_gates']}, lines={cert['trace_lines']})"
+                                ),
+                                formulations=self.formulations(instance),
+                            )
+                    return CandidateResult(
+                        status="infeasible",
+                        note=f"verified mod-{mc.q} equality contradiction (rem={mc.rem})",
+                        formulations=self.formulations(instance),
+                    )
+
+        # 3. Stage-4 Local Symbolic GF(2) Extraction + Gaussian Elimination
+        gf2_res = compile_gf2_symbolic_extraction_certificate(
+            A, b, n,
+            max_block_vars=4,
+            build_ideal_proof=(n <= self.MAX_GF2_TRACE_N and m <= 128),
+        )
+        if gf2_res is not None and gf2_res["status"] == "infeasible":
+            if gf2_res.get("trace_verified"):
+                return CandidateResult(
+                    status="infeasible",
+                    note=(
+                        f"GF(2) symbolic extraction F_2 ideal trace verified "
+                        f"(eqs={gf2_res['used_equations']}, gates={gf2_res['total_gates']}, "
+                        f"lines={gf2_res['trace_lines']})"
+                    ),
+                    formulations=self.formulations(instance),
+                )
+            return CandidateResult(
+                status="infeasible",
+                note=f"GF(2) symbolic extraction contradiction (eqs={gf2_res['used_equations']})",
+                formulations=self.formulations(instance),
+            )
+
+        # 4. Stage-4 Certified Affine-Shift Split-and-Reduce
+        aff_split = detect_affine_shift_split(A, b, n)
+        if aff_split is not None:
+            build_sr_trace = (n <= 4 and aff_split.base.bit_length() <= 14)
+            sr_res = compile_split_and_reduce_certificate(
+                A, b, n, aff_split,
+                c=instance.c,
+                max_states=self.MAX_CCED_STATES,
+                build_ideal_proof=build_sr_trace,
+            )
+            if sr_res is not None:
+                if sr_res["status"] == "optimal":
+                    x = sr_res["x"]
+                    if verify_feasible(instance, x):
+                        return CandidateResult(
+                            status="optimal", x=x,
+                            objective=instance.objective_at(x),
+                            note=(
+                                f"Split-and-Reduce + CCED optimal "
+                                f"(k*={aff_split.k_star}, states={sr_res['cced_states']})"
+                            ),
+                            formulations=self.formulations(instance),
+                        )
+                elif sr_res["status"] == "infeasible":
+                    extra = (
+                        f", gates={sr_res['total_gates']}, lines={sr_res['trace_lines']}"
+                        if sr_res.get("trace_verified") else ""
+                    )
+                    return CandidateResult(
+                        status="infeasible",
+                        note=(
+                            f"Split-and-Reduce + CCED infeasible "
+                            f"(k*={aff_split.k_star}, states={sr_res['cced_states']}{extra})"
+                        ),
+                        formulations=self.formulations(instance),
+                    )
+
+        # 5. Stage-4 Unified CCED (XOR-merged DAG + SAT-clamping + overlap + completeness-radius)
+        cced_res = build_cced_dag(instance, max_states=self.MAX_CCED_STATES)
+        if cced_res.status == "optimal" and cced_res.x is not None:
+            if verify_feasible(instance, cced_res.x):
+                return CandidateResult(
+                    status="optimal", x=cced_res.x,
+                    objective=cced_res.objective,
+                    note=cced_res.note,
+                    formulations=self.formulations(instance),
+                )
+        elif cced_res.status == "infeasible":
+            within_cced_trace = (
+                n <= self.MAX_CCED_TRACE_N
+                and m <= self.MAX_CCED_TRACE_M
+                and cced_res.total_states <= self.MAX_CCED_TRACE_STATES
+                and instance.max_abs_coeff().bit_length() <= 16
+            )
+            if within_cced_trace:
+                cert = compile_cced_ideal_certificate(A, b, n, cced_res)
+                if cert is not None and cert.get("trace_verified"):
+                    return CandidateResult(
+                        status="infeasible",
+                        note=(
+                            f"CCED F_2 ideal trace verified "
+                            f"(states={cert['cced_states']}, gates={cert['total_gates']}, "
+                            f"lines={cert['trace_lines']})"
+                        ),
+                        formulations=self.formulations(instance),
+                    )
+            return CandidateResult(
+                status="infeasible",
+                note=cced_res.note,
+                formulations=self.formulations(instance),
+            )
+
+        # 6. Tiny-prime carry filter (for wide multi-row equalities)
+        if eq_rows:
+            carry = TinyPrimeCarryIdeal(
+                tuple(er.coeffs for er in eq_rows),
+                tuple(er.rhs for er in eq_rows),
+                n,
+            )
+            c_status, _ = carry.solve_linear_and_low_arity()
+            if c_status == "infeasible":
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"tiny-prime carry ideal contradiction mod p={carry.p}",
+                    formulations=self.formulations(instance),
+                )
+
+        # 7. Bounded-treewidth fallback
+        tw_res = compile_treewidth_bip(
+            instance,
+            max_tw=self.MAX_TW,
+            build_ideal_proof=(n <= 10 and m <= 16),
+            max_ideal_tw=4,
+        )
+        if tw_res is not None:
+            if tw_res["status"] == "optimal":
+                x = tw_res["x"]
+                if verify_feasible(instance, x):
+                    return CandidateResult(
+                        status="optimal", x=x,
+                        objective=tw_res["objective"],
+                        note=f"bounded-treewidth exact DP (tw={tw_res['treewidth']})",
+                        formulations=self.formulations(instance),
+                    )
+            elif tw_res["status"] == "infeasible":
+                cert = tw_res.get("certificate")
+                extra = f", gates={cert['total_gates']}" if cert else ""
+                return CandidateResult(
+                    status="infeasible",
+                    note=f"bounded-treewidth certificate (tw={tw_res['treewidth']}{extra})",
+                    formulations=self.formulations(instance),
+                )
+
+        return CandidateResult(
+            status="unknown",
+            note="outside bounded Stage-4 CCED/Split/GF(2)/LP/Mod-q/treewidth budgets",
+            formulations=self.formulations(instance),
+        )
+
+    def formulations(self, instance):
+        lp = instance.lp_relaxation()
+        return (Formulation(kind="lp_relaxation", rows=lp.m, cols=lp.n,
+                            nnz=lp.nnz, max_abs_coeff=instance.max_abs_coeff()),)

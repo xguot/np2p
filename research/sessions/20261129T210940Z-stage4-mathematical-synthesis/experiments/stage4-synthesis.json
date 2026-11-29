@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "name": "stage4-synthesis",
+  "description": "Benchmark stage4_cced_certifier against boolean_ideal_certifier, CG, Gomory, and joint-residue certifiers across structural, equality, and random BIP families.",
+  "candidates": [
+    "stage4_cced_certifier",
+    "boolean_ideal_certifier",
+    "cg_closure_solver",
+    "gomory_cut_solver",
+    "joint_residue_certifier"
+  ],
+  "cases": [
+    {"family": "pigeonhole", "params": {"n_holes": 2, "trials": 1}},
+    {"family": "pigeonhole", "params": {"n_holes": 3, "trials": 1}},
+    {"family": "odd_cycle", "params": {}},
+    {"family": "vertex_cover", "params": {}},
+    {"family": "gap", "params": {}},
+    {"family": "modular_twin", "params": {"M": 12, "trials": 2}},
+    {"family": "subset_sum_equality", "params": {"n": 8, "seed": 2026, "trials": 6}},
+    {"family": "superincreasing", "params": {"n": 8, "seed": 2026, "trials": 4}},
+    {"family": "matching", "params": {"k": 4, "seed": 2026, "trials": 3}},
+    {"family": "planted", "params": {"n": 8, "m": 12, "seed": 2026, "trials": 6}},
+    {"family": "3sat", "params": {"n_vars": 8, "n_clauses": 20, "seed": 2026, "trials": 6}},
+    {"family": "3sat", "params": {"n_vars": 14, "n_clauses": 56, "seed": 2026, "trials": 3}},
+    {"family": "random", "params": {"n": 8, "m": 12, "seed": 2026, "trials": 6}},
+    {"family": "random", "params": {"n": 14, "m": 20, "seed": 2026, "trials": 3}},
+    {"family": "triangles", "params": {"n": 8, "seed": 2026, "trials": 4}},
+    {"family": "subset_sum_equality", "params": {"n": 14, "seed": 2026, "trials": 3}}
+  ],
+  "limits": {
+    "max_variables": 16,
+    "max_input_bits": 100000,
+    "max_instances": 60,
+    "wall_seconds": 180,
+    "max_output_bytes": 4194304
+  }
+}
