@@ -10,17 +10,18 @@
     "max_wall_seconds": 3600,
     "provider_budget_usd": null
   },
+  "concluded_utc": "2026-11-29T21:41:26+00:00",
   "created_utc": "2026-11-29T21:09:40+00:00",
   "id": "20261129T210940Z-stage4-mathematical-synthesis",
   "iterations_completed": 0,
   "objective": "Complete Stage 4 through rigorous mathematical synthesis of consolidated research: combine symbolic elimination, compositional state DAGs, and deterministic Boolean-ideal proof traces into a general constructive mechanism, and analyze elimination of exponential complexity and structural restrictions with proofs, universal correctness, and worst-case bit complexity.",
-  "outcome": null,
+  "outcome": "restricted",
   "provider_budget_attested_utc": null,
   "provider_budget_usd": null,
   "schema_version": 1,
-  "status": "active",
+  "status": "concluded",
   "title": "Stage4 Mathematical Synthesis",
-  "updated_utc": "2026-11-29T21:09:40+00:00",
+  "updated_utc": "2026-11-29T21:41:26+00:00",
   "wall_seconds_used": 0.0,
   "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261129T210940Z-stage4-mathematical-synthesis"
 }
