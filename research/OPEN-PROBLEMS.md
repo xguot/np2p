@@ -79,12 +79,17 @@ bounded-auxiliary carry extensions as a route to the unrestricted objective.
 Because `IdealProofTrace` already p-simulates Extended Frege, the proof system
 itself is not the bottleneck. The concrete next research questions are:
 
-- **Non-order-based global reductions into `IdealProofTrace`:** Construct
-  deterministic polynomial-time global reductions (such as radix/mixed-base
-  unpacking, global polyhedral/dual compilation, and generalized basis or
-  split-and-reduce transformations) that do not summarize variable prefixes,
-  compile directly into verified `IdealProofTrace` certificates, and clear
-  `J_k` (and its infeasible relatives) alongside `F_k` and `H_r`.
+- **Non-order-based global reductions into `IdealProofTrace`:** Stage 5 cleared
+  the `J_k` gate (canonical, weighted, and infeasible Hall relatives, in
+  power-of-2 and arbitrary bases `B > k`) in polynomial time via global
+  carry-free radix unpacking + Birkhoff/Hungarian/Hall compilation into
+  verified `IdealProofTrace` (`stage5_non_order_certifier`). The next concrete
+  constructive target inside `P` is the non-bipartite Tutte-barrier matching
+  family `T_r` (requiring certified rank-1 Edmonds odd-set / blossom cut
+  compilation into `IdealProofTrace`); beyond `P`, the frontier is
+  carry-entangled Subset Sum (where `sum(w_i mod M) >= M` for all `M >= 2`)
+  and non-affine high-treewidth 3-SAT. See
+  [Stage 5 non-order certified reductions](algebraic/investigations/stage5-non-order-certified-reductions.md).
 - **Automating `IdealProofTrace` from implicit circuits:** Determine which
   polynomial-size Tseitin / bit-sliced transfer representations admit
   polynomial-time certified refutation compilation without hitting the

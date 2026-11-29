@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "name": "stage5-non-order",
+  "started_utc": "2026-11-29T22:14:37+00:00",
+  "repo_commit": "44fd255d6aefcdc00eb98d2cd3947e382889f252",
+  "config_sha256": "7cfb8dbfdac01a66c816b3c253cb0fe3f6070c8957e6cf1e679eda4cda6d384b",
+  "cases": [
+    {
+      "family": "pigeonhole",
+      "params": {
+        "n_holes": 2,
+        "trials": 1
+      },
+      "instance_names": [
+        "pigeonhole-2"
+      ]
+    },
+    {
+      "family": "pigeonhole",
+      "params": {
+        "n_holes": 3,
+        "trials": 1
+      },
+      "instance_names": [
+        "pigeonhole-3"
+      ]
+    },
+    {
+      "family": "odd_cycle",
+      "params": {},
+      "instance_names": [
+        "odd-cycle-K3"
+      ]
+    },
+    {
+      "family": "vertex_cover",
+      "params": {},
+      "instance_names": [
+        "vertex-cover-K3"
+      ]
+    },
+    {
+      "family": "gap",
+      "params": {},
+      "instance_names": [
+        "simple-gap"
+      ]
+    },
+    {
+      "family": "modular_twin",
+      "params": {
+        "M": 12,
+        "trials": 2
+      },
+      "instance_names": [
+        "modtwin-sol-12-0",
+        "modtwin-unsol-12-0",
+        "modtwin-sol-12-1",
+        "modtwin-unsol-12-1"
+      ]
+    },
+    {
+      "family": "subset_sum_equality",
+      "params": {
+        "n": 8,
+        "seed": 2026,
+        "trials": 6
+      },
+      "instance_names": [
+        "sseq-8-2026-0",
+        "sseq-8-2026-1",
+        "sseq-8-2026-2",
+        "sseq-8-2026-3",
+        "sseq-8-2026-4",
+        "sseq-8-2026-5"
+      ]
+    },
+    {
+      "family": "superincreasing",
+      "params": {
+        "n": 8,
+        "seed": 2026,
+        "trials": 4
+      },
+      "instance_names": [
+        "superinc-8-2026-0",
+        "superinc-8-2026-1",
+        "superinc-8-2026-2",
+        "superinc-8-2026-3"
+      ]
+    },
+    {
+      "family": "matching",
+      "params": {
+        "k": 4,
+        "seed": 2026,
+        "trials": 3
+      },
+      "instance_names": [
+        "matching-4-2026-0",
+        "matching-4-2026-1",
+        "matching-4-2026-2"
+      ]
+    },
+    {
+      "family": "planted",
+      "params": {
+        "n": 8,
+        "m": 12,
+        "seed": 2026,
+        "trials": 6
+      },
+      "instance_names": [
+        "planted-8-12-2026-0",
+        "planted-8-12-2026-1",
+        "planted-8-12-2026-2",
+        "planted-8-12-2026-3",
+        "planted-8-12-2026-4",
+        "planted-8-12-2026-5"
+      ]
+    },
+    {
+      "family": "3sat",
+      "params": {
+        "n_vars": 8,
+        "n_clauses": 20,
+        "seed": 2026,
+        "trials": 6
+      },
+      "instance_names": [
+        "3sat-8-20-2026-0",
+        "3sat-8-20-2026-1",
+        "3sat-8-20-2026-2",
+        "3sat-8-20-2026-3",
+        "3sat-8-20-2026-4",
+        "3sat-8-20-2026-5"
+      ]
+    },
+    {
+      "family": "3sat",
+      "params": {
+        "n_vars": 14,
+        "n_clauses": 56,
+        "seed": 2026,
+        "trials": 3
+      },
+      "instance_names": [
+        "3sat-14-56-2026-0",
+        "3sat-14-56-2026-1",
+        "3sat-14-56-2026-2"
+      ]
+    },
+    {
+      "family": "random",
+      "params": {
+        "n": 8,
+        "m": 12,
+        "seed": 2026,
+        "trials": 6
+      },
+      "instance_names": [
+        "random-8-12-2026-0",
+        "random-8-12-2026-1",
+        "random-8-12-2026-2",
+        "random-8-12-2026-3",
+        "random-8-12-2026-4",
+        "random-8-12-2026-5"
+      ]
+    },
+    {
+      "family": "random",
+      "params": {
+        "n": 14,
+        "m": 20,
+        "seed": 2026,
+        "trials": 3
+      },
+      "instance_names": [
+        "random-14-20-2026-0",
+        "random-14-20-2026-1",
+        "random-14-20-2026-2"
+      ]
+    },
+    {
+      "family": "triangles",
+      "params": {
+        "n": 8,
+        "seed": 2026,
+        "trials": 4
+      },
+      "instance_names": [
+        "tvd-random-8-2026-0",
+        "tvd-random-8-2026-1",
+        "tvd-random-8-2026-2",
+        "tvd-random-8-2026-3"
+      ]
+    },
+    {
+      "family": "subset_sum_equality",
+      "params": {
+        "n": 14,
+        "seed": 2026,
+        "trials": 3
+      },
+      "instance_names": [
+        "sseq-14-2026-0",
+        "sseq-14-2026-1",
+        "sseq-14-2026-2"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "candidate": "stage5_non_order_certifier",
+      "verdicts": {
+        "correct": 53
+      },
+      "instances": 53
+    },
+    {
+      "candidate": "stage4_cced_certifier",
+      "verdicts": {
+        "correct": 53
+      },
+      "instances": 53
+    },
+    {
+      "candidate": "boolean_ideal_certifier",
+      "verdicts": {
+        "correct": 47,
+        "unresolved": 6
+      },
+      "instances": 53
+    },
+    {
+      "candidate": "cg_closure_solver",
+      "verdicts": {
+        "correct": 25,
+        "unresolved": 28
+      },
+      "instances": 53
+    },
+    {
+      "candidate": "gomory_cut_solver",
+      "verdicts": {
+        "correct": 52,
+        "unresolved": 1
+      },
+      "instances": 53
+    }
+  ],
+  "records": {
+    "instances": 53,
+    "experiments": 1,
+    "runs": 265,
+    "counterexamples": 0,
+    "conjectures": 0,
+    "approaches": 0
+  },
+  "interpretation": "Finite evaluation detects errors; it does not prove universal correctness or polynomial complexity."
+}
