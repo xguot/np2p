@@ -39,6 +39,17 @@ worst-case bit bound.
   `optimal` or `infeasible`, returning `unknown` outside declared state and
   treewidth budgets (`MAX_CCED_STATES=4096`, `MAX_TW=7`). See
   [`stage4-constructive-synthesis.md`](algebraic/investigations/stage4-constructive-synthesis.md).
+- `stage5_non_order_certifier` prepends global non-order-based carry-free
+  radix / mixed-base unpacking (power-of-2 bit-block & arbitrary integer radix)
+  and exact `O(k^3)` Birkhoff/Hungarian primal-dual & Hall-violator compilation
+  (plus unpacked LP/Farkas, unpacked Mod-`q`, and unpacked local `F_2`
+  extraction) directly into verified `IdealProofTrace` certificates before the
+  bounded Stage-4 fallback. Clears `J_k` (canonical, weighted, and infeasible
+  Hall relatives across arbitrary bases `B > k`), `F_k`, and `H_r` in
+  polynomial time; strictly one-sided exact, returning `unknown` outside
+  declared budgets. Stalls on the non-bipartite Tutte-barrier family `T_r`
+  (in `P`) and on carry-entangled / non-affine hard BIPs. See
+  [`stage5-non-order-certified-reductions.md`](algebraic/investigations/stage5-non-order-certified-reductions.md).
 - `cg_closure_solver`, `gomory_cut_solver`, `triangle_lp_certifier`, and
   `triangle_transversal_solver` are bounded or restricted methods whose
   hypotheses and failure modes are recorded in the combinatorial and

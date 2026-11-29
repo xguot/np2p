@@ -215,6 +215,26 @@ decide all of `P`, and no amount of work inside order decomposition can yield
 the target algorithm. Detail in
 [the Stage 5 note](algebraic/investigations/stage5-order-decomposition-limits.md).
 
+**Proved Stage-5 non-order-based certified reductions (clears `J_k` into `IdealProofTrace`).**
+Global carry-free radix / mixed-base unpacking (power-of-2 bit-block scan in
+`O(n L)` plus arbitrary integer radix peeling via pairwise/suffix gcds with
+strict no-carry check `sum(w_i mod M) < M`), composed with exact `O(k^3)`
+Birkhoff/Hungarian primal-dual assignment & Hall-violator extraction, unpacked
+LP/Farkas, unpacked Mod-`q`, and unpacked local `<=5`-var `F_2` symbolic
+extraction (`stage5_non_order_certifier`), clears `J_k` (canonical `c = 0`,
+arbitrary weighted `c != 0`, and every infeasible bipartite subgraph / Hall
+violator `J_k_hall`, in both power-of-2 and arbitrary integer bases `B > k`)
+in deterministic polynomial time without variable ordering or prefix state
+DAGs. Direct zero-carry bit-block decomposition inside `BitSliceBuilder` and
+4-Farkas/4-bridge arbitrary-radix peeling compile both Hall infeasibility
+(`T in I_n`) and Hungarian dual global optimality (`T * [c^T x <= C* - 1] in I_n`)
+directly into deterministically verified `IdealProofTrace` certificates of
+polynomial size over `F_2`. The next concrete separating family inside `P` is
+proved to be the non-bipartite Tutte-barrier matching family `T_r` (`4r+6`
+vertices, infeasible, LP-feasible even unpacked, admitting an explicit integer
+`Z`-solution so Mod-`q`/SNF blind). See
+[Stage 5 non-order certified reductions](algebraic/investigations/stage5-non-order-certified-reductions.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

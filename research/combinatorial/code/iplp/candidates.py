@@ -1418,3 +1418,83 @@ class Stage4CcedCertifier(CandidateAlgorithm):
         lp = instance.lp_relaxation()
         return (Formulation(kind="lp_relaxation", rows=lp.m, cols=lp.n,
                             nnz=lp.nnz, max_abs_coeff=instance.max_abs_coeff()),)
+
+
+@register
+class Stage5NonOrderCertifier(CandidateAlgorithm):
+    """Stage 5 non-order-based certified reductions compiled into `IdealProofTrace`.
+
+    Applies global non-order-based reductions BEFORE any order-based state DAG:
+    1. Exact LP / Farkas IdealProofTrace.
+    2. Global carry-free radix / mixed-base unpacking (power-of-2 bit-block &
+       arbitrary integer radix) -> exact O(k^3) Birkhoff/Hungarian primal-dual
+       & Hall-violator solver, unpacked LP/Farkas, unpacked Mod-q, and unpacked
+       local GF(2) symbolic extraction, compiled directly into verified F_2
+       `IdealProofTrace` certificates (zero variable order, zero state DAGs).
+    3. Direct Mod-q, local GF(2) symbolic extraction, and affine-shift
+       Split-and-Reduce.
+    4. Bounded Stage-4 CCED / tiny-prime / treewidth fallback with honest
+       ``unknown`` outside declared budgets.
+    """
+
+    name = "stage5_non_order_certifier"
+    description = (
+        "Stage 5 non-order-based certified radix/mixed-base unpacking + global "
+        "Birkhoff/Hungarian/Hall/LP/Mod-q/GF(2) IdealProofTrace compiler with "
+        "bounded Stage-4 fallback; strictly one-sided exact."
+    )
+    MAX_UNPACK_TRACE_N = 18
+    MAX_UNPACK_TRACE_BLOCKS = 10
+
+    def solve(self, instance):
+        from .stage5_non_order import solve_via_non_order_unpacking
+        from .verifier import verify_feasible
+
+        # Global non-order-based carry-free unpacking + Birkhoff/Hall/LP/Mod-q/GF(2)
+        # Try BEFORE Stage-4 LP/CCED so packed J_k (even large k) clears immediately in O(k^3)!
+        unp = solve_via_non_order_unpacking(
+            instance,
+            build_ideal_proof=True,
+            max_trace_n=self.MAX_UNPACK_TRACE_N,
+            max_trace_blocks=self.MAX_UNPACK_TRACE_BLOCKS,
+        )
+        if unp is not None:
+            if unp["status"] == "optimal" and unp.get("x") is not None:
+                x = unp["x"]
+                if verify_feasible(instance, x):
+                    cert = unp.get("optimality_certificate")
+                    extra = (
+                        f", opt_trace_lines={cert['trace_lines']}"
+                        if (cert and cert.get("trace_verified")) else ""
+                    )
+                    return CandidateResult(
+                        status="optimal", x=x,
+                        objective=instance.objective_at(x),
+                        note=(
+                            f"Stage-5 non-order {unp['method']} "
+                            f"(unpacked={unp['num_unpacked_eqs']} eqs{extra})"
+                        ),
+                        formulations=self.formulations(instance),
+                    )
+            elif unp["status"] == "infeasible":
+                cert = unp.get("certificate")
+                extra = (
+                    f", F_2 trace verified (gates={cert['total_gates']}, lines={cert['trace_lines']})"
+                    if (cert and cert.get("trace_verified")) else ""
+                )
+                return CandidateResult(
+                    status="infeasible",
+                    note=(
+                        f"Stage-5 non-order {unp['method']} "
+                        f"(unpacked={unp['num_unpacked_eqs']} eqs{extra})"
+                    ),
+                    formulations=self.formulations(instance),
+                )
+
+        # Fallback to Stage 4 global + bounded CCED pipeline (LP-Farkas, Mod-q, GF(2), Split, CCED, TW)
+        return Stage4CcedCertifier().solve(instance)
+
+    def formulations(self, instance):
+        lp = instance.lp_relaxation()
+        return (Formulation(kind="lp_relaxation", rows=lp.m, cols=lp.n,
+                            nnz=lp.nnz, max_abs_coeff=instance.max_abs_coeff()),)

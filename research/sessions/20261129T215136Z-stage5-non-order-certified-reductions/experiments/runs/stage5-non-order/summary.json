@@ -1,0 +1,262 @@
+{
+  "cases": [
+    {
+      "family": "pigeonhole",
+      "instance_names": [
+        "pigeonhole-2"
+      ],
+      "params": {
+        "n_holes": 2,
+        "trials": 1
+      }
+    },
+    {
+      "family": "pigeonhole",
+      "instance_names": [
+        "pigeonhole-3"
+      ],
+      "params": {
+        "n_holes": 3,
+        "trials": 1
+      }
+    },
+    {
+      "family": "odd_cycle",
+      "instance_names": [
+        "odd-cycle-K3"
+      ],
+      "params": {}
+    },
+    {
+      "family": "vertex_cover",
+      "instance_names": [
+        "vertex-cover-K3"
+      ],
+      "params": {}
+    },
+    {
+      "family": "gap",
+      "instance_names": [
+        "simple-gap"
+      ],
+      "params": {}
+    },
+    {
+      "family": "modular_twin",
+      "instance_names": [
+        "modtwin-sol-12-0",
+        "modtwin-unsol-12-0",
+        "modtwin-sol-12-1",
+        "modtwin-unsol-12-1"
+      ],
+      "params": {
+        "M": 12,
+        "trials": 2
+      }
+    },
+    {
+      "family": "subset_sum_equality",
+      "instance_names": [
+        "sseq-8-2026-0",
+        "sseq-8-2026-1",
+        "sseq-8-2026-2",
+        "sseq-8-2026-3",
+        "sseq-8-2026-4",
+        "sseq-8-2026-5"
+      ],
+      "params": {
+        "n": 8,
+        "seed": 2026,
+        "trials": 6
+      }
+    },
+    {
+      "family": "superincreasing",
+      "instance_names": [
+        "superinc-8-2026-0",
+        "superinc-8-2026-1",
+        "superinc-8-2026-2",
+        "superinc-8-2026-3"
+      ],
+      "params": {
+        "n": 8,
+        "seed": 2026,
+        "trials": 4
+      }
+    },
+    {
+      "family": "matching",
+      "instance_names": [
+        "matching-4-2026-0",
+        "matching-4-2026-1",
+        "matching-4-2026-2"
+      ],
+      "params": {
+        "k": 4,
+        "seed": 2026,
+        "trials": 3
+      }
+    },
+    {
+      "family": "planted",
+      "instance_names": [
+        "planted-8-12-2026-0",
+        "planted-8-12-2026-1",
+        "planted-8-12-2026-2",
+        "planted-8-12-2026-3",
+        "planted-8-12-2026-4",
+        "planted-8-12-2026-5"
+      ],
+      "params": {
+        "m": 12,
+        "n": 8,
+        "seed": 2026,
+        "trials": 6
+      }
+    },
+    {
+      "family": "3sat",
+      "instance_names": [
+        "3sat-8-20-2026-0",
+        "3sat-8-20-2026-1",
+        "3sat-8-20-2026-2",
+        "3sat-8-20-2026-3",
+        "3sat-8-20-2026-4",
+        "3sat-8-20-2026-5"
+      ],
+      "params": {
+        "n_clauses": 20,
+        "n_vars": 8,
+        "seed": 2026,
+        "trials": 6
+      }
+    },
+    {
+      "family": "3sat",
+      "instance_names": [
+        "3sat-14-56-2026-0",
+        "3sat-14-56-2026-1",
+        "3sat-14-56-2026-2"
+      ],
+      "params": {
+        "n_clauses": 56,
+        "n_vars": 14,
+        "seed": 2026,
+        "trials": 3
+      }
+    },
+    {
+      "family": "random",
+      "instance_names": [
+        "random-8-12-2026-0",
+        "random-8-12-2026-1",
+        "random-8-12-2026-2",
+        "random-8-12-2026-3",
+        "random-8-12-2026-4",
+        "random-8-12-2026-5"
+      ],
+      "params": {
+        "m": 12,
+        "n": 8,
+        "seed": 2026,
+        "trials": 6
+      }
+    },
+    {
+      "family": "random",
+      "instance_names": [
+        "random-14-20-2026-0",
+        "random-14-20-2026-1",
+        "random-14-20-2026-2"
+      ],
+      "params": {
+        "m": 20,
+        "n": 14,
+        "seed": 2026,
+        "trials": 3
+      }
+    },
+    {
+      "family": "triangles",
+      "instance_names": [
+        "tvd-random-8-2026-0",
+        "tvd-random-8-2026-1",
+        "tvd-random-8-2026-2",
+        "tvd-random-8-2026-3"
+      ],
+      "params": {
+        "n": 8,
+        "seed": 2026,
+        "trials": 4
+      }
+    },
+    {
+      "family": "subset_sum_equality",
+      "instance_names": [
+        "sseq-14-2026-0",
+        "sseq-14-2026-1",
+        "sseq-14-2026-2"
+      ],
+      "params": {
+        "n": 14,
+        "seed": 2026,
+        "trials": 3
+      }
+    }
+  ],
+  "config_sha256": "7cfb8dbfdac01a66c816b3c253cb0fe3f6070c8957e6cf1e679eda4cda6d384b",
+  "interpretation": "Finite evaluation detects errors; it does not prove universal correctness or polynomial complexity.",
+  "name": "stage5-non-order",
+  "records": {
+    "approaches": 0,
+    "conjectures": 0,
+    "counterexamples": 0,
+    "experiments": 1,
+    "instances": 53,
+    "runs": 265
+  },
+  "repo_commit": "44fd255d6aefcdc00eb98d2cd3947e382889f252",
+  "results": [
+    {
+      "candidate": "stage5_non_order_certifier",
+      "instances": 53,
+      "verdicts": {
+        "correct": 53
+      }
+    },
+    {
+      "candidate": "stage4_cced_certifier",
+      "instances": 53,
+      "verdicts": {
+        "correct": 53
+      }
+    },
+    {
+      "candidate": "boolean_ideal_certifier",
+      "instances": 53,
+      "verdicts": {
+        "correct": 47,
+        "unresolved": 6
+      }
+    },
+    {
+      "candidate": "cg_closure_solver",
+      "instances": 53,
+      "verdicts": {
+        "correct": 25,
+        "unresolved": 28
+      }
+    },
+    {
+      "candidate": "gomory_cut_solver",
+      "instances": 53,
+      "verdicts": {
+        "correct": 52,
+        "unresolved": 1
+      }
+    }
+  ],
+  "schema_version": 1,
+  "started_utc": "2026-11-29T22:14:37+00:00",
+  "status": "complete"
+}

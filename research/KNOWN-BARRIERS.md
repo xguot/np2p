@@ -337,3 +337,43 @@ Two sharper barriers are proved in
   non-automatability theorem for Extended Frege (Krajíček–Pudlák 1998), even
   finding short `IdealProofTrace` proofs whenever they exist cannot be done in
   deterministic polynomial time unless factoring/RSA is in `P`.
+
+### Stage-5 non-order separating family `T_r` (inside `P`) and beyond-`P` barriers
+
+While Stage-5 non-order carry-free radix unpacking + global bipartite/LP/Farkas
+compilation clears the entire `J_k` family (canonical, weighted, Hall-infeasible,
+and arbitrary non-power-of-2 bases `B > k`) in polynomial time directly into
+verified `IdealProofTrace` over `F_2`, three concrete barriers remain (proved in
+[Stage 5 non-order certified reductions](algebraic/investigations/stage5-non-order-certified-reductions.md)):
+
+- **Next concrete separating family inside `P`: non-bipartite Tutte-barrier
+  perfect matching `T_r` (proved unconditionally against Stage-5 compiler).**
+  For `r >= 1`, `T_r` consists of `r` hub vertices fully joined to the apex
+  vertices of `r + 2` disjoint triangles (`|V| = 4r + 6` even, `|E| = (r+3)(r+2)`),
+  encoded either as its `|V|`-row degree-1 system `M x = 1` or radix-packed into
+  one base-`B` equality. Every `T_r` is:
+  1. in `P` (decided in `O(|V|^3)` by Edmonds' blossom algorithm, 1965);
+  2. infeasible (removing the `r` hubs leaves `r + 2` odd components, Tutte
+     defect `2`);
+  3. **LP-feasible even after exact radix unpacking**: setting `x(hub, apex) =
+     x(a, b) = x(a, c) = 1/(r+2)` and `x(b, c) = (r+1)/(r+2)` satisfies `M x = 1`
+     with `0 < x < 1`, so no unpacked Farkas certificate exists;
+  4. **Mod-`q`/SNF blind even after exact unpacking**: `M x = 1` admits an
+     explicit integral solution in `Z^{|E|}` (assign `+1, +1, -1` on the last
+     hub's edges to the last 3 triangles, pairing remaining triangles to the
+     first `r-1` hubs, and setting `x(b,c)=1` on matched triangles and `x(a,b)=x(a,c)=1, x(b,c)=0` on unmatched ones), so `M x = 1 (mod q)` is feasible for
+     every integer `q >= 2`;
+  5. **non-bipartite and GF(2)-blind**: `M` contains odd cycles (not 2-colorable),
+     and every degree row is satisfied by the integral `Z`-solution mod 2.
+  Clearing `T_r` in polynomial time into `IdealProofTrace` requires compiling
+  rank-1 Edmonds odd-set / blossom cuts `sum_{e in delta(U)} x_e >= 1` (`|U|` odd)
+  — i.e., non-order certified Chvátal-Gomory / matching-polytope cut compilation.
+- **Carry-entangled single-row Subset Sum (beyond `P`, NP-hard).** Whenever
+  `sum_i (w_i mod M) >= M` for every modulus `M >= 2` (for example, dense
+  near-equal modular weights or `F_k` after adding dense cross-digit noise),
+  no global carry-free radix boundary exists; unpacking returns a single block
+  and cannot factor the constraint.
+- **High-treewidth non-affine 3-SAT (beyond `P`, NP-hard).** Sparse CNF clauses
+  with no radix packing, half-integral LP feasibility, no global equality rows,
+  and non-linearizable clauses remain outside every known polynomial-time
+  `IdealProofTrace` compiler.
