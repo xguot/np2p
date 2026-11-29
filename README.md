@@ -8,6 +8,7 @@ Against the usual odds, this multi-agent research workflow did not hallucinate a
 - **English:** [`docs/np2p-research-summary-en.tex`](docs/np2p-research-summary-en.tex) ([PDF](docs/np2p-research-summary-en.pdf))
 - **中文 (Mandarin):** [`docs/np2p-research-summary-zh.tex`](docs/np2p-research-summary-zh.tex) ([PDF](docs/np2p-research-summary-zh.pdf))
 - **Registers:** [`ESTABLISHED-RESULTS.md`](research/ESTABLISHED-RESULTS.md) · [`KNOWN-BARRIERS.md`](research/KNOWN-BARRIERS.md) · [`OPEN-PROBLEMS.md`](research/OPEN-PROBLEMS.md) · [`CANDIDATES.md`](research/CANDIDATES.md)
+- **License:** [MIT](LICENSE)
 
 ## Verification
 ```sh
