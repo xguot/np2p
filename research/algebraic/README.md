@@ -66,6 +66,12 @@ in the binary input length.
 - `investigations/coset-dual-collapse.md`: refutation of the Smith-normal-form
   plus Farkas separator route, and an exponential expanded-monomial lower bound
   for the inverse Nullstellensatz certificate on a linear-size family.
+- `investigations/certificate-limits.md`: what compact infeasibility
+  certificates can and cannot buy, and why the inverse-Nullstellensatz
+  candidate is circular rather than merely large.
+- `investigations/completeness-radius.md`: an exact subset-sum reduction giving
+  a polynomial-time algorithm on a natural class, with a proved NP-hard
+  residual.
 - `experiments/verify_moment_and_residue_barriers.py`: deterministic exact
   arithmetic checks for the witnesses and construction identities.
 - `provenance/`: archive ignore rules and a Git bundle containing the

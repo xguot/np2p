@@ -48,6 +48,14 @@ root. These are research scripts, not a formal test suite.
   multiplier for `n = 2..16` on the dense family. The script states its own
   scope: finite checks corroborate, they do not prove, the theorem.
 
+- `experiments/verify_certificate_and_radius.py`: exact integer and `Fraction`
+  arithmetic. Confirmed `sum(B) = [0, R]` on 116,279 multisets; the
+  completeness-radius reduction agreeing with direct enumeration on 686,867
+  (multiset, target) pairs; the answer-preserving map `T_p` on 2,001 instances
+  with minimum element at least 2, gcd 1, and empty absorbed part; the
+  invertibility criterion on 28,312 pairs; and that the multilinear inverse
+  equals `1/f` at every cube point on four instances.
+
 - `experiments/verify_bip_algebra.py`: 105,840 exhaustive tiny signed BIP
   cases matched brute force for vector and mixed-radix coefficients;
   equality cases also matched the Fermat indicator. An additional 300 random

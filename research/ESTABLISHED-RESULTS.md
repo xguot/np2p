@@ -104,6 +104,24 @@ are limits of named encodings, not lower bounds for unrestricted algorithms.
 See the [algebraic claim audit](algebraic/AUDIT.md) and
 [moment/residue barrier proof](algebraic/investigations/moment-and-residue-barriers.md).
 
+**Proved exact reduction and tractable class for SUBSET-SUM.** Gcd-normalise,
+sort, and split greedily into an absorbed part `B` with `sum(B) = [0, R]` and a
+stalled part `C`. Then `t` is a subset sum iff some subset sum of `C` lies in
+`[t - R, t]`, exactly. This decides in polynomial time whenever `|C| = O(log n)`
+or `sum(C)` is polynomially bounded. The residual case is NP-hard: the
+answer-preserving map `(a,t) -> (2a, p ; 2t)` for an odd prime `p` not dividing
+`gcd(a)` forces minimum element at least 2 and gcd 1, after which the greedy
+absorbs nothing. See
+[completeness radius](algebraic/investigations/completeness-radius.md).
+
+**Proved limit on compact infeasibility certificates.** A certificate system for
+BIP infeasibility with polynomial-size certificates and deterministic
+polynomial-time verification gives `NP = coNP`; with polynomial-time
+construction it gives `P = NP`. The canonical inverse-Nullstellensatz candidate
+is circular: its certificate exists exactly when the instance is infeasible, and
+its compact description `1/f` presupposes that. See
+[certificate limits](algebraic/investigations/certificate-limits.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

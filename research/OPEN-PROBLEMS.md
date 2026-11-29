@@ -131,6 +131,22 @@ compact construction and an efficient deterministic identity check, and no such
 construction is known. See
 [the coset duality audit](algebraic/investigations/coset-dual-collapse.md).
 
+### Constructive algorithm design
+
+The completeness-radius reduction gives an exact polynomial-time algorithm on a
+class: gcd-normalise, split greedily into an absorbed `B` with `sum(B)=[0,R]` and
+a stalled `C`, then decide whether some subset sum of `C` lies in `[t-R, t]`.
+Polynomial when `|C| = O(log n)` or `sum(C)` is polynomially bounded.
+
+The open question here is constructive, not a lower bound: can a *different*
+structural decomposition avoid the NP-hard residual that this one cannot? The
+residual is the family with no unit element, which is NP-hard by an
+answer-preserving map, so any proposed decomposition must survive that map to be
+a genuine general boundary. Widening the window, recursing on `C`, and
+translating the multiset all fail for the reasons recorded in the note.
+
+See [completeness radius](algebraic/investigations/completeness-radius.md).
+
 ## Proof and verification requirements
 
 For every proposed unrestricted method establish: (1) a precise

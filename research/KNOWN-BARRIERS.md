@@ -157,6 +157,46 @@ Verified by Mobius inversion up to `n = 6`. This is a lower bound for
 explicit monomial-list certificates of that form, not for arithmetic
 circuits, circuit verification, or stronger proof systems.
 
+### Certificate systems and the inverse Nullstellensatz
+
+A certificate system for BIP infeasibility with polynomial-size certificates and
+deterministic polynomial-time verification would put infeasibility in `NP`, hence
+give `NP = coNP`; if certificates are also constructible in polynomial time it
+gives `P = NP`. Compact certificates are therefore not a weakening of the
+objective, and reporting that they exist is not progress unless construction is
+addressed.
+
+The canonical inverse-Nullstellensatz candidate is circular rather than merely
+large. For `f(x) = sum_i a_i x_i - t`, `f` is a unit of the Boolean quotient ring
+`F[x]/(x_i^2 - x_i)` exactly when no Boolean point is a root, that is, exactly
+when the instance is infeasible; and the unique multilinear inverse equals `1/f`
+at every cube point. The only available compact description is `1/f`, which is
+defined only when invertibility already holds, so it presupposes the answer.
+
+The `2^n` support bound proved in the affine-coset session bounds *expanded
+monomial lists*, not circuit size, and does not by itself rule out a compact
+circuit. What rules out the compact-circuit route as an algorithm is the
+circularity, not the support count. This distinction has been misread in both
+directions and is recorded here to prevent it. See
+[certificate limits](algebraic/investigations/certificate-limits.md).
+
+### Completeness radius: a tractable class with a proved boundary
+
+Sorting the gcd-normalised coefficients and splitting greedily into an absorbed
+part `B` and a stalled part `C` gives `sum(B) = [0, R]` exactly, so
+`t` is a subset sum if and only if some subset sum of `C` lies in `[t - R, t]`.
+That is an exact equivalence, not a sufficient condition. It yields a
+polynomial-time exact algorithm whenever `|C| = O(log n)` or `sum(C)` is
+polynomially bounded, covering complete sequences, superincreasing families, and
+gcd-normalised progressions.
+
+The boundary is sharp: `(a, t) -> (2a, p ; 2t)` for an odd prime `p` not dividing
+`gcd(a)` preserves the answer, forces minimum element at least 2 and gcd 1, and
+then the greedy absorbs nothing. So the residual case is NP-hard and cannot be
+reached by sharpening the window argument. The same map is a cheap test: any
+proposed boundary class that it destroys cannot be a general boundary. See
+[completeness radius](algebraic/investigations/completeness-radius.md).
+
 A stronger proof system, implicit cut representation, certificate family,
 or oracle is only a research direction until its construction, queries,
 arithmetic, correctness, and worst-case bit costs are proved polynomial.
