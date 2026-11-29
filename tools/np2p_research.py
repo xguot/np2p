@@ -28,6 +28,33 @@ MAX_OUTPUT_BYTES = 16 * 1024 * 1024
 MAX_EXPERIMENT_VARIABLES = 20
 MAX_EXPERIMENT_INSTANCES = 2_000
 
+DEFAULT_MAX_RETRIES = 8
+MAX_RETRIES = 50
+RETRY_BASE_SECONDS = 2.0
+RETRY_MAX_SECONDS = 60.0
+
+EXIT_TRANSIENT = 75
+EXIT_TIMEOUT = 124
+EXIT_OUTPUT = 125
+EXIT_INTERRUPT = 130
+
+# Transport-level failure markers emitted by the agent CLIs or their providers.
+# Only these are retried; a genuine research failure is never retried, because
+# repeating it cannot change its outcome and would spend budget for nothing.
+TRANSIENT_MARKERS = (
+    "connection failed before dispatch",
+    "connection failed before request dispatch",
+    "stream connection dropped",
+    "stream read error",
+    "error sending request",
+    "transport request stopped",
+    "retry exhaustion",
+    "provider stream connection dropped",
+    "connection reset by peer",
+    "unexpected eof",
+    "temporarily unavailable",
+)
+
 
 def utc_now():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
@@ -192,16 +219,24 @@ def append_progress(session_dir: Path, text: str):
 
 
 def candidate_prompt(repo: Path, session_dir: Path, metadata: dict,
-                     iteration: int, seconds: int):
+                     iteration: int, seconds: int, attempt: int = 1):
     objective = (session_dir / "objective.md").read_text(encoding="utf-8")
     progress = (session_dir / "progress.md").read_text(encoding="utf-8")[-20_000:]
+    retry_note = "" if attempt == 1 else f"""
+This is attempt {attempt} of iteration {iteration}. A previous attempt ended in a
+provider transport failure, which says nothing about the research question.
+Inspect the worktree and the progress log first: keep and finish any work the
+previous attempt already committed or left uncommitted, and do not restart the
+iteration from scratch. Record what you found before adding new material.
+"""
     return f"""You are conducting one bounded mathematical research iteration in this isolated Git worktree.
 
 Session: {metadata['id']}
 Iteration: {iteration} of at most {metadata['budgets']['max_iterations']}
+Attempt: {attempt}
 Wall-clock allowance for this invocation: {seconds} seconds
 Declared total provider budget: ${metadata.get('provider_budget_usd') or 'not set'}
-
+{retry_note}
 Objective:
 {objective}
 
@@ -330,6 +365,35 @@ def run_bounded(command, cwd: Path, timeout_seconds: float,
     }
 
 
+def classify_invocation(returncode: int, output: bytes) -> str:
+    """Classify a finished agent process as ok, transient, or fatal.
+
+    Transient means a transport failure that may succeed unchanged. Fatal
+    means the agent ran and failed on its own terms, including wall-time and
+    output-limit termination, which retrying would only repeat.
+    """
+    if returncode == 0:
+        return "ok"
+    text = output.decode("utf-8", "replace").lower()
+    return "transient" if any(marker in text for marker in TRANSIENT_MARKERS) else "fatal"
+
+
+def backoff_delay(attempt: int, base: float = RETRY_BASE_SECONDS,
+                  cap: float = RETRY_MAX_SECONDS) -> float:
+    """Return the deterministic exponential backoff before retry `attempt`."""
+    if attempt < 1:
+        raise ValueError("attempt must be at least 1")
+    return min(cap, base * (2 ** (attempt - 1)))
+
+
+def checkpoint_text(summary: str) -> str:
+    return (
+        "# Resume checkpoint\n\n" + summary.strip() + "\n\n"
+        "Read the latest progress entry and report before continuing. "
+        "No result is accepted as proved without a written proof.\n"
+    )
+
+
 def update_metadata(session_dir: Path, metadata: dict):
     metadata["updated_utc"] = utc_now()
     write_json(session_dir / "session.json", metadata)
@@ -342,7 +406,13 @@ def session_status(repo: Path, session_id: str):
 
 
 def run_session(repo: Path, session_id: str, agent: str, iterations: int | None,
-                seconds: int | None, execute: bool, confirm_provider_cap: bool):
+                seconds: int | None, execute: bool, confirm_provider_cap: bool,
+                max_retries: int | None = None, runner=None, backoff=None):
+    """Run bounded iterations, retrying transport failures without losing work.
+
+    `runner` and `backoff` exist so tests can drive the loop deterministically;
+    production callers leave them unset.
+    """
     worktree, session_dir, metadata = find_session(repo, session_id)
     if metadata["status"] != "active":
         raise RuntimeError("only an active session can run or resume")
@@ -355,6 +425,13 @@ def run_session(repo: Path, session_id: str, agent: str, iterations: int | None,
     bounded_int(count, "iterations", 1, remaining_iterations)
     time_limit = seconds if seconds is not None else min(300, int(remaining_seconds))
     bounded_int(time_limit, "seconds", 1, int(remaining_seconds))
+
+    retry_ceiling = budgets.get("max_retries", DEFAULT_MAX_RETRIES)
+    retries_used = metadata.get("retries_used", 0)
+    retries_left = max(0, retry_ceiling - retries_used)
+    if max_retries is not None:
+        bounded_int(max_retries, "max_retries", 0, MAX_RETRIES)
+        retries_left = min(max_retries, retries_left)
     if execute:
         if not metadata.get("provider_budget_usd"):
             raise RuntimeError("set --max-provider-budget-usd when creating the session before billable execution")
@@ -369,61 +446,109 @@ def run_session(repo: Path, session_id: str, agent: str, iterations: int | None,
         print("command:", shlex.join(argv))
         print("iterations:", count, "wall_seconds:", time_limit,
               "max_output_bytes_per_iteration:", budgets["max_output_bytes_per_iteration"])
+        print("retries_available:", retries_left, "of", retry_ceiling)
         print("provider_budget_usd:", metadata.get("provider_budget_usd"))
         print("worktree:", worktree)
         return 0
 
+    attempt_runner = runner or run_bounded
+    delay_for = backoff or backoff_delay
     print(f"Running {agent} in {worktree}; provider-side cap attested at "
           f"${metadata['provider_budget_usd']} for the full session.")
-    used_this_call = 0.0
     exit_status = 0
     for offset in range(count):
-        if remaining_seconds <= 0:
-            break
         current = metadata["iterations_completed"] + 1
-        calls_left = count - offset
-        per_call_seconds = min(remaining_seconds / calls_left,
-                               time_limit - used_this_call)
-        if per_call_seconds <= 0:
+        attempt = 0
+        completed = False
+        while True:
+            remaining_seconds = budgets["max_wall_seconds"] - metadata["wall_seconds_used"]
+            if remaining_seconds <= 0:
+                append_progress(session_dir, "wall budget exhausted before an iteration could start")
+                exit_status = EXIT_TIMEOUT
+                return exit_status
+            calls_left = max(1, count - offset)
+            slice_seconds = min(remaining_seconds / calls_left, time_limit)
+            if slice_seconds <= 0:
+                exit_status = EXIT_TIMEOUT
+                return exit_status
+            attempt += 1
+            prompt = candidate_prompt(repo, session_dir, metadata, current,
+                                      int(slice_seconds), attempt=attempt)
+            log_name = (f"iteration-{current:03d}.log" if attempt == 1
+                        else f"iteration-{current:03d}-retry-{attempt - 1}.log")
+            log_path = session_dir / "runs" / log_name
+            result = attempt_runner(
+                argv, worktree, slice_seconds,
+                budgets["max_output_bytes_per_iteration"],
+                input_text=prompt,
+            )
+            log_path.write_bytes(result["output"])
+            kind = classify_invocation(result["returncode"], result["output"])
+            metadata["wall_seconds_used"] = round(
+                metadata["wall_seconds_used"] + result["elapsed_seconds"], 3)
+            label = f"iteration {current}" + ("" if attempt == 1 else f" attempt {attempt}")
+            detail = (f"{agent}, exit={result['returncode']}, "
+                      f"elapsed={result['elapsed_seconds']}s, "
+                      f"timeout={result['timed_out']}, "
+                      f"interrupted={result['interrupted']}, "
+                      f"output_limit={result['output_limited']}, kind={kind}; "
+                      f"log={log_path.relative_to(worktree)}")
+
+            if kind == "ok":
+                metadata["iterations_completed"] += 1
+                append_progress(session_dir, f"{label}: {detail}")
+                (session_dir / "checkpoint.md").write_text(
+                    checkpoint_text(f"Last completed invocation: {current}."),
+                    encoding="utf-8")
+                update_metadata(session_dir, metadata)
+                commit_worktree(worktree, f"Research session {session_id}: checkpoint {current}")
+                completed = True
+                break
+
+            append_progress(session_dir, f"{label}: {detail}")
+            if kind == "transient":
+                metadata["transient_failures"] = metadata.get("transient_failures", 0) + 1
+            retryable = (kind == "transient" and retries_left > 0
+                         and not result["timed_out"] and not result["output_limited"]
+                         and not result["interrupted"])
+            if not retryable:
+                reason = "transient failure; retries exhausted" if kind == "transient" else f"{kind} failure"
+                (session_dir / "checkpoint.md").write_text(
+                    checkpoint_text(
+                        f"Iteration {current} did not complete: {reason}. "
+                        "Work is preserved. Resume with `session resume` to continue."),
+                    encoding="utf-8")
+                update_metadata(session_dir, metadata)
+                commit_worktree(worktree,
+                                f"Research session {session_id}: preserve work after failed iteration {current}")
+                exit_status = (EXIT_TRANSIENT if kind == "transient" else
+                               EXIT_INTERRUPT if result["interrupted"] else
+                               EXIT_TIMEOUT if result["timed_out"] else
+                               EXIT_OUTPUT if result["output_limited"] else
+                               result["returncode"] or 1)
+                break
+
+            delay = delay_for(attempt)
+            retries_left -= 1
+            metadata["retries_used"] = metadata.get("retries_used", 0) + 1
+            append_progress(
+                session_dir,
+                f"{label}: transport failure, retrying in {delay:.1f}s "
+                f"({retries_left} retries left in this session)")
+            (session_dir / "checkpoint.md").write_text(
+                checkpoint_text(
+                    f"Iteration {current} was interrupted by a provider transport "
+                    f"failure on attempt {attempt}. Partial work is committed. "
+                    "The next attempt must inspect the worktree and continue, "
+                    "not restart."),
+                encoding="utf-8")
+            update_metadata(session_dir, metadata)
+            commit_worktree(worktree,
+                            f"Research session {session_id}: preserve work after transport failure in iteration {current}")
+            if delay > 0:
+                time.sleep(delay)
+        if not completed:
             break
-        prompt = candidate_prompt(repo, session_dir, metadata, current,
-                                  per_call_seconds)
-        log_path = session_dir / "runs" / f"iteration-{current:03d}.log"
-        result = run_bounded(
-            argv, worktree, per_call_seconds,
-            budgets["max_output_bytes_per_iteration"],
-            input_text=prompt,
-        )
-        log_path.write_bytes(result["output"])
-        metadata["iterations_completed"] += 1
-        metadata["wall_seconds_used"] = round(
-            metadata["wall_seconds_used"] + result["elapsed_seconds"], 3)
-        used_this_call += result["elapsed_seconds"]
-        append_progress(
-            session_dir,
-            f"iteration {current}: {agent}, exit={result['returncode']}, "
-            f"elapsed={result['elapsed_seconds']}s, "
-            f"timeout={result['timed_out']}, "
-            f"interrupted={result['interrupted']}, "
-            f"output_limit={result['output_limited']}; "
-            f"log={log_path.relative_to(worktree)}",
-        )
-        (session_dir / "checkpoint.md").write_text(
-            f"# Resume checkpoint\n\nLast completed invocation: {current}.\n\n"
-            "Read the latest progress entry and report before continuing. "
-            "No result is accepted as proved without a written proof.\n",
-            encoding="utf-8",
-        )
-        update_metadata(session_dir, metadata)
-        commit_worktree(worktree, f"Research session {session_id}: checkpoint {current}")
-        if (result["timed_out"] or result["output_limited"] or
-                result["interrupted"] or result["returncode"] != 0):
-            exit_status = (130 if result["interrupted"] else
-                           124 if result["timed_out"] else
-                           125 if result["output_limited"] else
-                           result["returncode"] or 1)
-            break
-        remaining_seconds = budgets["max_wall_seconds"] - metadata["wall_seconds_used"]
     return exit_status
 
 
@@ -624,6 +749,8 @@ def build_parser():
     start.add_argument("--max-wall-seconds", type=int, default=3_600)
     start.add_argument("--max-agent-turns", type=int, default=8)
     start.add_argument("--max-output-bytes", type=int, default=1_000_000)
+    start.add_argument("--max-retries", type=int, default=DEFAULT_MAX_RETRIES,
+                       help="provider transport retries allowed across the whole session")
     start.add_argument("--max-provider-budget-usd", type=parse_budget)
     start.add_argument("--worktree-root", type=Path)
 
@@ -635,6 +762,8 @@ def build_parser():
         runner.add_argument("--seconds", type=int)
         runner.add_argument("--execute", action="store_true",
                             help="start the selected agent; default is a no-cost dry run")
+        runner.add_argument("--max-retries", type=int,
+                            help="override the retries available for this call")
         runner.add_argument("--confirm-provider-cap", action="store_true",
                             help="attest that a provider-side hard cap is set to the recorded session budget")
 
@@ -685,6 +814,8 @@ def main(argv=None):
                 "max_output_bytes_per_iteration": bounded_int(
                     args.max_output_bytes, "max_output_bytes", 1_024,
                     MAX_OUTPUT_BYTES),
+                "max_retries": bounded_int(args.max_retries, "max_retries",
+                                           0, MAX_RETRIES),
                 "provider_budget_usd": args.max_provider_budget_usd,
             }
             session_id, worktree, session_dir = create_session(
@@ -701,7 +832,8 @@ def main(argv=None):
                 return 0
             return run_session(
                 repo, args.session_id, args.agent, args.iterations,
-                args.seconds, args.execute, args.confirm_provider_cap)
+                args.seconds, args.execute, args.confirm_provider_cap,
+                max_retries=args.max_retries)
         if args.session_command == "checkpoint":
             checkpoint_session(repo, args.session_id, args.note)
             return 0
