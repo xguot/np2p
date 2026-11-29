@@ -43,9 +43,10 @@ root. These are research scripts, not a formal test suite.
   completed with exit status 0. Their measurements remain limited to their
   stated finite samples.
 - `git bundle verify` accepted the archived Subset Sum bundle. A manifest
-  audit found all 29 tracked source files represented: 18 are byte-identical
-  copies and 11 adapted files differ only in migrated wording, safety, or
-  reporting. The exact source versions remain in the bundle.
+  audit found all 29 tracked source files represented: 10 are byte-identical,
+  six differ only by whitespace normalization, and 13 contain reviewed
+  wording, safety, or reporting adaptations. The exact source versions
+  remain in the bundle.
 
 ## Failed or incomplete checks
 

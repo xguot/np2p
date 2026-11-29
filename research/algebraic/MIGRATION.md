@@ -42,11 +42,12 @@ local imports continue to work.
 
 ## Adaptations and integration boundary
 
-The source archive remains byte-for-byte untouched. The imported notes and
-selected script descriptions were narrowed where their wording exceeded the
-proofs or experiments; the bundle preserves the exact originals. The
-mathematical content, counterexamples, old approaches, and failed experiments
-remain available in the imported files and history.
+The source archive remains byte-for-byte untouched. Of the 29 migrated source
+files, 10 are byte-identical, six differ only by whitespace normalization,
+and 13 contain reviewed wording, safety, or reporting adaptations. The bundle
+preserves the exact originals. The mathematical content, counterexamples,
+old approaches, and failed experiments remain available in the imported files
+and history.
 
 The `np2p` checkout was empty apart from Git metadata. It contained no trusted
 BIP evaluator or evaluation framework to integrate with. The exact algebra
