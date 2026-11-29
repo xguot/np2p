@@ -22,9 +22,12 @@ destination independently. The detailed file mapping and adaptations are in
   shared reference copies.
 - The source-main untracked set is empty. The branch worktree's sole untracked
   PDF is a byte-identical copy of the main-tracked Kober paper and matches the
-  copy already stored in the shared references area. Ignored `.codewhale`
-  state and Python caches contain no research; ignored persistent data
-  matches by hash.
+  copy already stored in the shared references area. An ignored `.codewhale`
+  transcript contains a Round 1 independent audit; its final report is now
+  preserved at [provenance/round1-independent-audit.md](provenance/round1-independent-audit.md),
+  with its findings incorporated into the corrected notes and tests. Ignored
+  Python caches are generated artifacts; ignored persistent data matches by
+  hash.
 - The history bundle includes source-main commit
   `552763bbc08e5fcfd510750a40fe8706ff2124ff`, branch tip
   `074fae03c83909547f277efef385459be8076765`, and the phase-2 base tag. Bundle
@@ -38,7 +41,9 @@ destination independently. The detailed file mapping and adaptations are in
   `.git` file points into `/Users/xguo/Projects/intprog/.git/worktrees/`, and
   `git rev-parse --git-common-dir` resolves to the source repository's common
   Git directory. Removing the source would break that worktree even though
-  the history is bundled. Neither source path was changed during this audit.
+  the history is bundled. The two source paths are safe to remove together
+  after first unregistering/removing `intprog-codex`; see the final removal
+  audit in [MIGRATION.md](MIGRATION.md). Neither source path was changed.
 
 ### Mathematical status audit
 

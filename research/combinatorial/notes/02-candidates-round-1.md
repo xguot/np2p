@@ -20,7 +20,7 @@ Design
     infeasible. Also check the trivial bound L_i > b_i per row.
 
 Correctness
-    Theorem 1 lemma in 01-theorems-round-1.md. The certificate is
+    The soundness lemma in 01-theorems-round-1.md. The certificate is
     one-sided by construction: it fires only when a count of feasible
     points is provably empty. The implementation dropped the x_t = 0
     branch of the convolution in its first version, and the unit test

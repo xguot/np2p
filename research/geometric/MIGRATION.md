@@ -77,8 +77,11 @@
 
 ## Removal scope
 
-After the migration commits and checks pass, the path
-/Users/xguo/Projects/intprog-codex can be removed without losing the
-Codex branch or its unique untracked PDF: both are preserved in np2p.
-This does not authorize removing /Users/xguo/Projects/intprog, whose main
-branch and ignored runtime data are separate and were not migrated.
+At the time of this migration, only the path
+/Users/xguo/Projects/intprog-codex was preserved here; its linked main
+repository was not yet fully migrated. This historical removal scope is
+superseded by the later complete combinatorial migration and the joint
+removal-safety audit in
+[research/combinatorial/MIGRATION.md](../combinatorial/MIGRATION.md).
+The linked codex worktree must be unregistered/removed before removing its
+main repository.

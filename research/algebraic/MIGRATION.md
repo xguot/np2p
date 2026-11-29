@@ -49,6 +49,19 @@ preserves the exact originals. The mathematical content, counterexamples,
 old approaches, and failed experiments remain available in the imported files
 and history.
 
+## Removal-safety audit (2026-11-29)
+
+- `git fsck --full --no-reflogs --unreachable` found no unreachable objects;
+  the verified bundle contains the source `main` tip. The source has no
+  untracked files or external linked Git worktrees. Git's configured
+  worktree path is the in-archive `.research-git` directory; no other
+  worktree depends on it. Its ignored `.codewhale` state contains empty agent
+  records and lock/cache state, with no research transcript. The source was
+  not modified.
+- The migrated code and tests do not depend on the source path. The source
+  directory, including its nested `.research-git/.git` metadata, is safe to
+  remove as a unit without affecting the bundle or any `np2p` worktree.
+
 The `np2p` checkout was empty apart from Git metadata. It contained no trusted
 BIP evaluator or evaluation framework to integrate with. The exact algebra
 verifier therefore stays in `experiments/` as a research-only checker. No

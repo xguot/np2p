@@ -18,10 +18,28 @@
 The source main worktree has no untracked files. The linked branch worktree
 has one untracked file, `2411.15282v2.pdf`; it is byte-identical to the
 main-tracked PDF and to the shared reference copy already in `np2p`. Ignored
-`.codewhale` files are tool/subagent state, not research. Ignored Python cache
-files are generated artifacts. The source's ignored `data/` contents,
+Python caches are generated artifacts. The source's ignored `data/` contents,
 including the persistent SQLite store, were compared by file hash and match
 the migrated data.
+
+## Final removal-safety audit (2026-11-29)
+
+- The ignored `.codewhale` state contains a 75-record Round 1 independent
+  reviewer transcript. Its final mathematical audit report is preserved
+  [verbatim](provenance/round1-independent-audit.md). Its corrections are
+  reflected in notes 01–03 and 06 and in the regression tests; the report
+  also preserves its finite audit counts and counterexamples.
+- `git fsck --full --no-reflogs --unreachable` found no unreachable commits
+  and one unreachable 12,167-byte blob, `9ee563c4af5430d6abe44b5c06f732a5f016bc64`.
+  It is the Kober two-sparse-most research note, whose content is preserved
+  at [14-kober-reduction-and-core-triangles.md](notes/14-kober-reduction-and-core-triangles.md)
+  with a theorem statement, a tree-decomposition clarification, and a local
+  reference added. The full reachable history is in the verified bundle.
+- The codex worktree is linked to the main worktree's Git directory. Removing
+  `intprog` alone while leaving `intprog-codex` would break the link. The pair
+  can be removed safely after first unregistering/removing the codex worktree;
+  its untracked PDF is already preserved in `np2p`. Neither source worktree
+  was changed during this audit.
 
 ## Imported inventory
 

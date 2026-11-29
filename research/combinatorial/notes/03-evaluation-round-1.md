@@ -48,8 +48,9 @@ x_t = 0 branch of the update, undercounting residue cells. The unit
 test against the brute force reference caught a false infeasibility
 on a random instance and a false certificate on pigeonhole, both of
 which contradict the theorems and would have been wrong verdicts.
-The fix restores both branches; 71 tests pass after the fix. This
-incident is recorded as evidence that the independent verification
+The fix restores both branches; 71 tests ran after the fix, with 4
+skipped and the remaining 67 passing. This incident is recorded as
+evidence that the independent verification
 pipeline catches soundness bugs before they become claims, and it is
 the reason every candidate in this program must be one-sided and
 tested against the exact reference.
