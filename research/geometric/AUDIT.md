@@ -71,7 +71,14 @@ provenance bundle.
 ## Conditional and open statements
 
 - C8h remains unconditionally open. Its UGC implication is conditional.
-- C8e and C8f remain open in the cited notes.
+- C8e remains open.
+- C8f remains open, but its statement is sharpened in
+  [the C8f note](../combinatorial/investigations/c8f-special-odd-cycles-and-tu.md):
+  TU implies odd-hole-freeness (odd cycles have determinant two), so C8f is an
+  equivalence and all content is in "no special odd cycle implies TU".
+  "Special odd cycle" is exactly the odd-hole condition; witness vertices need
+  not be distinct, so `K_4` satisfies the negation of the hypothesis and is not
+  a counterexample. Exhaustive check through n = 6 finds no counterexample.
 - General fixed-Delta TVD has no proved algorithm or hardness result here.
   Bounded determinant does not give bounded core count, transversal,
   treewidth, or natural-LP exactness.
