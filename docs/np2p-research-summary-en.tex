@@ -37,7 +37,7 @@
 \begin{abstract}
 This document archives the complete mathematical and algorithmic record of the \texttt{np2p} project on exact deterministic Binary Integer Programming (BIP), $\min\{c^\top x : Ax \le b,\, x \in \{0,1\}^n\}$.
 No proof of $\PP = \NP$ or $\PP \neq \NP$ is claimed.
-Instead, governed by an untouched candidate-independent evaluator and an adversarial multi-agent protocol, the investigation constructed an Extended-Frege-complete certificate compiler over $\Ftwo$ (\texttt{IdealProofTrace}) and proved unconditional representation, polyhedral, and modular barriers separating prefix/order-based dynamic programming, carry-free radix unpacking, total unimodularity, and non-bipartite matching.
+Instead, governed by an untouched candidate-independent evaluator and an adversarial multi-agent protocol, the investigation constructed an Extended-Frege-complete certificate compiler over $\Ftwo$ (\texttt{IdealProofTrace}) and proved unconditional representation, polyhedral, and modular barriers separating prefix/order-based dynamic programming, carry-free radix unpacking, total unimodularity, non-bipartite matching, target-dependent carry-entangled blossom LPs ($\mathcal{K}_{\mathrm{EC}-1}$), and bilateral cut-grouping (\texttt{BCGE} vs.\ dissociated $\mathcal{D}_k$).
 \end{abstract}
 
 \tableofcontents
@@ -161,6 +161,34 @@ Because odd-cycle incidence matrices have determinant $\pm 2$, total unimodulari
 verified exhaustively with zero counterexamples for all graphs on $n \le 6$ vertices (remaining open for $n \ge 7$).
 \end{proposition}
 
+\subsection{Stage 7: Target-Dependent Subset Sum LPs, Carry-Entangled Blossom Cuts, and Bilateral Cut-Grouping}
+Following Stage 6, three sequential sessions probed the beyond-$\PP$ Subset Sum frontier along both polyhedral LP relaxations and combinatorial bilateral variable grouping.
+
+\begin{theorem}[Target-Dependent Answer-Preserving LP Reductions and Carry-Entangled Blossom Cuts]
+For binary-encoded Subset Sum $(a, t) \in \ZZ^n \times \ZZ$ of input length $L$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Escape from Projection vs.\ Uniform Equivalence:} Allowing a rational LP $\mathcal{L}(a,t)$ to depend on $t$ and requiring only decision equivalence ($\exists x \in \{0,1\}^n : a^\top x = t \iff \mathcal{L}(a,t) \neq \emptyset$) escapes Rothvoss's $2^{\Omega(k)}$ projecting-facet bound on $M_k$, while a uniform deterministic $\mathrm{poly}(L)$ reduction remains equivalent to $\PP = \NP$.
+  The universally exact pruned residual flow LP $\mathcal{L}_{\mathrm{flow}}(a,t)$ blows up to $\ge \binom{k}{k/2} = 2^{\Theta(\sqrt{L})}$ live states on $a_{\mathrm{exp}}^{(k)}$, whereas the $\mathrm{poly}(L)$-size coupled Carry-Hull + Unpacked + $\mathrm{SA}_r$ LP $\mathcal{L}_{\mathrm{hybrid}, r}(a,t)$ clears $|C| \le r$ and $J_k / J_k^{\mathrm{hall}}$ in arbitrary bases $B > k$ but fails soundness on $a=(1,3), t=2$ (carry hull alone), carry-entangled $a=(2,3,4,7), t=8$ ($r=1$), and $\mathcal{T}_{1, 2r+2}$ for every fixed $r \ge 1$ (\pathcode{subset-sum-lp-feasibility.md}).
+  \item \textbf{Blossom Recovery on Carry-Entangled $\mathcal{K}_{\mathrm{EC}-1}$:} Under the Cut-Polytope isomorphism $e_{*,i} = u_i$, $e_{i,j} = u_i + u_j - 2y_{ij}$ on $K_{q+1}$, $\mathrm{SA}_1$ enforces only the $4\binom{q}{2}$ apex-rooted triangles and omits the $4\binom{q}{3}$ unrooted $\{0,\tfrac{1}{2}\}$-Chv\'atal--Gomory triangle blossom cuts—which by chord induction generate all $2^{\Theta(q \log q)}$ odd-cycle cuts of $\mathrm{CUT}(K_{q+1})$ and admit $O(q^3)$ Barahona--Mahjoub signed-2-lift separation—plus pairwise conflict zeroing ($3+7 > 8$).
+  Augmenting $\mathcal{L}_{\mathrm{hybrid}, 1}$ with unary/pairwise conflict fixing, the $4\binom{q}{3}$ odd-cycle blossom cuts, cardinality hypermetrics, and bit-$0$ carry-parity blossom cuts yields $\mathcal{L}_{\mathrm{blossom}}(a,t)$ ($O(L^2)$ variables, $O(L^3)$ rows, $O(L^5)$ construction bit operations), which recovers exact two-way feasibility on the $O(L^3)$-bit recognizable sub-doubling parity-conflict carry-entangled class $\mathcal{K}_{\mathrm{EC}-1}$ ($o_0 + o_1 > t'$) and strictly separates $\mathcal{L}_{\mathrm{blossom}}$ from $\mathcal{L}_{\mathrm{hybrid}, 1}$ across $w^{(k)} = (2,3,4,8,\dots,2^{k+1},2^{k+2}-1),\, t^{(k)} = 2^{k+2}$ for all $k \ge 1$.
+  \item \textbf{Exact Degree-2 Blossom Boundaries:} Once $o_0 + o_1 \le t'$, odd-cycle blossom cuts alone fail at $n = 4$ on $w = (4,5,6,7),\, t = 8$, and full $\mathcal{L}_{\mathrm{blossom}}$ fails at $n = 6$ on the sub-doubling carry-entangled $\bmod\, 4$ contradiction $w = (3,4,7,8,11,12),\, t = 17$ at explicit denominator-$508$ rationals (\pathcode{blossom-carry-entangled.md}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Bilateral Cut-Grouping (\texttt{BCGE}), Middle-Layer Collapse, and the Dissociated $\mathcal{D}_k$ Barrier]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Middle-Cut Identity Minor vs.\ Cross-Cut Collapse:} On $(a_{\mathrm{exp}}^{(k)}, t_{\mathrm{exp}}^{(k)})$ ($u_i = 2^{k+2}+2^i$, $v_i = 2^{k+3}+2^i$, $p$ odd prime, $k = 2m$) and its live-prime strengthening $a_{\mathrm{live}}^{(k)}$ ($p_{\mathrm{live}} < t_{\mathrm{exp}}^{(k)}$), the sorted middle cut $L_{\mathrm{cut}} \mid R_{\mathrm{cut}}$ contains an explicit $\binom{k}{k/2} \times \binom{k}{k/2}$ identity submatrix, forcing $\ge \binom{k}{k/2}$ states in any fixed-cut Myhill--Nerode summary without variable regrouping.
+  \textbf{Bilateral Cut-Grouping and Elimination (\texttt{BCGE})} maintains a Partitioned-Sumset Window State $\mathcal{S} = (\mathcal{G}, [\tau_{\min}, \tau_{\max}], x_{\mathrm{fixed}}, \mathcal{F})$ whose answer-preserving invariant $\mathcal{P}(\mathcal{S})$ and LIFO witness reconstruction hold universally on all $(a,t) \in \ZZ^n \times \ZZ$.
+  Its reduction engine \texttt{BCGE-Reduce} (bilateral capacity pruning, GCD + completeness-radius absorption, singleton and hierarchical cross-cut pair external-GCD grouping under $|S_{ij}| \le |I_i| + |I_j| + 1$, sumset-collision coalescing, and non-carrying quotient-remainder pruning) runs in $O(n^5 L^2) \subseteq O(L^7)$ bit operations with $\sum_r |S_r| \le 2n < 2L$, collapsing $(a_{\mathrm{exp}}^{(k)}, t_q^{(k)})$, $(a_{\mathrm{live}}^{(k)}, t_q^{(k)})$, and $\mathcal{F}_k$ in $\le 4k + 2$ entries without middle-layer or Phase-5 enumeration.
+  \item \textbf{Scalable Shifted-Binary Dissociated Counterexample $\mathcal{D}_k$:} For all $k \ge 4$ ($N = 2k$, $L_k = \Theta(k^2)$),
+  \begin{equation}
+    w_i^{(k)} := 2^{2k-1} + 2^{i-1} - 1 \quad (1 \le i \le 2k), \qquad t_{\mathrm{no}}^{(k)} := k \cdot 2^{2k-1} + 1,
+  \end{equation}
+  is infeasible (by binary popcount mismatch across $c \in \{k-1,k,k+1\}$), $\ZZ$-feasible (SNF/Mod-$q$ blind for all $q \ge 2$), has $2^{2k}$ pairwise distinct subset sums, satisfies $\gcd_{u \notin P} w_u^{(k)} = 1$ for all $|P| \le k - 1$ and $\sum_{i=1}^{2k} (w_i^{(k)} \bmod M) \ge M$ for all $2 \le M \le \sum_i w_i^{(k)}$, stalls \texttt{BCGE-Reduce} at Round 1 ($m = 2k$), and forces $|A_L|, |A_R| \ge 2^k - 2k - 2 = 2^{\Theta(\sqrt{L_k})}$ Phase-5 frontier states across \emph{every} balanced cut (with two-band $\mathcal{D}_k^{(2)}$ resisting single-offset shifts $w_i - B$; \pathcode{bilateral-cut-elimination.md}).
+\end{enumerate}
+\end{theorem}
+
 \section{Repository Reference Path Map}
 
 \begin{small}
@@ -209,6 +237,9 @@ Stage 5 Adversarial Audit & \pathcode{research/algebraic/investigations/stage5-a
 Stage 5 Non-Order Unpacking & \pathcode{research/algebraic/investigations/stage5-non-order-certified-reductions.md} & Proved $J_k$ clearance \& $\mathcal{T}_r$ \\
 Stage 6 Blossom Gate \& DPLL & \pathcode{research/algebraic/investigations/stage6-blossom-gate.md}, \pathcode{stage6-report.md} & Proved $M_k$ gate; empirical DPLL \\
 \texttt{C8f} TU Equivalence & \pathcode{research/combinatorial/investigations/c8f-special-odd-cycles-and-tu.md} & Proved equivalence; $n \le 6$ check \\
+Subset Sum $\to$ LP Feasibility & \pathcode{research/algebraic/investigations/subset-sum-lp-feasibility.md} & Proved $\mathcal{L}_{\mathrm{flow}}$ / $\mathcal{L}_{\mathrm{hybrid}, r}$ \& barriers \\
+Carry-Entangled Blossom LP & \pathcode{research/algebraic/investigations/blossom-carry-entangled.md} & Proved $\mathcal{K}_{\mathrm{EC}-1}$ exactness; $n=4,6$ CEs \\
+Bilateral Cut-Grouping (\texttt{BCGE}) & \pathcode{research/algebraic/investigations/bilateral-cut-elimination.md} & Proved $a_{\mathrm{exp}}^{(k)}$ collapse \& $\mathcal{D}_k$ barrier \\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{Benchmark Gates, Probes, and Independent Verifiers / Test Suites}} \\
 $J_k$ Assignment Gate & \pathcode{research/algebraic/experiments/jk_filter.py}, \pathcode{probe_jk_rank.py}, \pathcode{probe_jk_adaptive.py} & Bipartite prefix gate \& probes \\
@@ -217,8 +248,9 @@ Stage 5 Independent Audit & \pathcode{research/algebraic/experiments/stage5_audi
 \texttt{C8f} Exhaustive Probe & \pathcode{research/combinatorial/experiments/probe_c8f_tu.py} & Exact TU \& odd-hole scan \\
 Algebraic Verifier & \pathcode{research/algebraic/experiments/verify_bip_algebra.py} & Algebraic identity checker \\
 Stage 4/5 Session Verifiers & \pathcode{research/sessions/20261129T210940Z-stage4-mathematical-synthesis/verify_stage4_synthesis.py}, \pathcode{research/sessions/20261129T215136Z-stage5-non-order-certified-reductions/verify_stage5_non_order.py} & End-to-end trace verifiers \\
+Stage 7 LP / Blossom / \texttt{BCGE} Verifiers & \pathcode{research/sessions/20261130T010348Z-subset-sum-lp-feasibility/verify_subset_sum_lp_feasibility.py}, \pathcode{research/sessions/20261130T031933Z-blossom-carry-entangled/verify_blossom_carry_entangled.py}, \pathcode{research/sessions/20261130T052929Z-bilateral-cut-elimination/verify_bilateral_cut_elimination.py} & Exact $\QQ/\ZZ$ LP, blossom, \& \texttt{BCGE} verifiers \\
 Combinatorial Unit Suite & \pathcode{research/combinatorial/tests/} & Core + Stage 4/5 unit tests \\
-Top-Level Unit Suite & \pathcode{tests/test_jk_filter.py}, \pathcode{test_mk_filter.py}, \pathcode{test_c8f_probe.py}, \pathcode{test_researchctl.py} & Gate, \texttt{C8f}, \& CLI tests \\
+Top-Level Unit Suite & \pathcode{tests/test_jk_filter.py}, \pathcode{test_mk_filter.py}, \pathcode{test_c8f_probe.py}, \pathcode{test_researchctl.py}, \pathcode{test_subset_sum_lp_feasibility.py}, \pathcode{test_blossom_carry_entangled.py}, \pathcode{test_bilateral_cut_elimination.py} & Gate, \texttt{C8f}, CLI, LP, blossom, \& \texttt{BCGE} tests \\
 \end{longtable}
 \end{small}
 

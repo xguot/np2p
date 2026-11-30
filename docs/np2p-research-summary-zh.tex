@@ -37,7 +37,7 @@
 \begin{abstract}
 本文档完整归档了 \texttt{np2p} 项目围绕无限制精确确定性二进制整数规划（BIP）$\min\{c^\top x : Ax \le b,\, x \in \{0,1\}^n\}$ 的数学定理、算法构造与反例记录。
 本项目不宣称证明了 $\PP = \NP$ 或 $\PP \neq \NP$。
-在保持独立可信评估器零修改以及多智能体对抗审计协议的严格约束下，研究工作构造了在 $\Ftwo$ 上多项式模拟扩展弗雷格（Extended Frege）系统的统一证明轨迹编译器（\texttt{IdealProofTrace}），并严格证明了分离基于变量序前缀动态规划、无进位基数解包、全单模性与非二分图匹配之间的精确表示论、多面体与模算术壁垒。
+在保持独立可信评估器零修改以及多智能体对抗审计协议的严格约束下，研究工作构造了在 $\Ftwo$ 上多项式模拟扩展弗雷格（Extended Frege）系统的统一证明轨迹编译器（\texttt{IdealProofTrace}），并严格证明了分离基于变量序前缀动态规划、无进位基数解包、全单模性、非二分图匹配、目标依赖进位纠缠花朵线性规划（$\mathcal{K}_{\mathrm{EC}-1}$）与双侧跨割分组消元（\texttt{BCGE} 对解离族 $\mathcal{D}_k$）之间的精确表示论、多面体与模算术壁垒。
 \end{abstract}
 
 \tableofcontents
@@ -161,6 +161,34 @@
 其全部非平凡内容集中于逆方向，且已对 $n \le 6$ 个顶点的全部无向图完成精确穷举检验而无反例（$n \ge 7$ 保持开放）。
 \end{proposition}
 
+\subsection{第 7 阶段：目标依赖子集和线性规划、进位纠缠花朵割与双侧跨割分组消元}
+在第 6 阶段之后，三次递进研究会话分别从有理多面体松弛与双侧跨割变量分组两个方向深入探索了 $\PP$ 之外的子集和（Subset Sum）前沿边界。
+
+\begin{theorem}[目标依赖保解线性规划归约与进位纠缠花朵不等式精确边界]
+对于二进制输入长度为 $L$ 的任意有符号子集和实例 $(a, t) \in \ZZ^n \times \ZZ$：
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{脱离坐标投影下界与一致等价性：} 允许有理线性规划 $\mathcal{L}(a,t)$ 依赖于目标值 $t$ 且仅要求保持判定等价性（$\exists x \in \{0,1\}^n : a^\top x = t \iff \mathcal{L}(a,t) \neq \emptyset$），可规避 Rothvoss 在 $M_k$ 上的 $2^{\Omega(k)}$ 投影延拓复杂度下界，而一致确定性 $\mathrm{poly}(L)$ 归约仍等价于 $\PP = \NP$。
+  普适精确的剪枝残差网络流线性规划 $\mathcal{L}_{\mathrm{flow}}(a,t)$ 在成对块实例族 $a_{\mathrm{exp}}^{(k)}$ 上被迫生成 $\ge \binom{k}{k/2} = 2^{\Theta(\sqrt{L})}$ 个活跃节点；而一致 $\mathrm{poly}(L)$ 规模的耦合全加器凸包 + 无进位解包 + $\mathrm{SA}_r$ 混合线性规划 $\mathcal{L}_{\mathrm{hybrid}, r}(a,t)$ 虽可精确判定 $|C| \le r$ 及任意整数基数 $B > k$ 下的 $J_k / J_k^{\mathrm{hall}}$，但在 $a=(1,3), t=2$（纯进位凸包）、进位纠缠实例 $a=(2,3,4,7), t=8$（$r=1$）以及一切固定阶数 $r \ge 1$ 下的广义 Tutte 团族 $\mathcal{T}_{1, 2r+2}$ 上均出现有理假阳性解（\pathcode{subset-sum-lp-feasibility.md}）。
+  \item \textbf{进位纠缠类 $\mathcal{K}_{\mathrm{EC}-1}$ 上的花朵不等式恢复：} 在完全图 $K_{q+1}$ 割多面体同构 $e_{*,i} = u_i,\, e_{i,j} = u_i + u_j - 2y_{ij}$ 下，$\mathrm{SA}_1$ 仅施加了 $4\binom{q}{2}$ 条过顶点 $*$ 的根三角形不等式，遗漏了 $4\binom{q}{3}$ 条无根 $\{0,\tfrac{1}{2}\}$-Chv\'atal--Gomory 三角形花朵割（由弦归纳可生成 $\mathrm{CUT}(K_{q+1})$ 全部 $2^{\Theta(q \log q)}$ 条奇圈割，并具 $O(q^3)$ Barahona--Mahjoub 符号二升图分离算法）及成对容量冲突置零（$3+7 > 8$）。
+  向 $\mathcal{L}_{\mathrm{hybrid}, 1}$ 加入单目/成对容量冲突固定、$4\binom{q}{3}$ 条奇圈花朵割、全局基数超度量割与最低位进位奇偶花朵割，得到 $\mathcal{L}_{\mathrm{blossom}}(a,t)$（$O(L^2)$ 变量、$O(L^3)$ 约束、$O(L^5)$ 构造比特运算），可在 $O(L^3)$ 比特时间可识别的次倍增奇偶冲突进位纠缠类 $\mathcal{K}_{\mathrm{EC}-1}$（$o_0 + o_1 > t'$）上完全恢复双向精确判定，并在平稳无限族 $w^{(k)} = (2,3,4,8,\dots,2^{k+1},2^{k+2}-1),\, t^{(k)} = 2^{k+2}$（$\forall k \ge 1$）上严格分离 $\mathcal{L}_{\mathrm{blossom}}$ 与 $\mathcal{L}_{\mathrm{hybrid}, 1}$。
+  \item \textbf{二阶花朵松弛的精确失效反例：} 一旦去掉奇数阈值条件 $o_0 + o_1 > t'$，仅添加奇圈花朵割在 $n = 4$ 的 $w = (4,5,6,7),\, t = 8$ 上失效，而完整 $\mathcal{L}_{\mathrm{blossom}}$ 在 $n = 6$ 的次倍增进位纠缠模 $4$ 矛盾实例 $w = (3,4,7,8,11,12),\, t = 17$ 上仍存在分母为 $508$ 的精确有理可行解（\pathcode{blossom-carry-entangled.md}）。
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[双侧跨割分组消元（\texttt{BCGE}）、中间层免枚举坍缩与平移二进制解离族 $\mathcal{D}_k$ 壁垒]
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{中间割单位子阵与跨割重组坍缩：} 在剪枝网络流爆炸族 $(a_{\mathrm{exp}}^{(k)}, t_{\mathrm{exp}}^{(k)})$（$u_i = 2^{k+2}+2^i,\, v_i = 2^{k+3}+2^i$，$p$ 为奇素数，$k = 2m$）及其活跃素数加强版 $a_{\mathrm{live}}^{(k)}$（$p_{\mathrm{live}} < t_{\mathrm{exp}}^{(k)}$）上，排序中点割 $L_{\mathrm{cut}} \mid R_{\mathrm{cut}}$ 含有阶为 $\binom{k}{k/2}$ 的显式单位子阵，使得任何不重排跨割变量的固定割 Myhill--Nerode 摘要均需至少 $\binom{k}{k/2}$ 个中间态。
+  确定性算法\textbf{双侧跨割分组消元（\texttt{BCGE}）}维护分划和集窗口状态 $\mathcal{S} = (\mathcal{G}, [\tau_{\min}, \tau_{\max}], x_{\mathrm{fixed}}, \mathcal{F})$，其保解不变量 $\mathcal{P}(\mathcal{S})$ 与后进先出见证重构栈在全体 $(a,t) \in \ZZ^n \times \ZZ$ 上严格成立。
+  其多项式归约引擎 \texttt{BCGE-Reduce}（结合双侧容量窗口剪枝、全局 GCD 与完备半径吸收、满足 $|S_{ij}| \le |I_i| + |I_j| + 1$ 的单点及分层跨割对外部 GCD 模消元合并、和集碰撞凝聚以及无进位商余剪枝）在最坏 $O(n^5 L^2) \subseteq O(L^7)$ 比特运算内终止且全程维持 $\sum_r |S_r| \le 2n < 2L$，仅用 $\le 4k + 2$ 个状态项即可直接判定 $(a_{\mathrm{exp}}^{(k)}, t_q^{(k)})$、$(a_{\mathrm{live}}^{(k)}, t_q^{(k)})$ 与 $\mathcal{F}_k$，完全免去中间层与第 5 阶段前沿枚举。
+  \item \textbf{可扩展平移二进制解离反例族 $\mathcal{D}_k$：} 对任意整数 $k \ge 4$（$N = 2k$，$L_k = \Theta(k^2)$），定义
+  \begin{equation}
+    w_i^{(k)} := 2^{2k-1} + 2^{i-1} - 1 \quad (1 \le i \le 2k), \qquad t_{\mathrm{no}}^{(k)} := k \cdot 2^{2k-1} + 1,
+  \end{equation}
+  该实例在 $\{0,1\}^{2k}$ 上不可行（由 $c \in \{k-1,k,k+1\}$ 的二进制汉明重量矛盾严格证明）、在 $\ZZ^{2k}$ 上存在显式整数解（故对一切 $q \ge 2$ 令 SNF/Mod-$q$ 盲）、全部 $2^{2k}$ 个子集和两两互异、对任意 $|P| \le k - 1$ 满足外部最大公因数 $\gcd_{u \notin P} w_u^{(k)} = 1$，且对一切 $2 \le M \le \sum_i w_i^{(k)}$ 满足进位纠缠 $\sum_{i=1}^{2k} (w_i^{(k)} \bmod M) \ge M$；从而使 \texttt{BCGE-Reduce} 在第 1 轮完全停滞（$m = 2k$），并迫使第 5 阶段双侧交汇前沿在\emph{每一种}平衡割下均生成 $|A_L|, |A_R| \ge 2^k - 2k - 2 = 2^{\Theta(\sqrt{L_k})}$ 个状态（双带变体 $\mathcal{D}_k^{(2)}$ 进一步抵御单偏移基数平移 $w_i - B$；\pathcode{bilateral-cut-elimination.md}）。
+\end{enumerate}
+\end{theorem}
+
 \section{仓库文件路径索引映射表}
 
 \begin{small}
@@ -209,6 +237,9 @@ Pudl\'ak 割平面下界 & \pathcode{research/geometric/notes/17-pudlak-proof-le
 第 5 阶段非序基数解包 & \pathcode{research/algebraic/investigations/stage5-non-order-certified-reductions.md} & 已证 $J_k$ 攻克与 $\mathcal{T}_r$ 壁垒 \\
 第 6 阶段花朵门控与分支 & \pathcode{research/algebraic/investigations/stage6-blossom-gate.md}, \pathcode{stage6-report.md} & 已证 $M_k$ 门控；经验分支 \\
 \texttt{C8f} 全单模性等价化 & \pathcode{research/combinatorial/investigations/c8f-special-odd-cycles-and-tu.md} & 已证等价性；$n \le 6$ 穷举 \\
+子集和目标依赖 LP 归约 & \pathcode{research/algebraic/investigations/subset-sum-lp-feasibility.md} & 已证 $\mathcal{L}_{\mathrm{flow}}$ / $\mathcal{L}_{\mathrm{hybrid}, r}$ 及壁垒 \\
+进位纠缠花朵不等式 LP & \pathcode{research/algebraic/investigations/blossom-carry-entangled.md} & 已证 $\mathcal{K}_{\mathrm{EC}-1}$ 精确性与 $n=4,6$ 反例 \\
+双侧跨割分组消元（\texttt{BCGE}） & \pathcode{research/algebraic/investigations/bilateral-cut-elimination.md} & 已证 $a_{\mathrm{exp}}^{(k)}$ 坍缩与 $\mathcal{D}_k$ 壁垒 \\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{基准门控、探针脚本与独立验证器 / 单元测试集}} \\
 $J_k$ 二分指派门控 & \pathcode{research/algebraic/experiments/jk_filter.py}, \pathcode{probe_jk_rank.py}, \pathcode{probe_jk_adaptive.py} & 前缀门控与秩/分支探针 \\
@@ -217,8 +248,9 @@ $M_k$ 非二分花朵门控 & \pathcode{research/algebraic/experiments/mk_filter
 \texttt{C8f} 精确穷举探针 & \pathcode{research/combinatorial/experiments/probe_c8f_tu.py} & 精确 TU 与奇洞扫描 \\
 代数恒等式验证器 & \pathcode{research/algebraic/experiments/verify_bip_algebra.py} & 代数方向独立验证脚本 \\
 第 4/5 阶段会话验证器 & \pathcode{research/sessions/20261129T210940Z-stage4-mathematical-synthesis/verify_stage4_synthesis.py}, \pathcode{research/sessions/20261129T215136Z-stage5-non-order-certified-reductions/verify_stage5_non_order.py} & 端到端证明轨迹验证脚本 \\
+第 7 阶段 LP / 花朵 / \texttt{BCGE} 验证器 & \pathcode{research/sessions/20261130T010348Z-subset-sum-lp-feasibility/verify_subset_sum_lp_feasibility.py}, \pathcode{research/sessions/20261130T031933Z-blossom-carry-entangled/verify_blossom_carry_entangled.py}, \pathcode{research/sessions/20261130T052929Z-bilateral-cut-elimination/verify_bilateral_cut_elimination.py} & 精确 $\QQ/\ZZ$ 线性规划、花朵割与 \texttt{BCGE} 验证脚本 \\
 组合框架回归测试集 & \pathcode{research/combinatorial/tests/} & 核心及第 4/5 阶段单元测试 \\
-顶层回归测试集 & \pathcode{tests/test_jk_filter.py}, \pathcode{test_mk_filter.py}, \pathcode{test_c8f_probe.py}, \pathcode{test_researchctl.py} & 门控、\texttt{C8f} 与 CLI 测试 \\
+顶层回归测试集 & \pathcode{tests/test_jk_filter.py}, \pathcode{test_mk_filter.py}, \pathcode{test_c8f_probe.py}, \pathcode{test_researchctl.py}, \pathcode{test_subset_sum_lp_feasibility.py}, \pathcode{test_blossom_carry_entangled.py}, \pathcode{test_bilateral_cut_elimination.py} & 门控、\texttt{C8f}、CLI、LP、花朵与 \texttt{BCGE} 测试 \\
 \end{longtable}
 \end{small}
 

@@ -2,7 +2,7 @@
 
 *An old yet ambitious story of an undergrad CS student trying to fit NP into P.*
 
-Against the usual odds, this multi-agent research workflow did not hallucinate a fake proof of `P = NP`. Instead, anchored by an untouched candidate-independent evaluator, it stayed on a disciplined, machine-verified path to build a unified Extended-Frege-complete $\mathbb{F}_2$ certificate compiler and prove exact mathematical barriers separating order-based methods, LP-unpacking, and non-bipartite matching.
+Against the usual odds, this multi-agent research workflow did not hallucinate a fake proof of `P = NP`. Instead, anchored by an untouched candidate-independent evaluator, it stayed on a disciplined, machine-verified path to build a unified Extended-Frege-complete $\mathbb{F}_2$ certificate compiler and prove exact mathematical barriers separating order-based methods, LP-unpacking, non-bipartite matching, carry-entangled blossom relaxations, and bilateral cut-grouping.
 
 ## Reference Documentation
 - **English:** [`docs/np2p-research-summary-en.tex`](docs/np2p-research-summary-en.tex) ([PDF](docs/np2p-research-summary-en.pdf))
