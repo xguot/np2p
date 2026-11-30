@@ -9,3 +9,5 @@
 - Verified all theorems and archived JSON counterexamples via `verify_bilateral_cut_elimination.py` and `tests/test_bilateral_cut_elimination.py` in exact integer arithmetic.
 
 - 2026-11-30T17:55:30+00:00: checkpoint: Verified exact int BCGE solver, pruned-flow middle-layer-free collapse through k=20, 411-instance P(S) invariant check, and D_k/D_k^(2) scalable counterexamples; 80 tests + 224 combinatorial tests + verify_bip_algebra passed.
+
+- 2026-11-30T17:55:31+00:00: session concluded with outcome `restricted`

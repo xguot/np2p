@@ -10,17 +10,18 @@
     "max_wall_seconds": 3600,
     "provider_budget_usd": null
   },
+  "concluded_utc": "2026-11-30T17:55:31+00:00",
   "created_utc": "2026-11-30T05:29:29+00:00",
   "id": "20261130T052929Z-bilateral-cut-elimination",
   "iterations_completed": 0,
   "objective": "Develop an explicit bilateral cut-grouping and variable-elimination algorithm (BCGE) for unrestricted binary Subset Sum starting from the pruned-flow blowup family, prove middle-layer-free collapse on that family and universal answer-preserving invariance, bound construction and intermediate states in binary input length L, and prove/archive a scalable counterexample where polynomial frontier complexity fails.",
-  "outcome": null,
+  "outcome": "restricted",
   "provider_budget_attested_utc": null,
   "provider_budget_usd": null,
   "schema_version": 1,
-  "status": "active",
+  "status": "concluded",
   "title": "Bilateral Cut Elimination",
-  "updated_utc": "2026-11-30T17:55:30+00:00",
+  "updated_utc": "2026-11-30T17:55:31+00:00",
   "wall_seconds_used": 0.0,
   "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261130T052929Z-bilateral-cut-elimination"
 }
