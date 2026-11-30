@@ -1,0 +1,27 @@
+{
+  "base_branch": "research/session/20261130T031933Z-blossom-carry-entangled",
+  "base_commit": "21ab382684447dc327a90e5e97d97ef30131ff02",
+  "branch": "research/session/20261130T052929Z-bilateral-cut-elimination",
+  "budgets": {
+    "max_agent_turns": 8,
+    "max_iterations": 4,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 3600,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-30T17:55:31+00:00",
+  "created_utc": "2026-11-30T05:29:29+00:00",
+  "id": "20261130T052929Z-bilateral-cut-elimination",
+  "iterations_completed": 0,
+  "objective": "Develop an explicit bilateral cut-grouping and variable-elimination algorithm (BCGE) for unrestricted binary Subset Sum starting from the pruned-flow blowup family, prove middle-layer-free collapse on that family and universal answer-preserving invariance, bound construction and intermediate states in binary input length L, and prove/archive a scalable counterexample where polynomial frontier complexity fails.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Bilateral Cut Elimination",
+  "updated_utc": "2026-11-30T17:55:31+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261130T052929Z-bilateral-cut-elimination"
+}

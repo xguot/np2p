@@ -1,0 +1,183 @@
+{
+  "name": "Theorem 4.3: Scalable shifted-binary dissociated counterexample family D_k refuting Conjecture 4.2",
+  "formula": "w_i^(k) = 2^(2k-1) + 2^(i-1) - 1 (1 <= i <= 2k), t_no^(k) = k * 2^(2k-1) + 1",
+  "records": [
+    {
+      "k": 4,
+      "N": 8,
+      "input_bits_L": 83,
+      "w": [
+        128,
+        129,
+        131,
+        135,
+        143,
+        159,
+        191,
+        255
+      ],
+      "t_no": 513,
+      "t_yes": 593,
+      "bcge_reduce_rounds": 1,
+      "kernel_groups_remaining": 8,
+      "canonical_cut_left_frontier_no": 15,
+      "canonical_cut_right_frontier_no": 11,
+      "min_frontier_across_all_balanced_cuts": [
+        12,
+        11
+      ],
+      "proved_lower_bound": 6
+    },
+    {
+      "k": 5,
+      "N": 10,
+      "input_bits_L": 123,
+      "w": [
+        512,
+        513,
+        515,
+        519,
+        527,
+        543,
+        575,
+        639,
+        767,
+        1023
+      ],
+      "t_no": 2561,
+      "t_yes": 2896,
+      "bcge_reduce_rounds": 1,
+      "kernel_groups_remaining": 10,
+      "canonical_cut_left_frontier_no": 31,
+      "canonical_cut_right_frontier_no": 26,
+      "min_frontier_across_all_balanced_cuts": [
+        27,
+        26
+      ],
+      "proved_lower_bound": 20
+    },
+    {
+      "k": 6,
+      "N": 12,
+      "input_bits_L": 171,
+      "w": [
+        2048,
+        2049,
+        2051,
+        2055,
+        2063,
+        2079,
+        2111,
+        2175,
+        2303,
+        2559,
+        3071,
+        4095
+      ],
+      "t_no": 12289,
+      "t_yes": 13647,
+      "bcge_reduce_rounds": 1,
+      "kernel_groups_remaining": 12,
+      "canonical_cut_left_frontier_no": 63,
+      "canonical_cut_right_frontier_no": 57,
+      "min_frontier_across_all_balanced_cuts": [
+        58,
+        57
+      ],
+      "proved_lower_bound": 50
+    },
+    {
+      "k": 7,
+      "N": 14,
+      "input_bits_L": 227,
+      "w": [
+        8192,
+        8193,
+        8195,
+        8199,
+        8207,
+        8223,
+        8255,
+        8319,
+        8447,
+        8703,
+        9215,
+        10239,
+        12287,
+        16383
+      ],
+      "t_no": 57345,
+      "t_yes": 62798,
+      "bcge_reduce_rounds": 1,
+      "kernel_groups_remaining": 14,
+      "canonical_cut_left_frontier_no": 127,
+      "canonical_cut_right_frontier_no": 120,
+      "min_frontier_across_all_balanced_cuts": "proved >= 2^k - 2k - 2",
+      "proved_lower_bound": 112
+    },
+    {
+      "k": 8,
+      "N": 16,
+      "input_bits_L": 292,
+      "w": [
+        32768,
+        32769,
+        32771,
+        32775,
+        32783,
+        32799,
+        32831,
+        32895,
+        33023,
+        33279,
+        33791,
+        34815,
+        36863,
+        40959,
+        49151,
+        65535
+      ],
+      "t_no": 262145,
+      "t_yes": 283981,
+      "bcge_reduce_rounds": 1,
+      "kernel_groups_remaining": 16,
+      "canonical_cut_left_frontier_no": 255,
+      "canonical_cut_right_frontier_no": 247,
+      "min_frontier_across_all_balanced_cuts": "proved >= 2^k - 2k - 2",
+      "proved_lower_bound": 238
+    },
+    {
+      "k": 9,
+      "N": 18,
+      "input_bits_L": 364,
+      "w": [
+        131072,
+        131073,
+        131075,
+        131079,
+        131087,
+        131103,
+        131135,
+        131199,
+        131327,
+        131583,
+        132095,
+        133119,
+        135167,
+        139263,
+        147455,
+        163839,
+        196607,
+        262143
+      ],
+      "t_no": 1179649,
+      "t_yes": 1267020,
+      "bcge_reduce_rounds": 1,
+      "kernel_groups_remaining": 18,
+      "canonical_cut_left_frontier_no": 511,
+      "canonical_cut_right_frontier_no": 502,
+      "min_frontier_across_all_balanced_cuts": "proved >= 2^k - 2k - 2",
+      "proved_lower_bound": 492
+    }
+  ]
+}

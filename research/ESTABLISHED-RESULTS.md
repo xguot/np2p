@@ -328,6 +328,33 @@ Outside `K_{EC-1}`, odd-cycle blossom cuts alone fail at `n = 4` on
 `w = (3, 4, 7, 8, 11, 12), t = 17` (denominator-508 rational witness). See
 [blossom inequalities on carry-entangled Subset Sum](algebraic/investigations/blossom-carry-entangled.md).
 
+**Proved bilateral cut-grouping collapse of the pruned-flow blowup family, universal partitioned-sumset invariance, and scalable dissociated frontier barrier.**
+On the pruned-flow blowup family `(a_exp^(k), t_exp^(k))` (`k = 2m >= 2`,
+`L = Theta(k^2)`) and its live-prime strengthening `(a_live^(k), t_exp^(k))`
+(`p_live < t_exp^(k)`), the sorted middle cut `L_cut | R_cut` contains an
+explicit `C(k, k/2) x C(k, k/2)` identity submatrix (`Lemma 1.1`), forcing
+`>= C(k, k/2) = 2^{Theta(sqrt(L))}` middle-layer states in `L_flow` and in
+every fixed-cut Myhill–Nerode summary without cross-cut regrouping. The
+deterministic Bilateral Cut-Grouping and Elimination algorithm (`BCGE`)
+maintains a Partitioned-Sumset Window State `S = (G, [tau_min, tau_max],
+x_fixed, F)` whose answer-preserving invariant `P(S)` and LIFO witness
+reconstruction hold universally on all signed inputs `(a, t) in Z^n x Z`
+(`Theorem 3.2`). Its polynomial reduction engine `BCGE-Reduce` (bilateral
+capacity-window pruning, global GCD + completeness-radius absorption,
+singleton and hierarchical cross-cut pair external-GCD grouping under
+`|S_{ij}| <= |I_i| + |I_j| + 1`, sumset-collision coalescing, and non-carrying
+quotient-remainder pruning) runs in `O(n^5 L^2) subseteq O(L^7)` bit operations
+with `sum_r |S_r| <= 2n < 2L` (`Theorem 4.1`), collapsing `(a_exp^(k), t_q^(k))`,
+`(a_live^(k), t_q^(k))`, and Stage 4's `F_k` in `O(k)` live entries without
+entering Phase-5 frontier enumeration (`Theorem 2.2`, `Proposition 2.3`).
+However, the shifted-binary dissociated family `D_k` (`w_i^(k) = 2^{2k-1} +
+2^{i-1} - 1` for `i=1..2k`, `t_no^(k) = k * 2^{2k-1} + 1`, `k >= 4`) has `2^{2k}`
+distinct subset sums, external GCD `1` for all `|P| <= k - 1`, carry-entanglement
+across all `2 <= M <= sum w_i^(k)`, stalls `BCGE-Reduce` at Round 1, and forces
+`>= 2^k - 2k - 2 = 2^{Theta(sqrt(L_k))}` Phase-5 frontier states across **every**
+balanced cut (`Theorem 4.3`). See
+[bilateral cut-grouping and elimination](algebraic/investigations/bilateral-cut-elimination.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

@@ -235,7 +235,15 @@ answer-preserving map, so any proposed decomposition must survive that map to be
 a genuine general boundary. Widening the window, recursing on `C`, and
 translating the multiset all fail for the reasons recorded in the note.
 
-See [completeness radius](algebraic/investigations/completeness-radius.md).
+See [completeness radius](algebraic/investigations/completeness-radius.md) and
+[bilateral cut-grouping and elimination](algebraic/investigations/bilateral-cut-elimination.md)
+(which proves that polynomial-width bilateral variable grouping `BCGE-Reduce`
+collapses the pruned-flow blowup family `a_exp^(k)` and `F_k` in `<= 2n` state
+entries, while the shifted-binary dissociated family `D_k` stalls all `<= (k-1)`-arity
+external-GCD, collision, and non-carrying radix rules and forces `2^{Theta(sqrt(L))}`
+bilateral frontier states across every balanced cut; any polynomial-time Subset Sum
+decomposition must therefore compress dissociated, carry-entangled, locally coprime
+multisets outside partitioned additive sumsets).
 
 ## Proof and verification requirements
 
