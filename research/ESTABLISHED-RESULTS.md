@@ -285,6 +285,29 @@ decides at the root in one node. This is *empirical* on four rules and does not
 prove that no adaptive strategy succeeds; see
 [the Stage 6 report](algebraic/investigations/stage6-report.md).
 
+**Proved characterization and barriers for target-dependent answer-preserving Subset Sum LP reductions.**
+Dropping coordinate projection and allowing target-dependent LPs escapes
+non-uniform extension-complexity lower bounds (`M_k` requires `2^{Omega(k)}`
+projecting facets by Rothvoss 2017, yet admits `O(1)` non-uniform answer-only
+LPs and a uniform `poly(L)` reduction via unpacking + Edmonds blossom), while a
+uniform deterministic `poly(L)` reduction from arbitrary binary-encoded Subset
+Sum to rational LP feasibility remains equivalent to `P = NP`. Two explicit
+target-dependent reductions separate size blowup from soundness:
+(1) the pruned residual network-flow LP `L_flow(a, t)` preserves both YES and NO
+universally and has `poly(L)` size when `|C| = O(log L)` or `sum(C) = poly(L)`,
+but requires `>= C(k, k/2) = 2^{Theta(sqrt(L))}` live states on an explicit
+sorted gcd-1 family; and
+(2) the uniform `poly(L)`-size coupled hybrid LP `L_{hybrid, r}(a, t)`
+(completeness-radius + carry-free radix unpacking + full-adder `0/1`-hull LP +
+level-`r` Sherali–Adams) is universally complete and exact when `|C| <= r` or
+`A_unp` is totally unimodular (`J_k`, `J_k_hall`), but fails soundness on
+`a = (1, 3), t = 2` (carry hull alone), carry-entangled `a = (2, 3, 4, 7), t = 8`
+(`r = 1`), and the generalized Tutte-barrier Subset Sum family `T_{1, 2r+2}` for
+every fixed `r >= 1`. By Farkas duality, soundness of any syntactically sound
+polynomial-basis template LP `L_T(a, t)` is equivalent to uniform
+polynomial-basis Positivstellensatz completeness (`Missing Lemma 5.2`). See
+[target-dependent Subset Sum LP feasibility](algebraic/investigations/subset-sum-lp-feasibility.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

@@ -1,0 +1,27 @@
+{
+  "base_branch": "main",
+  "base_commit": "a60b9aeddec1a2d2d3fd3fbf4ff43b85446cd6c9",
+  "branch": "research/session/20261130T010348Z-subset-sum-lp-feasibility",
+  "budgets": {
+    "max_agent_turns": 8,
+    "max_iterations": 4,
+    "max_output_bytes_per_iteration": 1000000,
+    "max_retries": 8,
+    "max_wall_seconds": 3600,
+    "provider_budget_usd": null
+  },
+  "concluded_utc": "2026-11-30T03:07:56+00:00",
+  "created_utc": "2026-11-30T01:03:48+00:00",
+  "id": "20261130T010348Z-subset-sum-lp-feasibility",
+  "iterations_completed": 0,
+  "objective": "Attempt a uniform deterministic polynomial-time reduction from arbitrary binary-encoded Subset Sum to rational LP feasibility (allowing target-dependent LPs and answer-only preservation without projection), prove both directions and bit-complexity bounds where valid, and identify counterexamples and the exact missing lemma where unrestricted construction fails.",
+  "outcome": "restricted",
+  "provider_budget_attested_utc": null,
+  "provider_budget_usd": null,
+  "schema_version": 1,
+  "status": "concluded",
+  "title": "Subset Sum Lp Feasibility",
+  "updated_utc": "2026-11-30T03:07:56+00:00",
+  "wall_seconds_used": 0.0,
+  "worktree": "/Users/xguo/Projects/np2p/.worktrees/20261130T010348Z-subset-sum-lp-feasibility"
+}

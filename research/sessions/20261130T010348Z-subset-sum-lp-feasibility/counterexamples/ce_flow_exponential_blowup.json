@@ -1,0 +1,41 @@
+{
+  "family": "Proposition 3.2(2) paired-block exponential flow blowup",
+  "records": [
+    {
+      "k": 2,
+      "n": 5,
+      "input_bits": 43,
+      "max_layer_width": 2,
+      "proved_lower_bound": 2,
+      "lp_nodes": 10,
+      "lp_edges": 10
+    },
+    {
+      "k": 4,
+      "n": 9,
+      "input_bits": 92,
+      "max_layer_width": 6,
+      "proved_lower_bound": 6,
+      "lp_nodes": 34,
+      "lp_edges": 38
+    },
+    {
+      "k": 6,
+      "n": 13,
+      "input_bits": 157,
+      "max_layer_width": 20,
+      "proved_lower_bound": 20,
+      "lp_nodes": 120,
+      "lp_edges": 138
+    },
+    {
+      "k": 8,
+      "n": 17,
+      "input_bits": 237,
+      "max_layer_width": 70,
+      "proved_lower_bound": 70,
+      "lp_nodes": 434,
+      "lp_edges": 502
+    }
+  ]
+}
