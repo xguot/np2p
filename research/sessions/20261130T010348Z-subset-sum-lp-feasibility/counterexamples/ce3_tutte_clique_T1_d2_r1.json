@@ -1,0 +1,14 @@
+{
+  "name": "Counterexample 3: Generalized Tutte-barrier Subset Sum T_{1,2} refuting L_{hybrid,1}",
+  "d": 2,
+  "sa_level_r": 1,
+  "num_items_n": 33,
+  "input_bits_L": 977,
+  "subset_sum_status": "infeasible (Tutte defect 2: 1 hub, 3 odd cliques K_{2d+1})",
+  "snf_integer_solution_verified": true,
+  "full_lp_materialized": true,
+  "analytical_rational_witness_verified": true,
+  "lp_vars": 1021,
+  "lp_rows": 5502,
+  "lp_sparse_bits": 77120
+}

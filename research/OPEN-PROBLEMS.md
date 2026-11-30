@@ -207,8 +207,15 @@ otherwise compact certificate combine the integer lattice with the cube-vertex
 condition at polynomial bit cost, and can such a certificate be constructed
 deterministically and verified efficiently? A circuit route would need both a
 compact construction and an efficient deterministic identity check, and no such
-construction is known. See
-[the coset duality audit](algebraic/investigations/coset-dual-collapse.md).
+construction is known. In linear-programming terms, Farkas duality reduces any
+syntactically sound polynomial-basis refutation template directly to a
+target-dependent answer-preserving rational LP (`L_T(a, t)`), isolating
+uniform polynomial-basis Positivstellensatz completeness (`Missing Lemma 5.2`)
+as the exact missing lemma after gatewise carry hulls (`a = (1,3), t = 2`) and
+coupled unpacking + bounded Sherali–Adams (`a = (2,3,4,7), t = 8` and
+`T_{1, 2r+2}`) are refuted. See
+[the coset duality audit](algebraic/investigations/coset-dual-collapse.md) and
+[target-dependent Subset Sum LP feasibility](algebraic/investigations/subset-sum-lp-feasibility.md).
 
 ### Constructive algorithm design
 

@@ -405,3 +405,34 @@ verified `IdealProofTrace` over `F_2`, three concrete barriers remain (proved in
   with no radix packing, half-integral LP feasibility, no global equality rows,
   and non-linearizable clauses remain outside every known polynomial-time
   `IdealProofTrace` compiler.
+
+### Target-dependent answer-preserving LP feasibility reductions
+
+Allowing a rational LP `L(a, t)` to depend on the target `t` and dropping
+coordinate projection onto `conv{x in {0,1}^n : a^T x = t}` escapes all
+non-uniform slack-matrix / extension-complexity barriers (including Rothvoss's
+`2^{Omega(k)}` facet bound on `M_k`), because non-uniformly every instance has
+an answer-preserving 1-variable LP of `O(1)` bits. Uniformly, however, three
+unconditional barriers govern concrete reductions (proved in
+[target-dependent Subset Sum LP feasibility](algebraic/investigations/subset-sum-lp-feasibility.md)):
+
+- **Flow / state-DAG blowup:** The universally exact pruned residual flow LP
+  `L_flow(a, t)` has `>= C(k, k/2) = 2^{Theta(sqrt(L))}` live path vertices on
+  the sorted gcd-1 family `a_exp^(k)` with `R = 0`.
+- **Gatewise carry-hull diagonal intersection:** The target-pinned bit-sliced
+  full-adder `0/1`-hull LP `L_carry(a, t)` accepts the gcd-1 no-instance
+  `a = (1, 3), t = 2` at `u = (1/2, 1/2), c_0 = 1/2`, where the two half-adder
+  diagonals `conv{(0,0),(1,1)}` and `conv{(1,0),(0,1)}` meet at `(1/2, 1/2)`.
+- **Coupled carry-hull + unpacking + bounded Sherali–Adams (`L_{hybrid, r}`):**
+  At `r = 1`, the 4-variable carry-entangled gcd-1 no-instance
+  `a = (2, 3, 4, 7), t = 8` (`sum_i (a_i mod M) >= M` for all `2 <= M <= 7`,
+  Bezout solution `(-1, 2, 1, 0)`) is feasible over `Q` at denominator-10
+  marginals `(2/5, 3/5, 3/10, 3/5)`. For arbitrary fixed `r >= 1`, the base-`B`
+  Subset Sum encoding of 1-factor matching on `T_{1, 2r+2}` (`1` hub joined to
+  apexes of `3` disjoint `K_{4r+5}` cliques) is infeasible (Tutte defect `2`),
+  `Z`-feasible even after full unpacking (SNF/Mod-`q` blind for all `q >= 2`),
+  and feasible in `L_{hybrid, r}`. By Farkas duality, closing this soundness gap
+  in `poly(L)` size requires a pre-selected `poly(L)`-dimensional polynomial
+  basis capturing `-1` in its ideal+cone span on every no-instance (`Missing
+  Lemma 5.2`), whose non-uniform truth implies `NP = coNP` and whose uniform
+  deterministic truth is equivalent to `P = NP`.
