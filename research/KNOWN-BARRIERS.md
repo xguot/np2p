@@ -436,3 +436,17 @@ unconditional barriers govern concrete reductions (proved in
   basis capturing `-1` in its ideal+cone span on every no-instance (`Missing
   Lemma 5.2`), whose non-uniform truth implies `NP = coNP` and whose uniform
   deterministic truth is equivalent to `P = NP`.
+- **Blossom-augmented LP (`L_blossom`) beyond odd-threshold carry-entangled instances:**
+  Adding all Cut-Polytope odd-cycle blossom cuts (`4 C(q,3)` triangles / `O(q^3)`
+  signed-2-lift separator), unary/pairwise conflict fixing, cardinality
+  hypermetrics, and bit-0 carry-parity `{0, 1/2}`-blossom cuts clears
+  `w = (2, 3, 4, 7), t = 8`, clears all `q <= 4` instances (via the `SA_1`
+  quadratic kernel `E[(c^T x - t')^2] = 0` + `CUT(K_5)` facets), and decides the
+  infinite carry-entangled class `K_{EC-1}` (`o_0 + o_1 > t'`) exactly. Once
+  `o_0 + o_1 <= t'`, however, odd-cycle blossom cuts alone fail at `n = 4` on
+  `w = (4, 5, 6, 7), t = 8` (`u = (1/2, 1/4, 1/2, 1/4)`), and full `L_blossom`
+  fails at `n = 6` on the certified carry-entangled mod-4 contradiction
+  `w = (3, 4, 7, 8, 11, 12), t = 17` (`u = (92/127, 363/508, 60/127, 45/127,
+  25/127, 155/508)`), which rides the bit-0 parity-blossom facet with equality
+  while hiding the 3-item `mod 4` carry overflow `3 + 7 + 11 = 21 > 17`. See
+  [blossom inequalities on carry-entangled Subset Sum](algebraic/investigations/blossom-carry-entangled.md).

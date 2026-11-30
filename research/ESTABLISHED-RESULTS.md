@@ -308,6 +308,26 @@ polynomial-basis template LP `L_T(a, t)` is equivalent to uniform
 polynomial-basis Positivstellensatz completeness (`Missing Lemma 5.2`). See
 [target-dependent Subset Sum LP feasibility](algebraic/investigations/subset-sum-lp-feasibility.md).
 
+**Proved blossom-cut recovery on sub-doubling parity-conflict carry-entangled Subset Sum (`K_{EC-1}`) and exact `n = 4, 6` boundaries.**
+Under the Cut-Polytope isomorphism `e_{*,i} = u_i, e_{i,j} = u_i + u_j - 2 y_{ij}`
+on `K_{q+1}`, `SA_1` supplies only the `4 C(q, 2)` apex-rooted triangles, omitting
+the `4 C(q, 3)` unrooted `{0, 1/2}`-Chvátal–Gomory triangle blossom cuts (which by
+chord induction generate all `2^{Theta(q log q)}` odd-cycle blossom cuts of
+`CUT(K_{q+1})` and admit an exact `O(q^3)` Barahona–Mahjoub signed-2-lift
+separator). Augmenting `L_{hybrid, 1}` with unary/pairwise conflict fixing,
+the `4 C(q, 3)` odd-cycle blossom cuts, global cardinality hypermetrics, and
+bit-0 carry-parity blossom cuts yields `L_blossom(a, t)` (`O(L^2)` vars, `O(L^3)`
+rows, `O(L^5)` construction bit ops), which recovers exact two-way Subset Sum
+feasibility on the `O(L^3)`-bit recognizable carry-entangled class `K_{EC-1}`
+(certified sub-doubling carry-entanglement across all `2 <= M <= max C`,
+complete halved even core `E/2`, and odd threshold `o_0 + o_1 > t'`), strictly
+separating `L_blossom` from `L_{hybrid, 1}` across the stationary infinite family
+`w^(k) = (2, 3, 4, 8, ..., 2^{k+1}, 2^{k+2}-1), t^(k) = 2^{k+2}` (`k >= 1`).
+Outside `K_{EC-1}`, odd-cycle blossom cuts alone fail at `n = 4` on
+`w = (4, 5, 6, 7), t = 8`, and full `L_blossom` fails at `n = 6` on
+`w = (3, 4, 7, 8, 11, 12), t = 17` (denominator-508 rational witness). See
+[blossom inequalities on carry-entangled Subset Sum](algebraic/investigations/blossom-carry-entangled.md).
+
 ## Experiments
 
 Exhaustive finite scans, randomized checks, and stored counterexamples

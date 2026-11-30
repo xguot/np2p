@@ -214,8 +214,12 @@ uniform polynomial-basis Positivstellensatz completeness (`Missing Lemma 5.2`)
 as the exact missing lemma after gatewise carry hulls (`a = (1,3), t = 2`) and
 coupled unpacking + bounded Sherali–Adams (`a = (2,3,4,7), t = 8` and
 `T_{1, 2r+2}`) are refuted. See
-[the coset duality audit](algebraic/investigations/coset-dual-collapse.md) and
-[target-dependent Subset Sum LP feasibility](algebraic/investigations/subset-sum-lp-feasibility.md).
+[the coset duality audit](algebraic/investigations/coset-dual-collapse.md),
+[target-dependent Subset Sum LP feasibility](algebraic/investigations/subset-sum-lp-feasibility.md), and
+[blossom inequalities on carry-entangled Subset Sum](algebraic/investigations/blossom-carry-entangled.md)
+(which recovers exact LP feasibility on the `O(L^3)`-recognizable sub-doubling
+parity-conflict class `K_{EC-1}` via `{0, 1/2}` blossom cuts, and refutes the
+unrestricted degree-2 blossom extension on `w = (3, 4, 7, 8, 11, 12), t = 17`).
 
 ### Constructive algorithm design
 
