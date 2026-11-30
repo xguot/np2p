@@ -8,3 +8,5 @@
 - Proved and verified exact rational counterexamples outside `K_{EC-1}`: `w = (4, 5, 6, 7), t = 8` refutes odd-cycle blossom cuts alone (`Proposition 4.1`), and `w = (3, 4, 7, 8, 11, 12), t = 17` refutes full `L_blossom` at denominator-508 rationals via a 3-item `mod 4` carry contradiction (`Theorem 4.2`).
 
 - 2026-11-30T04:18:26+00:00: checkpoint: Verified exact Fraction proofs, O(q^3) signed-2-lift separator, K_{EC-1} exactness, stationary k>=1 separation, and Tier-1/Tier-2 rational counterexamples; 76 tests + 224 combinatorial tests + verify_bip_algebra passed.
+
+- 2026-11-30T04:18:26+00:00: session concluded with outcome `restricted`
