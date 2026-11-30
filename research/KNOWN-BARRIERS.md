@@ -450,3 +450,29 @@ unconditional barriers govern concrete reductions (proved in
   25/127, 155/508)`), which rides the bit-0 parity-blossom facet with equality
   while hiding the 3-item `mod 4` carry overflow `3 + 7 + 11 = 21 > 17`. See
   [blossom inequalities on carry-entangled Subset Sum](algebraic/investigations/blossom-carry-entangled.md).
+
+### Bilateral cut-grouping and dissociated carry-entangled frontier blowup
+
+Regrouping variables across a cut escapes fixed-cut Myhill–Nerode / flow-width
+barriers when the two sides share an external modular divisor, sumset collision,
+or non-carrying radix boundary: `BCGE-Reduce` (`O(L^7)` bit ops, `<= 2n` state
+entries) collapses the `C(k, k/2)`-rank middle cut of `(a_exp^(k), t_exp^(k))`
+and `(a_live^(k), t_exp^(k))` as well as Stage 4's `F_k` without Phase-5
+enumeration. Nevertheless, on the shifted-binary dissociated family `D_k`
+(`w_i^(k) = 2^{2k-1} + 2^{i-1} - 1` for `1 <= i <= 2k`, `t_no^(k) = k * 2^{2k-1} + 1`,
+`k >= 4`, `L_k = Theta(k^2)`), three properties hold simultaneously:
+1. all `2^{2k}` subset sums are pairwise distinct (`|S_P| = 2^{|P|}` on every
+   subgroup `|P| <= k - 2`);
+2. every complement of `|P| <= k - 1` items has `gcd = 1` (blinding singleton,
+   pairwise, and `<= (k-1)`-arity external-GCD elimination across any cut); and
+3. `sum_{i=1}^{2k} (w_i^(k) mod M) >= M` for **every** `2 <= M <= sum w_i^(k)`
+   (blinding every carry-free radix and quotient-remainder split), while
+   `(-t_no^(k), +t_no^(k), 0, ..., 0)` satisfies `w^T z = t_no^(k)` over `Z`.
+
+Consequently, `BCGE-Reduce` terminates at Round 1 without merging or pruning a
+single variable (`m = 2k`), and Phase-5 bilateral frontier join must materialize
+`|A_L|, |A_R| >= 2^k - 2k - 2 = 2^{Theta(sqrt(L_k))}` states across **every**
+balanced cut (`Theorem 4.3`, refuting `Conjecture 4.2`). A two-band variant
+`D_k^(2)` preserves `>= 2^{2k-2} - 1` spread against any single affine shift
+`w_i - B` (`Proposition 4.4`). See
+[bilateral cut-grouping and elimination](algebraic/investigations/bilateral-cut-elimination.md).

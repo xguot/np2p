@@ -1,0 +1,77 @@
+{
+  "name": "Proposition 4.4: Two-band shifted-binary family D_k^(2) resistant to single-offset cardinality shifts",
+  "records": [
+    {
+      "k": 4,
+      "N": 8,
+      "input_bits_L": 92,
+      "w": [
+        257,
+        263,
+        287,
+        382,
+        383,
+        385,
+        397,
+        445
+      ],
+      "t_no": 1325,
+      "t_yes": 1324,
+      "bcge_reduce_rounds": 1,
+      "phase_5_left_size_no": 16,
+      "phase_5_right_size_no": 14,
+      "phase_5_left_size_yes": 16,
+      "phase_5_right_size_yes": 14
+    },
+    {
+      "k": 5,
+      "N": 10,
+      "input_bits_L": 134,
+      "w": [
+        1025,
+        1031,
+        1055,
+        1151,
+        1534,
+        1535,
+        1537,
+        1549,
+        1597,
+        1789
+      ],
+      "t_no": 6750,
+      "t_yes": 6748,
+      "bcge_reduce_rounds": 1,
+      "phase_5_left_size_no": 32,
+      "phase_5_right_size_no": 30,
+      "phase_5_left_size_yes": 32,
+      "phase_5_right_size_yes": 30
+    },
+    {
+      "k": 6,
+      "N": 12,
+      "input_bits_L": 184,
+      "w": [
+        4097,
+        4103,
+        4127,
+        4223,
+        4607,
+        6142,
+        6143,
+        6145,
+        6157,
+        6205,
+        6397,
+        7165
+      ],
+      "t_no": 31529,
+      "t_yes": 31528,
+      "bcge_reduce_rounds": 1,
+      "phase_5_left_size_no": 64,
+      "phase_5_right_size_no": 57,
+      "phase_5_left_size_yes": 64,
+      "phase_5_right_size_yes": 57
+    }
+  ]
+}
