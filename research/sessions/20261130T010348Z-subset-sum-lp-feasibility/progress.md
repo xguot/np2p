@@ -11,3 +11,5 @@
   2. `a = (2, 3, 4, 7), t = 8` (carry-entangled across all `2 <= M <= 7`, Bezout solution `(-1, 2, 1, 0)`, `R = 0`) refutes full coupled `L_{hybrid, 1}` at exact denominator-10 rationals `u = (2/5, 3/5, 3/10, 3/5)`.
   3. Generalized Tutte-barrier Subset Sum family `T_{1, 2r+2}` (`1` hub joined to apexes of `3` disjoint `K_{4r+5}` cliques) refutes full coupled `L_{hybrid, r}` (and SNF/Mod-`q` for all `q >= 2`) for every fixed `r >= 1` via closed-form moments `beta_m = prod_{u=0}^{m-1} 1/(2(d-u))` and `1 - sinh(1/2) > 2/5 > 0`.
 - Formulated and proved Farkas equivalence (`Theorem 5.1`) isolating uniform polynomial-basis Positivstellensatz completeness (`Missing Lemma 5.2`) as the exact necessary and sufficient missing lemma.
+
+- 2026-11-30T03:07:56+00:00: checkpoint: Proved L_flow two-way exactness + exponential blowup, L_{hybrid,r} completeness + poly(L) bounds + structured soundness, three explicit counterexamples ((1,3;2), (2,3,4,7;8), and T_{1,2r+2}), and Farkas Missing Lemma 5.2; all exact verifiers and test suites pass.
